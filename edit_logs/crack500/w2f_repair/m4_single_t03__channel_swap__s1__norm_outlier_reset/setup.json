@@ -1,0 +1,26 @@
+{
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 1,
+  "module": "ctx.v_conv.0",
+  "detail": "output channels permuted [40, 6, 94, 59, 43, 18, 15, 76, 17, 13, 10, 28, 67, 63, 46, 20]..."
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 73.78436469299312,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 7.1,
+ "seconds_per_evaluation": 102.6
+}

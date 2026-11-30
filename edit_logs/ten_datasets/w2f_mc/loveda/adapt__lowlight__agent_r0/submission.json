@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "import torch\nmu_d=torch.tensor([-1.8486,-1.7535,-1.5382]); sd_d=torch.tensor([0.2756,0.2472,0.2474])\nmu_c=torch.tensor([-0.8531,-0.6369,-0.4768]); sd_c=torch.tensor([0.6763,0.6245,0.6062])\ng=sd_d/sd_c\nprint(g)\nwith torch.no_grad():\n    cv=model.s1[0][0]; bn=model.s1[0][1]\n    W=cv.weight.clone()\n    off=mu_c-mu_d/g   # x_c = x_d/g + off\n    const=(W.sum((2,3))*off).sum(1)\n    cv.weight.copy_(W/g.view(1,3,1,1))\n    bn.running_mean.sub_(const)\nprint(const)",
+  "import torch, torch.nn as nn\ndef blur_first(k1d):\n    k1d=torch.tensor(k1d,dtype=torch.float32); k1d=k1d/k1d.sum()\n    K=torch.outer(k1d,k1d); n=K.shape[0]; r=n//2\n    old=model.s1[0][0]; W=old.weight.detach(); kw=W.shape[-1]\n    m=kw+n-1\n    Wn=torch.zeros(16,3,m,m)\n    for i in range(kw):\n        for j in range(kw):\n            for a in range(n):\n                for b in range(n):\n                    Wn[:,:,i+a,j+b]+=W[:,:,i,j]*K[a,b]\n    new=nn.Conv2d(3,16,m,stride=2,padding=old.padding[0]+r,bias=False)\n    with torch.no_grad(): new.weight.copy_(Wn)\n    model.s1[0][0]=new\n    return Wn\nWn=blur_first([1,4,6,4,1])"
+ ],
+ "auto": true
+}

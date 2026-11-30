@@ -1,0 +1,27 @@
+{
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "improve_targeted",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 75.64151452150537,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.7,
+ "seconds_per_evaluation": 20.9,
+ "start_val_search_mds": 76.28850900065824,
+ "start_val_check_mds": 74.9945200423525
+}

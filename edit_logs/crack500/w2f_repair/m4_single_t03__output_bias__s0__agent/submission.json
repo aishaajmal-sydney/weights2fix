@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every parameter and buffer for anything abnormal, then ran activation statistics on a few validation images. All intermediate layers looked normal, with no NaN/Inf values and sensible means and spreads. The one clear anomaly was the bias of the final 1x1 output conv (head.1): it was -27.9, which pushed every logit to about -42 (spread about 6.8). Every pixel therefore fell far below the 0.5 sigmoid threshold, the model predicted no cracks at all, and Dice was 0. I set that bias to 0.0 and changed nothing else. Validation mDS went back to 74.52, against 74.51 as delivered (precision 77.5, recall 81.2, mIoU 61.8).\n\nOne weaker oddity remains: the scale values of the last head normalisation layer (head.0.1.1) are larger than elsewhere, at 1.4\u20132.4. They follow a consistent pattern with the signs of the output weights, so they look like real training rather than damage. Since the score is already back to the delivered level, I left them unchanged.",
+ "edits": [
+  "model.head[1].bias.data.fill_(0.0)"
+ ]
+}

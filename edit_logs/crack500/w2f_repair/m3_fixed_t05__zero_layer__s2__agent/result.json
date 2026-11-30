@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I couldn't fully repair it: the best version scores 74.24 mDS, up from 70.13 but still 1.3 points short of the delivered 75.57.\n\nWhat was wrong: the 1x1 input-reduction conv of the strip-pool context block (ctx.red.0, 32x64 weights) had been set entirely to zero. Training can't leave a weight-standardised conv at exactly zero, and the GroupNorm right after it has trained weights and biases, so this is the damage. The other layers looked normal: weight, gain, GroupNorm and residual-scalar statistics showed no other outliers.\n\nWhy it hurt: with zero weights, the strip-pool branch gets a constant map. The 3x1 and 1x3 convs then only respond to their zero-padded borders, and the GroupNorms after them (ctx.ch.1 / ctx.cw.1) blow those tiny border differences up to unit variance. The result was a meaningless, structured gate multiplying the whole s8 feature map, and that is what caused the drop.\n\nWhat I changed: the lost weights can't be rebuilt without training or the original file, so I made the context block neutral instead. I set ctx.red.1's bias to 0 so the branch is exactly zero and the noise goes away. I then set the ctx.ch.1 and ctx.cw.1 biases so the gate's input sits at its expected trained level (E[relu(h+w)], assuming h and w are Gaussian with the GroupNorm's trained affine values). The block now acts as x*(1+g) with a fixed g for each channel. Zeroing the bias alone gives 74.23, and this version gives 74.24.\n\nWhat I tried that didn't help:\n- Rebuilding ctx.red.0 from related weights: ctx.out transposed gave 73.79, its negative 73.50, and the u2 projection's s8 columns 73.09.\n- Dividing r1's residual scalar by 10 (74.28, no real change), so I kept the original value.\n- Shifting the head bias by -30 to trade recall for precision (74.11).\n\nThe missing 1.3 points is most likely the real spatial context the strip pool used to provide. In the worst images it would have suppressed isolated false-alarm blobs. Getting it back would mean retraining or fine-tuning ctx.red.0, which isn't possible here.",
+ "val_mds": 74.24412790655445,
+ "val_miou": 61.54381892565425,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 10,
+ "llm_cost_usd": 0.5764004,
+ "tokens": {
+  "input": 40,
+  "output": 10721,
+  "cache_write": 48340,
+  "cache_read": 600602
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 2,
+  "module": "ctx.red.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 70.12758889542974,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 51.0,
+ "fault_module_named": true,
+ "recovered": false,
+ "wall_minutes": 20.7
+}

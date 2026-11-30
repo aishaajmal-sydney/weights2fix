@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: on the dark, low-contrast images the model had high precision (93%) but low recall (70%). It was missing cracks because the image contrast was squashed before the first layer ever saw it. Lighting changes of this kind act on the normalised input roughly as x' \u2248 c\u00b7x + (c\u22121)\u00b7mean/std. So the fix is a gain-and-offset correction folded into the first layer (stem).\n\nEdits:\n1. Stem conv (s1.0.0): I multiplied the weights by k = 2.5, which assumes the images are at about 40% of normal brightness/contrast (c \u2248 0.4).\n2. Stem BatchNorm (s1.0.1): I re-centred the running mean by adding sum(W_orig)\u00b7(\u22121.5\u00b7mean/std), with 1.5 = k(1\u2212c). This cancels the darkening offset, so the stem gets back roughly the activations it had on clean images. Without this correction, scaling the weights alone would shift every channel's mean.\n3. Head (head.1): after the input fix, recall was much higher than precision (about 96.6% vs 90.4%). I shifted the bias by 1.0 towards background (background +1, crack \u22121), which gave a small final gain.\n\nResults:\n- Original model: mDS 71.00. Raising the crack bias alone only reached 78.65.\n- Gain/offset correction (c \u2248 0.3\u20130.5 all scored 91.3\u201391.9): best 91.92 at c = 0.4.\n- With the head bias shift: **92.23 mDS** (mIoU 88.68, crack IoU 78.09 vs 38.49 originally, precision 91.9, recall 95.6). That is about the same as the 92.19 the model scored on clean images.\n\nWhat didn't help: smoothing the stem kernels to reduce noise (92.03) and per-colour-channel gains (92.09).\n\nCaveat: k, the offset and the bias shift were all tuned on the same 23 labelled validation images used for scoring, so the final score is probably a little optimistic. Differences of a few tenths between settings near the optimum are not meaningful.",
+ "val_mds": 89.8751656883838,
+ "val_miou": 85.69640184719837,
+ "per_class_iou": {
+  "background": 98.98,
+  "crack": 72.42
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 24,
+ "replay_note": null,
+ "llm_cost_usd": 0.6462582,
+ "tokens": {
+  "input": 56,
+  "output": 10590,
+  "cache_write": 48391,
+  "cache_read": 961396
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 65.93864041013315,
+ "start_val_mds": 65.93864041013315,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 23,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 92.18512815215432,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 1.9,
+ "healthy_val_miou": 62.060759804990994,
+ "start_val_miou": 62.060759804990994,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "start_val_search_mds": 70.99835903458194,
+ "start_val_check_mds": 60.648934575482116,
+ "val_search_mds": 92.22609721898183,
+ "val_check_mds": 87.41737363366771,
+ "recovered": false,
+ "wall_minutes": 5.1
+}

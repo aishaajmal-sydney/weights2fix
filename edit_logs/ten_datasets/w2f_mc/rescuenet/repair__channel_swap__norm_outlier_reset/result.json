@@ -1,0 +1,69 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "group": "conv",
+  "rms_before": 0.526332676410675,
+  "rms_median": 0.0862608477473259
+ },
+ "val_mds": 1.965260322217454,
+ "val_miou": 1.182280289267527,
+ "per_class_iou": {
+  "background": 0.06,
+  "water": 4.88,
+  "building-no-damage": 4.59,
+  "building-minor-damage": 2.45,
+  "building-major-damage": 0.01,
+  "building-total-destruction": 0.0,
+  "vehicle": 0.0,
+  "road-clear": 0.0,
+  "road-blocked": 0.0,
+  "tree": 1.01,
+  "pool": 0.0
+ },
+ "efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "run_dir": "results/w2f_base/rescuenet_long",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 49.372265244663616,
+ "start_val_mds": 1.8538115272475078,
+ "start_efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 21.6,
+ "healthy_val_miou": 43.55580571555146,
+ "start_val_miou": 1.4172499330085397,
+ "exp": "results/w2f_base/rescuenet_long/experiment.yaml",
+ "dataset": "rescuenet",
+ "val_limit": 100,
+ "dataset_desc": "hurricane damage in aerial drone images (RescueNet)",
+ "threshold": 0.5,
+ "recovered": false,
+ "wall_minutes": 1.3
+}

@@ -1,0 +1,27 @@
+{
+ "version": 21,
+ "explanation": "Starting from version 17 (the best result from session 1, mDS 73.03, up from 71.39 for the original model), I only shifted the decision threshold. That version had higher recall (84.6) than precision (73.4), meaning it marked too many pixels as crack, so I lowered the output head's bias.\n\nSmaller shifts did almost nothing: -0.3 left mDS at 73.03 and a further -2 gave 73.05. This suggests the crack scores are very large, so moving the threshold has little effect. Moving the bias from -0.24 to about -25.5 in total raised precision to 75.4, lowered recall to 82.5 and gave mDS 73.16 on the validation images. The last shift added only 0.02, so the gains have levelled off and I stopped there.\n\nVersion 21 is submitted. It is about 1.8 points above the original model, and only about 0.13 of that comes from this session's threshold change.",
+ "edits": [
+  "model.head.bias.data -= 40",
+  "\nmodel.head.bias.data += 40\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\ndev = model.head.weight.device\nb = nn.Conv2d(3, 3, 5, padding=2, groups=3, bias=False, padding_mode='reflect').to(dev)\nb.weight.data.copy_(gk(1.0)[None, None].repeat(3, 1, 1, 1))\nmodel.d1.pool = nn.Sequential(b, model.d1.pool)\n",
+  "\nmodel.d1.pool = model.d1.pool[1]\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\ndev = model.head.weight.device\nb = nn.Conv2d(3, 3, 5, padding=2, groups=3, bias=False, padding_mode='reflect').to(dev)\nb.weight.data.copy_(gk(0.7)[None, None].repeat(3, 1, 1, 1))\nmodel.d1.conv = nn.Sequential(b, model.d1.conv)\n",
+  "\nmodel.d1.conv = model.d1.conv[1]\nfor n,p in model.named_parameters():\n    if p.numel()<=2: print(n, p.data.flatten().tolist())\n",
+  "\ndef plain(m):\n    w = m._std_weight().detach().clone()\n    c = nn.Conv2d(m.in_channels, m.out_channels, m.kernel_size, m.stride, m.padding, m.dilation, m.groups, bias=True).to(w.device)\n    c.weight.data.copy_(w)\n    c.bias.data.copy_(m.bias.data if m.bias is not None else torch.zeros(m.out_channels))\n    return c\nmodel.u1.proj[0] = plain(model.u1.proj[0])\nmodel.u2.proj[0] = plain(model.u2.proj[0])\nprint(model.u1.proj[0].weight.shape, model.u2.proj[0].weight.shape)\nw=model.u1.proj[0].weight.data[:,:,0,0]; print(w[:, :32].norm(), w[:,32:].norm())\nw=model.u2.proj[0].weight.data[:,:,0,0]; print(w[:, :64].norm(), w[:,64:].norm())\n",
+  "model.u1.proj[0].weight.data[:,32:] *= 0.75",
+  "model.u1.proj[0].weight.data[:,32:] /= 0.75\nmodel.u2.proj[0].weight.data[:,64:] *= 0.75",
+  "model.u2.proj[0].weight.data[:,64:] *= 1.25/0.75",
+  "\ndev = model.head.weight.device\na = nn.Conv2d(3,3,1,groups=3,bias=True).to(dev)\na.weight.data.fill_(1.0); a.bias.data.fill_(0.15)\nmodel.d1.pool = nn.Sequential(model.d1.pool, a)\n",
+  "\nmodel.d1.pool = model.d1.pool[0]\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\ndev = model.head.weight.device\nb = nn.Conv2d(3, 3, 5, padding=2, groups=3, bias=False, padding_mode='reflect').to(dev)\nb.weight.data.copy_(1.2*gk(0.8)[None, None].repeat(3, 1, 1, 1))\nmodel.d1 = nn.Sequential(b, model.d1)\n",
+  "model.d1[0].weight.data *= 1.4/1.2",
+  "model.d1[0].weight.data *= 1.7/1.4",
+  "\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\nmodel.d1[0].weight.data.copy_(1.5*gk(1.1)[None, None].repeat(3, 1, 1, 1))\n",
+  "\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\nmodel.d1[0].weight.data.copy_(1.3*gk(0.6)[None, None].repeat(3, 1, 1, 1))\n",
+  "\nw = torch.zeros(5,5); w[2,2]=1.3\nmodel.d1[0].weight.data.copy_(w[None,None].repeat(3,1,1,1))\n",
+  "\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\nmodel.d1[0].weight.data.copy_(1.4*gk(0.7)[None, None].repeat(3, 1, 1, 1))\n",
+  "\ndef gk(sigma, k=5):\n    ax = torch.arange(k, dtype=torch.float32) - (k-1)/2\n    g = torch.exp(-ax**2/(2*sigma**2)); g = g/g.sum()\n    return torch.outer(g, g)\ndev = model.head.weight.device\nbeta=0.5\nM = (1-beta)*torch.eye(3) + beta*torch.ones(3,3)/3\nb = nn.Conv2d(3, 3, 5, padding=2, bias=False, padding_mode='reflect').to(dev)\nb.weight.data.copy_(1.3*M[:,:,None,None]*gk(0.6)[None,None])\nmodel.d1[0] = b\n",
+  "model.head.bias.data -= 0.3",
+  "model.head.bias.data -= 2.0",
+  "model.head.bias.data -= 8.0",
+  "model.head.bias.data -= 15.0"
+ ]
+}

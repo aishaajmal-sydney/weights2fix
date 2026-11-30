@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The GroupNorm affine weight (gamma) of dec.0.1 had been multiplied by about 3: all 32 channels sat between 2.88 and 3.20, while every comparable norm layer is around 1.0. I divided it by 3.0, which brings its mean to 1.014. Validation mDS goes back to 75.64, the delivered score. dec.3.1 also has large gammas, but they are uneven, with one channel near 1, so they look like trained values and I left them unchanged.",
+ "edits": [
+  "model.dec[0][1].weight.data /= 3.0\nprint(model.dec[0][1].weight.mean())"
+ ]
+}

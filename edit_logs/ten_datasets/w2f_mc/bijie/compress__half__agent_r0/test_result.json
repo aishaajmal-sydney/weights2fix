@@ -1,0 +1,21 @@
+{
+ "healthy_test_mds": 92.28818128847679,
+ "start_test_mds": 92.28818128847679,
+ "final_test_mds": 89.30274302816059,
+ "healthy_test_miou": 80.9079381783422,
+ "start_test_miou": 80.9079381783422,
+ "final_test_miou": 63.449582809766746,
+ "final_per_class_iou": {
+  "background": 97.91,
+  "landslide": 28.99
+ },
+ "test_images": 277,
+ "final_efficiency": {
+  "params_m": 0.846586,
+  "gflops": 2.186518528
+ },
+ "method": "agent",
+ "task": "compress",
+ "fault": null,
+ "threshold": 0.5
+}

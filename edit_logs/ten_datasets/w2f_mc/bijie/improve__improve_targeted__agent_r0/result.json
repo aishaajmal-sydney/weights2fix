@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "I'm submitting version 2. One edit helped: it raised validation mDS from 93.93 to 96.69 (+2.76) by removing false landslide alarms, at the cost of 0.86 points of mIoU (86.17 \u2192 85.31). A second edit had no effect and was undone.\n\nRound 1, false landslide alarms on images with no landslide (the edit I kept):\n- **Failure:** in the baseline error profile, 4 of the 36 images that contain no landslide had small false landslide blobs: zb3dzj002, fyb909, fyb1610 and fyb910. Each scored about 50 Dice, because an empty background-only tile scores 100 only if nothing at all is predicted as landslide. These 4 images were the 4 worst in the set and cost about 4 mDS points in total. The model was not missing whole landslides: no tile with a landslide was missed entirely.\n- **Diagnosis:** these blobs are weak, small, borderline detections, so this is a decision-threshold problem in the output layer (head.1), not a broken feature. Activation statistics looked healthy throughout the network, with no dead or saturated layers, and logit std was about 5.8. The layer to change is the class bias in the final 1x1 classifier, head.1.\n- **Edit:** I lowered head.1's landslide bias by 1.0 (from -0.376 to -1.376). I evaluated three settings:\n\n| Landslide bias shift | mDS | mIoU | False-alarm tiles left |\n|---|---|---|---|\n| None (baseline) | 93.93 | 86.17 | 4 |\n| \u22120.5 | 94.83 | 85.88 | \u2013 |\n| \u22120.75 | 95.76 | 85.63 | 1 more than at \u22121.0 |\n| \u22121.0 (kept) | 96.69 | 85.31 | 1 |\n\n- **Effect at \u22121.0:** landslide precision rose from 89.9 to 92.5 and landslide recall fell from 79.4 to 75.6.\n\nWhat's left after round 1:\n- **False alarm on zb3dzj002:** the one remaining false-alarm tile has a confident blob on the edge of a black no-data region. A bias shift won't remove it without a big loss in recall, and I didn't find a safe weight-level fix.\n- **Landslides drawn too small:** about 80% of the remaining wrong pixels are landslide pixels predicted as background, mostly along landslide edges (for example js002 and hz007).\n\nRound 2, edges of landslides drawn too small (tried, no effect, reverted):\n- I smoothed the 3x3 depthwise kernels in the head (head.0.0.0), blending 30% of a box filter in while keeping each kernel's sum the same.\n- mDS stayed at 96.69 and mIoU moved only from 85.31 to 85.32, so I went back to version 2.\n\nI stopped after two rounds and used 9 of the 50 evaluations.\n\n**Trade-off to weigh:** the kept edit favours the per-image mDS score over pixel-level landslide recall and mIoU. If missing landslide pixels matters more than false alarms on empty tiles, version 0 or the \u22120.5 setting would be a better choice.",
+ "val_mds": 96.26308886750834,
+ "val_miou": 82.99795455028278,
+ "per_class_iou": {
+  "background": 99.06,
+  "landslide": 66.93
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 9,
+ "replay_note": null,
+ "llm_cost_usd": 0.6372435999999999,
+ "tokens": {
+  "input": 32,
+  "output": 7421,
+  "cache_write": 73117,
+  "cache_read": 615553
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "improve_targeted",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 95.08279697029224,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.8,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 84.61055977649187,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "start_val_search_mds": 93.93390352738422,
+ "start_val_check_mds": 96.23169041320023,
+ "val_search_mds": 96.68633401175326,
+ "val_check_mds": 95.83984372326346,
+ "recovered": false,
+ "wall_minutes": 3.9
+}

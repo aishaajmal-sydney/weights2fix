@@ -1,0 +1,10 @@
+{
+ "version": 3,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "import torch.nn as nn\ndef sharpen(W, a, g):\n    k=len(g); G=(g[:,None]*g[None,:]); G=G/G.sum()\n    S=-a*G; S[k//2,k//2]+=1+a\n    K=W.shape[-1]+k-1\n    out=torch.zeros(W.shape[0],W.shape[1],K,K)\n    for i in range(W.shape[-1]):\n      for j in range(W.shape[-1]):\n        for p in range(k):\n          for q in range(k):\n            out[:,:,i+p,j+q]+=W[:,:,i,j]*S[p,q]\n    return out\nW=model.s1[0][0].weight.data.clone()\nout=sharpen(W,5.0,torch.tensor([1.,4.,6.,4.,1.]))\nnew=nn.Conv2d(3,16,7,2,padding=3,bias=False); new.weight.data.copy_(out)\nmodel.s1[0][0]=new",
+  "b=model.head[1].bias.data\nb[8]-=1.0; b[10]-=1.0\nprint(b)",
+  "b=model.head[1].bias.data\nb[2]-=1.0\nprint(b)"
+ ],
+ "auto": true
+}

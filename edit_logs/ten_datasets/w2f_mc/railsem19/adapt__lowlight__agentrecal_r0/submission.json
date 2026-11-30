@@ -1,0 +1,17 @@
+{
+ "version": 3,
+ "explanation": "Diagnosis: the low-light images are darker, have less contrast and carry sensor noise, so their feature statistics no longer match the BatchNorm running statistics learned on clean images. The noise also enters through the stem, a 3x3 stride-2 convolution with no smoothing.\nChanges: (1) I blurred the stem. Its 3x3 kernels were convolved with a 5x5 binomial low-pass filter, giving an equivalent 7x7 stride-2 convolution that suppresses pixel noise before the image is downsampled. (2) I then re-estimated every BatchNorm layer's running mean and variance (all 78) from 200 unlabelled low-light images.\nResults (mDS on the low-light validation set): 39.28 as given \u2192 42.48 with recalibration only \u2192 43.9 with a 3x3 blur plus recalibration \u2192 44.4 with the 5x5 blur plus recalibration (submitted). mIoU went from 39.6 to 47.1. A stronger blur (7x7 filter, 9x9 kernel) dropped to 43.7. Recalibrating only the early layers (41.4) was worse than recalibrating all. Partly desaturating the stem input gave 44.33 (mIoU 47.38), which is within noise of the submitted version, so I kept the simpler version.\nI also tried shifting output-class biases (lowering over-predicted construction and fence, raising under-detected on-rails and road), and lowering only construction and fence. Both lowered mDS (43.95 and 44.23), so I dropped them.\nCaveats: the gain from the 3x3 to the 5x5 blur is small (+0.5 mDS on 50 images), and mIoU was about the same, so that step may be noise. One side effect: the stem now uses about 0.28 more GFLOPs (4.80 vs 4.51).",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/railsem19/adapt__lowlight__agentrecal_r0/recal_v1.pt",
+   "layers": 78
+  },
+  "old=model.s1[0][0]\nw=old.weight.data.clone()\nb1=torch.tensor([1.,4.,6.,4.,1.]);b=torch.outer(b1,b1);b=b/b.sum()\nnw=torch.zeros(w.shape[0],3,7,7)\nfor i in range(3):\n  for j in range(3):\n    nw[:,:,i:i+5,j:j+5]+=w[:,:,i:i+1,j:j+1]*b\nnew=nn.Conv2d(3,w.shape[0],7,2,padding=3,bias=False)\nnew.weight.data=nw\nmodel.s1[0][0]=new",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/railsem19/adapt__lowlight__agentrecal_r0/recal_v3.pt",
+   "layers": 78
+  }
+ ]
+}

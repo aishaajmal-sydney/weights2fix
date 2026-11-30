@@ -1,0 +1,69 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "group": "conv",
+  "rms_before": 0.5170294046401978,
+  "rms_median": 0.08523420989513397
+ },
+ "val_mds": 6.151586129048204,
+ "val_miou": 5.610264621259641,
+ "per_class_iou": {
+  "class_0": 17.37,
+  "class_1": 13.16,
+  "class_2": 4.04,
+  "class_3": 5.12,
+  "class_4": 0.08,
+  "class_5": 0.0,
+  "class_6": 7.42,
+  "class_7": 3.99,
+  "class_8": 0.0,
+  "class_9": 10.53,
+  "class_10": 0.0
+ },
+ "efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "run_dir": "results/w2f_base/cdw_long",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 23.406786053129895,
+ "start_val_mds": 7.6407728012004235,
+ "start_efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 22.5,
+ "healthy_val_miou": 29.270054255084748,
+ "start_val_miou": 6.182404614612278,
+ "exp": "results/w2f_base/cdw_long/experiment.yaml",
+ "dataset": "cdw",
+ "val_limit": 100,
+ "dataset_desc": "construction and demolition waste in skip bins (CDW)",
+ "threshold": 0.5,
+ "recovered": false,
+ "wall_minutes": 1.4
+}

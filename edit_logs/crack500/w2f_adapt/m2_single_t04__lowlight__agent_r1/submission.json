@@ -1,0 +1,16 @@
+{
+ "version": 10,
+ "explanation": "Submitted version 10, which is the session-1 best (version 9) with the head bias lowered by 0.2. It scores 72.90 mDS on the poor-lighting images, up from 63.37 for the original model (version 0). The weight edits that got from 63.37 to 72.89 were made in session 1 to adapt the network to dark, low-contrast, noisy input. I don't have a detailed record of them in this session. This session I tried lowering the head bias, because precision (76) was below recall (81). A shift of 0.2 gave 72.90 and a shift of 0.6 also gave 72.90. That is no real gain: the threshold is already close to optimal. I stopped there and kept the smaller change.",
+ "edits": [
+  "def blurk(w,b):\n    b=torch.tensor(b); g=torch.outer(b,b); g/=g.sum(); k=w.shape[-1]; m=len(b)\n    nw=torch.zeros(w.shape[0],w.shape[1],k+m-1,k+m-1)\n    for i in range(k):\n        for j in range(k):\n            nw[:,:,i:i+m,j:j+m]+=w[:,:,i:i+1,j:j+1]*g\n    return nw\nw=model.stem[0][0].weight.data.clone()\ns=torch.tensor([0.229,0.224,0.225]).view(1,3,1,1)\nw=((w/s).mean(1,keepdim=True)*s).expand(6,3,3,3)\nnew=nn.Conv2d(3,6,5,2,2,bias=False); new.weight.data=blurk(w,[1.,2.,1.])\nmodel.stem[0][0]=new",
+  "model.stem[0][1].bias.data -= 0.3",
+  "def blurk(w,b):\n    b=torch.tensor(b); g=torch.outer(b,b); g/=g.sum(); k=w.shape[-1]; m=len(b)\n    nw=torch.zeros(w.shape[0],w.shape[1],k+m-1,k+m-1)\n    for i in range(k):\n        for j in range(k):\n            nw[:,:,i:i+m,j:j+m]+=w[:,:,i:i+1,j:j+1]*g\n    return nw\nc=model.stem[1][0]\nnew=nn.Conv2d(6,6,5,1,2,bias=False); new.weight.data=blurk(c.weight.data.clone(),[1.,2.,1.])\nmodel.stem[1][0]=new",
+  "model.stem[1][1].bias.data -= 0.2",
+  "def blurk(w,b):\n    b=torch.tensor(b); g=torch.outer(b,b); g/=g.sum(); k=w.shape[-1]; m=len(b)\n    nw=torch.zeros(w.shape[0],w.shape[1],k+m-1,k+m-1)\n    for i in range(k):\n        for j in range(k):\n            nw[:,:,i:i+m,j:j+m]+=w[:,:,i:i+1,j:j+1]*g\n    return nw\nc=model.enc[0][0].c1[0]\nnew=nn.Conv2d(6,12,5,2,2,bias=False); new.weight.data=blurk(c.weight.data.clone(),[1.,2.,1.])\nmodel.enc[0][0].c1[0]=new",
+  "model.enc[0][0].c1[1].bias.data -= 0.2",
+  "c=model.stem[0][0]\nw=c.weight.data\nc.bias=nn.Parameter(w.sum((1,2,3))*1.3)",
+  "model.head.bias.data -= 3",
+  "model.head.bias.data -= 4",
+  "print(model.head.bias.data); model.head.bias.data -= 0.2"
+ ]
+}

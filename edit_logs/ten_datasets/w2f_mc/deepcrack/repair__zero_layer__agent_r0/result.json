@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 5,
+ "auto_submitted": false,
+ "explanation": "I found one damaged tensor and partly repaired it. Validation mDS went from 50.75 to 91.34; the delivered model scored 92.19, so about 0.85 points are still missing.\n\n**What was wrong:** I checked every parameter and buffer for zeros, NaN/Inf values and odd BatchNorm statistics. One tensor stood out: the depthwise 3x3 stride-2 kernel `s2.0.dw.0` (64\u00d71\u00d73\u00d73) was entirely zero. Every other tensor looked normal. With that kernel at zero, the first stage-2 block outputs a constant per channel, which removes most fine detail. Crack IoU had dropped to 1.6%.\n\n**How I rebuilt the kernel:** The BatchNorm after the zeroed conv still held its running statistics, so I used its `running_mean` to estimate each channel's kernel sum.\n- I estimated the mean of each input channel from the preceding BatchNorm's weight and bias, treating the values before the ReLU as Gaussian.\n- Dividing the stored running mean by that input mean gives the kernel sum. I corrected it with a factor of about 0.82, which is how far this estimate falls short of the true sums in the intact 3x3 depthwise layers.\n- The BN statistics don't tell you how the weights are spread across the 3x3 kernel. I tried three shapes, each keeping the same kernel sum:\n\n| Kernel shape | mDS |\n|---|---|\n| Uniform | 90.9 |\n| Gaussian | 91.0 |\n| Centre-only | 91.3 |\n\nThe centre-only kernel did best. Scaling all sums by 0.9 gave 91.34, essentially the same as 91.28 without it; that scaled version is the one submitted. Final crack IoU is 77.9% and background IoU 99.2%.\n\n**What I tried and dropped:**\n- Rescaling the BatchNorm `running_var` to fit the new kernel: 89.2.\n- Matching each kernel's size to the stored running variance: 89.25.\n- I suspected the final head BatchNorm (`head.0.1.1`), whose scale weights average 1.43. Its bias moves consistently with that scale across channels, which fits a layer that was trained that way, so I left it alone.\n\n**Why the gap remains:** The original kernels contained sizeable patterns that sum to zero, such as edge detectors. The stored statistics only show their overall strength, not their direction, so they can't be recovered without retraining.",
+ "val_mds": 91.33528391256047,
+ "val_miou": 88.55420500071929,
+ "per_class_iou": {
+  "background": 99.2,
+  "crack": 77.91
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 11,
+ "replay_note": null,
+ "llm_cost_usd": 0.7619989999999999,
+ "tokens": {
+  "input": 40,
+  "output": 9281,
+  "cache_write": 74271,
+  "cache_read": 1024320
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 50.7477638792604,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 45,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.0,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 49.238246969443885,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 6.5
+}

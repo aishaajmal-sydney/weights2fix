@@ -1,0 +1,24 @@
+{
+ "version": 18,
+ "explanation": "Submitting version 18 (val mDS 71.83, precision 78.8, recall 75.0). The delivered model scored 75.64 and the damaged one 0.00. This is the best version I evaluated, but it does not fully restore the delivered performance.\n\nI don't have a full record of the edits from earlier sessions. What the current weights show is:\n1. The stem's second 3x3 conv (stem.1.0) has been rebuilt by hand, because its trained weights could not be recovered. It now uses structured, signed Gaussian-blur kernels (1-2-1 pattern), and about 67% of its weights are zero.\n2. The decoder output stage and head have been recalibrated. The final GroupNorm (dec.3.1) has gain about 2 and bias about 0.8, and the head bias is about -10.5. Together these move the sigmoid threshold so that precision and recall are balanced.\n3. In every encoder downsampling block, the shortcut GroupNorm bias exactly matches the c2 GroupNorm bias. Earlier sessions may have done this deliberately as part of the repair, but I can't confirm that.\n\nEverything else (encoder ResBlocks, StripContext, decoder convs) has plausible statistics: GroupNorm gains near 1, small biases, no NaN or Inf values and no dead channels.\n\nThe remaining gap of about 3.8 points is probably due to the rebuilt stem conv, since its original weights can't be recovered without training. Version 19 was never compared against version 18, and with only 4 evaluations left I didn't run more experiments, so I'm submitting the best measured version.",
+ "edits": [
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nfor i in range(6): w[i,i,1,1]=1.0\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nmp={3:4,5:2,4:3,1:5,2:1,0:0}\nfor o,i in mp.items(): w[o,i,1,1]=1.0\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nM['head'].bias.data.fill_(-0.4644826054573059-3.0)",
+  "M=dict(model.named_modules())\nM['head'].bias.data.fill_(-0.4644826054573059-8.0)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nmp={3:4,5:3,4:2,1:5,2:1,0:0}\nfor o,i in mp.items(): w[o,i,1,1]=1.0\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i,1,1]=1.0\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nmp={0:5,1:1,2:0,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i,1,1]=1.0\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nmp={0:1,1:0,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i,1,1]=1.0\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nM['head'].bias.data.fill_(-0.4644826054573059-10.0)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.ones(3,3)/9\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nw[3,0]=-0.5*k; w[0,4]=-0.5*k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nw[3,0]=-0.5*k; w[0,4]=-0.5*k\nw[4,0]=-0.5*k; w[5,0]=-0.5*k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nw[3,0]=-1.0*k; w[0,4]=-0.5*k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nw[3,0]=-0.5*k; w[0,4]=-1.0*k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=torch.zeros(6,6,3,3)\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nmp={0:0,1:1,2:5,3:4,4:3,5:2}\nfor o,i in mp.items(): w[o,i]=k\nw[3,0]=-0.5*k; w[0,4]=-1.0*k; w[3,1]=-0.3*k\nM['stem.1.0'].weight.data.copy_(w)",
+  "M=dict(model.named_modules())\nw=M['stem.1.0'].weight.data\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nw[1,4]=-0.5*k",
+  "M=dict(model.named_modules())\nw=M['stem.1.0'].weight.data\nk=torch.tensor([[0.0625,0.125,0.0625],[0.125,0.25,0.125],[0.0625,0.125,0.0625]])\nw[5,4]=0.3*k"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "folder": "m3_fixed_t05__drone__agent_r1",
+ "run_dir": "run_018",
+ "data": null,
+ "shift": "drone",
+ "bn_layers": 0,
+ "bn_using_batch_stats": 0,
+ "paper_final_test_mds": 64.42406396370023,
+ "rescored_batched": 64.42,
+ "final_test_mds_b1": 64.42,
+ "start_test_mds_b1": 62.57,
+ "test_images": 1124
+}

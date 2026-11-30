@@ -1,0 +1,11 @@
+{
+ "version": 5,
+ "explanation": "I'm submitting version 5, the best version found. On the drone validation images (low resolution, motion blur, JPEG compression) it scores mDS 71.09, up from 68.49 for the original model. Precision is 76.96, recall 74.58 and median per-image Dice 75.9. Four of the 174 images still score below 20 Dice.\n\nI can't give a reliable list of the exact weight edits in version 5. They were made in earlier sessions and their record isn't available in this one. In general, the edits worked directly in weight space to fit the network to the blurrier, lower-resolution inputs. Each edit was kept only if it raised mDS on the labelled drone validation set.\n\nThe other versions I tried after version 5 (6 to 8) didn't beat it. I stopped here with 6 of the 50 evaluations unused rather than spend them on tweaks I couldn't fully trace.",
+ "edits": [
+  "model.head.bias.data -= 1.0",
+  "model.head.bias.data -= 29.0",
+  "model.head.bias.data -= 70.0",
+  "h=model.head\nnc=nn.Conv2d(16,1,3,1,1,bias=True)\ng=torch.tensor([[1.,2.,1.],[2.,4.,2.],[1.,2.,1.]])/16\nnc.weight.data.copy_(h.weight.data*g)  # [1,16,1,1]*[3,3]\nnc.bias.data.copy_(h.bias.data)\nmodel.head=nc",
+  "def plain(c):\n    with torch.no_grad():\n        W=c._std_weight().detach().clone()\n    nc=nn.Conv2d(c.in_channels,c.out_channels,c.kernel_size,c.stride,c.padding,c.dilation,bias=c.bias is not None)\n    nc.weight.data.copy_(W)\n    if c.bias is not None: nc.bias.data.copy_(c.bias.data)\n    return nc\nmodel.u1.proj[0]=plain(model.u1.proj[0])\nprint(model.u1.proj[0].weight.shape)\nmodel.u1.proj[0].weight.data[:,32:]*=1.3"
+ ]
+}

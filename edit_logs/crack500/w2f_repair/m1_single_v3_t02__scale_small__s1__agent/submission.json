@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was in one layer: the GroupNorm weight of stages.3.0.sh.1, the horizontal strip branch in the first block of the deepest encoder stage. All 48 of its values were close to 3.0, averaging 2.986, while every other comparable norm layer averages about 1.0. In other words, that layer had been multiplied by about 3. I divided its weight by 3, which brings the mean to 0.995. Validation mDS went from 73.64 back to 74.96, the delivered score. Precision is 76.42 and recall is 84.26. I didn't change any other weights.",
+ "edits": [
+  "m=model.stages[3][0].sh[1]; print(m.weight.data); m.weight.data/=3; print(m.weight.data.mean())"
+ ]
+}

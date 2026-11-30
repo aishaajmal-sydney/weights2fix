@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 53.162243522294574,
+ "final_test_mds": 68.02213254278075,
+ "final_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "stages.2.0.sv.1",
+  "detail": "GroupNorm weights x50"
+ }
+}

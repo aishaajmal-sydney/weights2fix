@@ -1,0 +1,14 @@
+{
+ "version": 7,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "W=model.s1[0][0].weight.data.clone()\nS=W.sum(dim=(2,3))\nmu=torch.tensor([0.485,0.456,0.406]);sd=torch.tensor([0.229,0.224,0.225])\na=0.4\nmodel.s1[0][1].running_mean -= S@((1-a)*mu/(a*sd))\nWn=W/a\ng=torch.tensor([1.,2.,1.]);g=(g[:,None]*g[None,:]);g=g/g.sum()\nW5=torch.zeros(16,3,5,5)\nfor i in range(3):\n    for j in range(3):\n        W5[:,:,i:i+3,j:j+3]+=Wn[:,:,i:i+1,j:j+1]*g\nconv=nn.Conv2d(3,16,5,2,padding=2,bias=False)\nconv.weight.data=W5\nmodel.s1[0][0]=conv\nprint(model.s1[0])",
+  "b=model.head[1].bias.data\nprint(b)\nb[5]-=1.5; b[3]-=1.0",
+  "b=model.head[1].bias.data\nb[5]-=0.6; b[3]-=0.5",
+  "b=model.head[1].bias.data\nb[9]-=0.5",
+  "b=model.head[1].bias.data\nb[9]+=0.8",
+  "b=model.head[1].bias.data\nb[9]+=0.6",
+  "b=model.head[1].bias.data\nb[3]+=0.5"
+ ],
+ "auto": true
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: a depthwise conv placed after a ReLU only ever sees non-negative inputs, so the running_mean of the BatchNorm after it should have the same sign as the sum of that channel's kernel weights. Every depthwise layer in the network passed this check (correlation 0.96 to 0.999) except s2.0.dw: only 1.6% of its channels agreed and the correlation was -0.998. That means the conv weights had been negated relative to their BatchNorm statistics. Before the fix, the model predicted only tree and grass (mIoU 8.3).\nFix: multiplied s2.0.dw.0.weight by -1. Validation mDS went from 28.37 to 57.92, exactly the delivered score (mIoU 52.91). No other changes were made.",
+ "edits": [
+  "model.s2[0].dw[0].weight.mul_(-1)"
+ ]
+}

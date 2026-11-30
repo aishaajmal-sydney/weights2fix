@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "What was wrong: the weights of one depthwise convolution, s2.0.dw.0 (64 channels, 3x3), had their sign flipped.\n\nHow I found it: per-layer activation summaries looked normal, and flipping the stem's colour order (RGB\u2194BGR) only gave 34.7, so I discarded that idea. I then checked each BatchNorm's running mean against what its conv weights predict. That prediction uses the previous BatchNorm's scale and shift, plus a Gaussian/ReLU approximation for the expected input. Almost every conv\u2192BN pair matched closely (correlation 0.96\u20131.00). s2.0.dw was the one exception, at \u22120.998: its weights were exactly negated relative to the statistics they were trained with. The activations agreed: s2.0.dw.1's output had a non-zero mean and an inflated spread (std 1.44 where comparable layers are 0.7\u20131.0).\n\nFix: I negated s2.0.dw.0.weight (version 1). That restored validation mDS from 31.04 to 52.47, which is the delivered score exactly. mIoU is 49.2, and per-class IoU is background 86.6, fair 36.3, poor 45.7, severe 28.2. No other changes were made.",
+ "edits": [
+  "model.s2[0].dw[0].weight.data.neg_()"
+ ]
+}

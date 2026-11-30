@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 11,
+ "auto_submitted": false,
+ "explanation": "Version 11 meets the compute target: 0.118 GFLOPs, down from 0.25, with 0.072M parameters. The cost is accuracy: validation mDS falls from 74.96 to 47.94. That is a large drop, and this is a heavily compromised model.\n\nWhat I found: the model uses GroupNorm, not BatchNorm. The pruning tool keeps each GroupNorm's number of groups fixed, so I couldn't remove whole groups and leave the other groups' statistics untouched. The weights also look very evenly spread, with no near-duplicate filters and no channels that are close to zero. Removing about half the compute therefore had to cut channels the network actually uses. The version I inherited from the previous session (an earlier, different branch) was a bad starting point: it scored 39.6 mDS and was still over the target at 0.142 GFLOPs. I discarded it and started again from the original model.\n\nWhat I changed:\n1. I worked out per-layer compute by hand; it matches the tool's numbers exactly (0.245 for the original, 0.142 for the inherited version). From that I chose a width plan just under the target: stem 6\u21924 and 6\u21924, stage0 12\u21928 (both convs), stage1 kept at 16, stage2 32\u219216, stage3 48\u219232, context block and up4 kept, up3 16\u21928, up2 12\u21928, up1 6\u21924, head kept at 6.\n2. To keep the GroupNorm groups as intact as possible, I removed the same number of channels from every group, so each kept channel stays with the same groupmates. Within each group I removed the channels with the lowest score, where score = the norm layer's scale \u00d7 the L1 weight that downstream layers put on that channel.\n3. The pruned network badly over-predicted cracks: 37.0 mDS, with precision 25.6 and recall 88.1. Since I couldn't retrain, I recalibrated by lowering the final head bias. I tested five settings: a shift of \u22123 gave 42.8, \u22128 gave 47.94, \u22128.8 gave 47.73 and \u221210 gave 46.82. I kept \u22128 (bias \u22129.67), which leaves precision and recall roughly balanced at 47.5 and 56.7.\n\nRemaining weaknesses: 14 of the 100 validation images still score below 20 Dice. I didn't try other width plans, so a different allocation might lose less, and fine-tuning would be needed to recover much of the gap to 74.96.",
+ "val_mds": 46.584469246160516,
+ "val_miou": 32.64497770728441,
+ "efficiency": {
+  "params_m": 0.071879,
+  "gflops": 0.117924928
+ },
+ "evaluations_used": 27,
+ "replay_note": null,
+ "llm_cost_usd": 2.61692,
+ "tokens": {
+  "input": 178,
+  "output": 54821,
+  "cache_write": 165434,
+  "cache_read": 3463090
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 30,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 74.96260218046456,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": 0.123,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 41.6,
+ "seconds_per_evaluation": 155.0,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 33.3
+}

@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 66.34807070089333,
+ "final_test_mds": 45.58923309971502,
+ "final_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "stages.3.0.sh.1",
+  "detail": "GroupNorm weights x3"
+ }
+}

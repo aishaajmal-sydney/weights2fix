@@ -1,0 +1,31 @@
+{
+ "healthy_test_mds": 52.69900967248071,
+ "start_test_mds": 42.05351289422061,
+ "final_test_mds": 49.66695726120679,
+ "healthy_test_miou": 30.405503492287895,
+ "start_test_miou": 24.62591421697881,
+ "final_test_miou": 28.88285847089972,
+ "final_per_class_iou": {
+  "background": 43.95,
+  "Wall": 66.49,
+  "Window": 42.65,
+  "Ceiling": 63.99,
+  "Door": 56.97,
+  "Column": 0.0,
+  "Floor": 71.62,
+  "Beam": 0.0,
+  "Opening": 0.0,
+  "CurtainWall": 0.93,
+  "Roof": 0.0,
+  "Lift": 0.0
+ },
+ "test_images": 2094,
+ "final_efficiency": {
+  "params_m": 1.866556,
+  "gflops": 4.497937408
+ },
+ "method": "baseline:quant_mse_clip",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

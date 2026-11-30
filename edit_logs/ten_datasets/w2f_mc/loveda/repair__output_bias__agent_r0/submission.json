@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was in the bias of the final 1x1 classifier (head.1). Channel 0 (background) had a bias of 73.28, while the other classes' biases were all between -0.33 and 0.33. A bias that large pushes the background logit far above the rest, so almost every pixel was labelled background, which explains why the score fell to 11.21. I checked every other layer (conv weights and BatchNorm affine parameters and running statistics) and found nothing else abnormal. I set the background bias to 0, in line with the other classes. Validation mDS went back to 50.93 (it was 50.95 as delivered), with mIoU 56.95. As a check, a bias of 0.2 gave the same mDS (50.93), so the result doesn't depend much on the exact value chosen.",
+ "edits": [
+  "\nmodel.head[1].bias.data[0]=0.0\nprint(model.head[1].weight.data.norm(dim=1).flatten())\n"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "healthy_test_mds": 25.396879046797427,
+ "start_test_mds": 18.479827500563385,
+ "final_test_mds": 17.92680420756883,
+ "healthy_test_miou": 34.965121863750134,
+ "start_test_miou": 30.22241120975729,
+ "final_test_miou": 26.22221079693736,
+ "final_per_class_iou": {
+  "class_0": 53.41,
+  "class_1": 63.31,
+  "class_2": 48.57,
+  "class_3": 0.0,
+  "class_4": 42.55,
+  "class_5": 0.0,
+  "class_6": 22.63,
+  "class_7": 23.37,
+  "class_8": 0.34,
+  "class_9": 34.26,
+  "class_10": 0.0
+ },
+ "test_images": 258,
+ "final_efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "method": "baseline:quant_mse_clip",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

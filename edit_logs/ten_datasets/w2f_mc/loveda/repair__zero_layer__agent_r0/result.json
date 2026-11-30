@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 5,
+ "auto_submitted": false,
+ "explanation": "The repaired model (version 5) scores 34.53 mDS (mIoU 32.68), up from 8.03 when damaged. That is well short of the delivered 50.95, and I don't think weight-space repair can close the gap, for the reason below.\n\n**What was wrong.** One tensor was destroyed: the depthwise 3x3 kernel `s2.0.dw.0` (64x1x3x3) was entirely zeros. Block s2.0 is the stride-2 block that opens stage 2 and has no residual connection, so every feature beyond stage 1 passes through it. With a zero kernel, its BatchNorm turns the output into a per-channel constant. That wiped out all information beyond stage 1, which explains the near-chance score.\n\n**Other layers checked.** I scanned for NaN/Inf values, zeroed or blown-up tensors, odd per-channel norms, and non-positive running variances. I also checked whether each BatchNorm's running mean agrees with its own layer's weights:\n- Every other depthwise layer's kernel sums predict its BN running mean almost exactly (correlation 0.96\u20131.00, mostly 0.99+).\n- 1x1 expand convolutions predict theirs from the previous BN bias (correlation 1.000, slope about 1.0).\n- Projection and decoder layers also agree (correlation 0.96\u20131.00).\n\nI found no other damage. The unusually high gains in `head.0.1.1` are consistent with the surrounding statistics.\n\n**Repair.** I rebuilt the lost kernel from the BatchNorm statistics that survived:\n1. The BN running mean equals the sum of each channel's kernel times the mean of its input. I estimated that input mean from the expand layer's BN, treating its output as Gaussian before the ReLU. I then scaled it by about 0.93, a bias I measured on the intact layers. This gives each channel's kernel sum, the only part of the kernel the statistics pin down.\n2. I filled in each kernel with a 3x3 Gaussian smoothing shape ([1,2,1] outer product) scaled to that sum. A center-plus-uniform mix or a plain uniform kernel scored about the same.\n3. The rebuilt kernel only carries the low-frequency part of the original, so its output variance is lower than the stored running variance. I rescaled the running variance per channel by the estimated share of variance captured, clamped to [0.15, 1.0] and averaging about 0.44. This restores roughly unit variance after BN. Afterwards, activation statistics through the rest of the network were back to normal (BN outputs with mean \u2248 0 and std \u2248 1).\n\n**Why the score stops at about 34.5.** The other depthwise kernels in this network are still almost at their random initial values, so their spatial pattern can't be inferred from priors. The BN statistics only fix each channel's kernel sum, plus one energy constraint from the running variance. The remaining 8 of 9 degrees of freedom per channel can't be recovered without the original weights or retraining. Tuning the kernel shape and variance scaling (5 kernel/variance variants, 32.7\u201334.5) left results on a plateau around 33\u201334.5.",
+ "val_mds": 34.529626581882994,
+ "val_miou": 32.67905107704125,
+ "per_class_iou": {
+  "background": 43.44,
+  "building": 50.28,
+  "road": 41.9,
+  "water": 33.73,
+  "barren": 5.77,
+  "forest": 40.41,
+  "agriculture": 13.21
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 9,
+ "replay_note": null,
+ "llm_cost_usd": 1.2720688,
+ "tokens": {
+  "input": 44,
+  "output": 22941,
+  "cache_write": 110203,
+  "cache_read": 1310289
+ },
+ "run_dir": "results/w2f_base/loveda_long",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 50.946377414627534,
+ "start_val_mds": 8.025058909142803,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.8,
+ "healthy_val_miou": 56.952423611380055,
+ "start_val_miou": 5.012905577320566,
+ "exp": "results/w2f_base/loveda_long/experiment.yaml",
+ "dataset": "loveda",
+ "val_limit": 100,
+ "dataset_desc": "land cover in high-resolution satellite images (LoveDA)",
+ "fault_module_named": true,
+ "recovered": false,
+ "wall_minutes": 14.0
+}

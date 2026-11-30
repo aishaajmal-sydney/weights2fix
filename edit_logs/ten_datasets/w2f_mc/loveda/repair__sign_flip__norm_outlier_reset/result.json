@@ -1,0 +1,65 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "group": "conv",
+  "rms_before": 0.5624982714653015,
+  "rms_median": 0.08481794595718384
+ },
+ "val_mds": 14.567859075474148,
+ "val_miou": 15.085553311347882,
+ "per_class_iou": {
+  "background": 39.19,
+  "building": 8.14,
+  "road": 1.57,
+  "water": 16.38,
+  "barren": 0.29,
+  "forest": 24.11,
+  "agriculture": 15.91
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "run_dir": "results/w2f_base/loveda_long",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 50.94639389880585,
+ "start_val_mds": 14.92384141405333,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 19.6,
+ "healthy_val_miou": 56.95243525316086,
+ "start_val_miou": 15.198668597792068,
+ "exp": "results/w2f_base/loveda_long/experiment.yaml",
+ "dataset": "loveda",
+ "val_limit": 100,
+ "dataset_desc": "land cover in high-resolution satellite images (LoveDA)",
+ "threshold": 0.5,
+ "recovered": false,
+ "wall_minutes": 1.2
+}

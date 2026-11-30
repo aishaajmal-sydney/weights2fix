@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was a sign flip of every weight in the depthwise 3x3 conv `s2.0.dw.0` (stage 2, first block). Flipping them back brings validation mDS from 52.07 to 92.19, which is exactly the delivered score (mIoU 88.76, crack IoU 78.32). \n\nHow I found it: in a trained network, a depthwise conv's per-channel weight sum should track the running_mean of the BatchNorm that follows it, because the conv's input comes after a ReLU and so has a positive mean. That correlation was between +0.96 and +1.00 for every depthwise conv in the network except `s2.0.dw.0`, where it was exactly -1.00. That pattern means either the conv weights or the BN running_mean had been negated. I negated the conv weights, a single edit and the only change made, and that restored full performance. Nothing else is altered.",
+ "edits": [
+  "\nmodel.s2[0].dw[0].weight.mul_(-1)\n"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 67.07322407972657,
+ "start_test_mds": 65.87356901704119,
+ "final_test_mds": 67.07322407972657,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I found the damage in the output head's bias. It was -753.14, while every other bias in the network is below about 0.25 in size. A bias that large pushes every logit far below zero, so the model never predicted a crack pixel and scored mDS 0. The rest of the weights looked normal: SWS gains near 1, small biases, plausible residual scalars, and the GroupNorm b2 weights near zero, which is what zero_gamma initialisation gives. I reset head.bias to 0 (version 1). One evaluation gave validation mDS 75.57, exactly the delivered score (precision 79.4, recall 82.0). Since the score matches exactly, I made no other changes. I also noticed that ctx.ch.1 and ctx.cw.1 have identical bias values. They are separate tensors, and the score is fully restored with them as they are, so I left them unchanged.",
+ "edits": [
+  "print(model.ctx.ch[1].bias is model.ctx.cw[1].bias)\nmodel.head.bias.data.fill_(0.0)"
+ ]
+}

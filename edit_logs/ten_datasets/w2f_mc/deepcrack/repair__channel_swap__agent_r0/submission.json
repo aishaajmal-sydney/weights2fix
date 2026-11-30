@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nperm=[43, 11, 58, 50, 53, 52, 55, 12, 49, 48, 30, 40, 61, 37, 63, 38, 3, 62, 8, 29, 57, 22, 32, 14, 15, 42, 36, 0, 34, 9, 26, 47, 6, 41, 44, 7, 4, 18, 27, 25, 35, 39, 56, 51, 20, 19, 31, 10, 1, 45, 28, 21, 60, 2, 54, 23, 5, 16, 59, 17, 46, 24, 33, 13]\nw=model.s2[0].dw[0].weight\nw.data=w.data[perm].clone()\n"
+ ],
+ "auto": true
+}

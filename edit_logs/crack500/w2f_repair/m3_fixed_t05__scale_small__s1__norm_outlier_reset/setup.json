@@ -1,0 +1,26 @@
+{
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "e3.2.b2",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 74.19921093223127,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.3,
+ "seconds_per_evaluation": 63.5
+}

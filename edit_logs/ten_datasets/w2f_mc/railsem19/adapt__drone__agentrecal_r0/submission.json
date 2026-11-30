@@ -1,0 +1,24 @@
+{
+ "version": 6,
+ "explanation": "Version 6 scores 45.38 mDS on the drone validation images, up from 43.41 for the model as given (mIoU 45.63). That ties the session-1 best of 45.41. I lost that version by mistake: reverting deletes every later version, so I rebuilt the result from scratch.\n\nChanges, all made without retraining:\n1. **Encoder normalisation re-estimated:** I recalculated the BatchNorm running statistics for the encoder only (s1\u2013s5, ctx4, ctx) on unlabelled drone images and left the decoder and head at their original statistics. This beat re-estimating all layers (44.34), early layers only (s1\u2013s3: 44.39) and s1\u2013s4 (44.62).\n2. **Smoothing in the final classifier:** I replaced the 1x1 classifier with a 5x5 kernel equal to the original 1x1 weights times a normalised Gaussian (\u03c3=1.6). The output for each pixel is now a spatially smoothed version of the original, which suits blurry, low-resolution input. On a fully re-normalised model, adding it raised mDS from 43.65 to 44.34. Going from \u03c3=1.0 to \u03c3=1.6 added a further 0.11, and a wider 7x7 kernel (\u03c3=2.2) did slightly worse.\n3. **Class-score offsets (biases):**\n   - Human \u22125. Its false alarms in images without people cost more than detecting it gains: putting it back to the original value dropped mDS from 44.34 to 44.04. The catch is that human is now never predicted, so its IoU is 0.\n   - On-rails \u22120.5, to cut false alarms (10 images with on-rails predicted where it isn't labelled): +0.15.\n\n**Tried and dropped:** a further \u22120.5 on on-rails plus \u22120.3 on fence and traffic-light (no gain), and +1 on truck (no change at all).\n\nMain errors left: terrain and vegetation mixed up with each other, sky predicted as construction, and the small classes (traffic-sign, truck, human) mostly missed.",
+ "edits": [
+  "old=model.head[1]\nk=5; s=1.0\nax=torch.arange(k)-k//2\ng=torch.exp(-(ax[:,None]**2+ax[None,:]**2)/(2*s*s)); g=g/g.sum()\nnew=nn.Conv2d(16,19,k,padding=k//2)\nnew.weight.data=old.weight.data[:,:,0,0][:,:,None,None]*g[None,None]\nnew.bias.data=old.bias.data.clone()\nnew.bias.data[11]-=5.0\nmodel.head[1]=new",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/railsem19/adapt__drone__agentrecal_r0/recal_v2.pt",
+   "layers": 20
+  },
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/railsem19/adapt__drone__agentrecal_r0/recal_v3.pt",
+   "layers": 27
+  },
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/railsem19/adapt__drone__agentrecal_r0/recal_v4.pt",
+   "layers": 17
+  },
+  "model.head[1].bias.data[16]-=0.5",
+  "h=model.head[1]\nw1=h.weight.data.sum((2,3))\nk=5; s=1.6\nax=torch.arange(k)-k//2\ng=torch.exp(-(ax[:,None]**2+ax[None,:]**2)/(2*s*s)); g=g/g.sum()\nh.weight.data=w1[:,:,None,None]*g[None,None]"
+ ]
+}

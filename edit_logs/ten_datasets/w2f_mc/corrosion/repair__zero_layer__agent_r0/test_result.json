@@ -1,0 +1,29 @@
+{
+ "healthy_test_mds": 52.08080071609675,
+ "start_test_mds": 29.198093241097965,
+ "final_test_mds": 50.221530514970404,
+ "healthy_test_miou": 42.72662130700277,
+ "start_test_miou": 19.19851712027056,
+ "final_test_miou": 40.843384379330004,
+ "final_per_class_iou": {
+  "background": 86.63,
+  "fair": 32.33,
+  "poor": 36.5,
+  "severe": 7.9
+ },
+ "test_images": 94,
+ "final_efficiency": {
+  "params_m": 1.86642,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "threshold": 0.5
+}

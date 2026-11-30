@@ -1,0 +1,63 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.35,
+  "step": 0.05,
+  "gflops_before": 4.474344448,
+  "gflops_after": 1.953751749,
+  "params_m_after": 0.81632,
+  "errors": [],
+  "bn_recal": {
+   "applied": true,
+   "bn_layers": 78,
+   "images": 200
+  }
+ },
+ "val_mds": 49.222632723927596,
+ "val_miou": 48.460312651064065,
+ "per_class_iou": {
+  "background": 96.88,
+  "crack": 0.04
+ },
+ "efficiency": {
+  "params_m": 0.81632,
+  "gflops": 1.953751749
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 92.18512815215432,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": 2.237,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 45,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 45,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 12.3,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 88.75540991333469,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 1.9
+}

@@ -1,0 +1,38 @@
+{
+ "healthy_test_mds": 47.7400314968138,
+ "start_test_mds": 6.302341001565215,
+ "final_test_mds": 6.302341001565215,
+ "healthy_test_miou": 51.419859883585616,
+ "start_test_miou": 4.605659795802093,
+ "final_test_miou": 4.605659795802093,
+ "final_per_class_iou": {
+  "road": 0.09,
+  "sidewalk": 0.43,
+  "construction": 0.04,
+  "tram-track": 2.36,
+  "fence": 0.07,
+  "pole": 0.56,
+  "traffic-light": 0.25,
+  "traffic-sign": 0.0,
+  "vegetation": 27.47,
+  "terrain": 0.31,
+  "sky": 5.55,
+  "human": 0.08,
+  "rail-track": 25.36,
+  "car": 0.0,
+  "truck": 0.17,
+  "trackbed": 0.26,
+  "on-rails": 0.58,
+  "rail-raised": 18.91,
+  "rail-embedded": 5.02
+ },
+ "test_images": 1700,
+ "final_efficiency": {
+  "params_m": 1.866675,
+  "gflops": 4.51445248
+ },
+ "method": "baseline:none",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

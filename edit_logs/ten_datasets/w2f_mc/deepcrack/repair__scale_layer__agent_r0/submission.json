@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I checked every layer's statistics and found one outlier: the BatchNorm scale weights (gamma) of decoder block d2's depthwise conv (d2.dw.1.weight) averaged about 49.5, in a range of 45\u201355. Every other BN gamma in the network sits around 1, and only the last head layer gets as high as about 2. Each of these 32 channels had been multiplied by roughly 50, which pushed the activations in the decoder far too high. I divided those weights by 50, which brings them back to 0.91\u20131.09, in line with the rest of the network. One evaluation of the repaired model gives mDS 92.19, exactly the delivered score (mIoU 88.76, crack IoU 78.32). No other weights were changed.",
+ "edits": [
+  "m=model.d2.dw[1]; m.weight.data/=50; print(m.weight.data)"
+ ]
+}

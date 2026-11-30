@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "What was wrong: the whole damage was a sign flip of one weight tensor, the depthwise 3x3 conv s2.0.dw.0 (the stride-2 block at the start of stage 2). Its weights had been multiplied by \u22121.\n\nHow I found it: the weight summaries and the activation statistics showed nothing obviously broken, and every class was bad (overall mDS 14.92), so I checked the weights for internal consistency. For each conv that follows a BN+ReLU, I estimated the average value the next BatchNorm should see, using only the stored statistics of the previous BN (treating its output before the ReLU as Gaussian), and compared it with the next BN's stored running_mean. Every layer agreed closely (correlation 0.96\u20131.00) except s2.0.dw.0, where the correlation was \u22120.999. That means that conv's output had its sign reversed relative to what its BN expected.\n\nFix: I multiplied s2.0.dw.0.weight by \u22121 (version 1). Flipping the BN's running_mean instead would also have fit the evidence; I tried the conv first, and it brought the score fully back, so I didn't test the other option.\n\nResult: mDS went from 14.92 to 50.95, exactly the delivered score. mIoU is 56.95, and IoU recovered for every class (for example building 58.4, road 59.5, water 67.8, forest 68.9). I used 3 of the 50 evaluations.",
+ "edits": [
+  "model.s2[0].dw[0].weight.data.mul_(-1)"
+ ]
+}

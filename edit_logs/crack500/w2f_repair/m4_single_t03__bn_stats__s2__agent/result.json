@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Fault: the BatchNorm running statistics of one layer, s3.0.dw.1. Its running_mean averaged about 3.0, while every other depthwise BN was near 0. Its running_var was about 100\u00d7 larger than in comparable layers.\n\nDiagnosis: I predicted each depthwise BN's mean as E[relu(expand-BN output)] \u00d7 (sum of the depthwise kernel). For every other layer the prediction matched running_mean with a slope of about 0.92 and no offset. For s3.0.dw.1, a linear fit gave running_mean = 0.95\u00b7pred + 3.000, with a residual of at most 0.02, so a constant +3 had been added. The ratio of running_var to the sum of squared kernel weights was about 38 here, against about 0.37 in the other depthwise layers, which points to a \u00d7100 scaling.\n\nRepair: I subtracted 3.0 from running_mean and divided running_var by 100. Validation mDS went from 13.57 back to 74.51, the delivered score (precision 77.6, recall 81.1). No other layer showed anomalous statistics.",
+ "val_mds": 74.5114916947886,
+ "val_miou": 61.7629945957464,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.39033559999999995,
+ "tokens": {
+  "input": 22,
+  "output": 4686,
+  "cache_write": 45701,
+  "cache_read": 340113
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "bn_stats",
+  "seed": 2,
+  "module": "s3.0.dw.1",
+  "detail": "running_var x100, running_mean +3"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 13.570105183170083,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.2,
+ "seconds_per_evaluation": 111.1,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 8.4
+}

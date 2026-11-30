@@ -1,0 +1,423 @@
+{
+ "method": "baseline:random_search",
+ "info": {
+  "evaluations": 50,
+  "accepted": 9,
+  "start_search_mds": 52.22362591644358,
+  "best_search_mds": 53.27914930997485,
+  "seed": 0,
+  "sigma": 0.35,
+  "trace": [
+   {
+    "step": 1,
+    "tensor": "d4.pw.1.weight",
+    "move": "clip",
+    "score": 52.222,
+    "kept": false
+   },
+   {
+    "step": 2,
+    "tensor": "s3.2.proj.1.running_mean",
+    "move": "scale",
+    "score": 52.119,
+    "kept": false
+   },
+   {
+    "step": 3,
+    "tensor": "s2.0.proj.1.weight",
+    "move": "scale",
+    "score": 49.926,
+    "kept": false
+   },
+   {
+    "step": 4,
+    "tensor": "ctx.fuse.0.weight",
+    "move": "clip",
+    "score": 52.224,
+    "kept": true
+   },
+   {
+    "step": 5,
+    "tensor": "head.0.0.0.weight",
+    "move": "shift",
+    "score": 40.08,
+    "kept": false
+   },
+   {
+    "step": 6,
+    "tensor": "ctx4.red.1.weight",
+    "move": "shift",
+    "score": 52.227,
+    "kept": true
+   },
+   {
+    "step": 7,
+    "tensor": "s5.1.dw.1.running_var",
+    "move": "scale",
+    "score": 47.57,
+    "kept": false
+   },
+   {
+    "step": 8,
+    "tensor": "s4.4.proj.1.running_var",
+    "move": "scale",
+    "score": 51.158,
+    "kept": false
+   },
+   {
+    "step": 9,
+    "tensor": "d4.dw.1.running_var",
+    "move": "scale",
+    "score": 52.216,
+    "kept": false
+   },
+   {
+    "step": 10,
+    "tensor": "s2.0.expand.1.running_var",
+    "move": "clip",
+    "score": 51.198,
+    "kept": false
+   },
+   {
+    "step": 11,
+    "tensor": "s4.0.proj.0.weight",
+    "move": "clip",
+    "score": 52.218,
+    "kept": false
+   },
+   {
+    "step": 12,
+    "tensor": "s4.2.dwh.1.bias",
+    "move": "scale",
+    "score": 52.124,
+    "kept": false
+   },
+   {
+    "step": 13,
+    "tensor": "s1.0.1.running_mean",
+    "move": "shift",
+    "score": 50.712,
+    "kept": false
+   },
+   {
+    "step": 14,
+    "tensor": "s3.2.se.fc1.bias",
+    "move": "clip",
+    "score": 52.227,
+    "kept": false
+   },
+   {
+    "step": 15,
+    "tensor": "s4.2.expand.1.running_var",
+    "move": "clip",
+    "score": 52.227,
+    "kept": false
+   },
+   {
+    "step": 16,
+    "tensor": "ctx.v_conv.1.running_var",
+    "move": "shift",
+    "score": 52.232,
+    "kept": true
+   },
+   {
+    "step": 17,
+    "tensor": "d1.dw.1.weight",
+    "move": "clip",
+    "score": 52.232,
+    "kept": false
+   },
+   {
+    "step": 18,
+    "tensor": "s5.1.dwv.1.weight",
+    "move": "shift",
+    "score": 52.231,
+    "kept": false
+   },
+   {
+    "step": 19,
+    "tensor": "s4.2.dw.1.weight",
+    "move": "clip",
+    "score": 52.232,
+    "kept": false
+   },
+   {
+    "step": 20,
+    "tensor": "d4.dw.1.running_mean",
+    "move": "clip",
+    "score": 52.261,
+    "kept": true
+   },
+   {
+    "step": 21,
+    "tensor": "s4.0.proj.1.running_var",
+    "move": "clip",
+    "score": 52.295,
+    "kept": true
+   },
+   {
+    "step": 22,
+    "tensor": "s5.2.expand.1.running_var",
+    "move": "shift",
+    "score": 52.278,
+    "kept": false
+   },
+   {
+    "step": 23,
+    "tensor": "s4.4.dwh.1.running_var",
+    "move": "clip",
+    "score": 52.29,
+    "kept": false
+   },
+   {
+    "step": 24,
+    "tensor": "ctx4.h_conv.1.weight",
+    "move": "scale",
+    "score": 50.485,
+    "kept": false
+   },
+   {
+    "step": 25,
+    "tensor": "s4.1.expand.1.running_var",
+    "move": "clip",
+    "score": 52.286,
+    "kept": false
+   },
+   {
+    "step": 26,
+    "tensor": "s5.2.proj.1.weight",
+    "move": "clip",
+    "score": 52.294,
+    "kept": false
+   },
+   {
+    "step": 27,
+    "tensor": "d3.pw.1.bias",
+    "move": "scale",
+    "score": 52.076,
+    "kept": false
+   },
+   {
+    "step": 28,
+    "tensor": "s3.2.dw.1.running_var",
+    "move": "scale",
+    "score": 51.955,
+    "kept": false
+   },
+   {
+    "step": 29,
+    "tensor": "s2.1.proj.1.running_var",
+    "move": "clip",
+    "score": 52.295,
+    "kept": false
+   },
+   {
+    "step": 30,
+    "tensor": "s4.1.expand.1.bias",
+    "move": "scale",
+    "score": 52.295,
+    "kept": false
+   },
+   {
+    "step": 31,
+    "tensor": "s2.1.proj.1.bias",
+    "move": "scale",
+    "score": 52.33,
+    "kept": true
+   },
+   {
+    "step": 32,
+    "tensor": "ctx4.h_conv.1.bias",
+    "move": "scale",
+    "score": 52.333,
+    "kept": true
+   },
+   {
+    "step": 33,
+    "tensor": "d3.pw.1.running_var",
+    "move": "shift",
+    "score": 52.161,
+    "kept": false
+   },
+   {
+    "step": 34,
+    "tensor": "s5.2.proj.1.running_mean",
+    "move": "scale",
+    "score": 52.883,
+    "kept": true
+   },
+   {
+    "step": 35,
+    "tensor": "head.1.weight",
+    "move": "scale",
+    "score": 52.864,
+    "kept": false
+   },
+   {
+    "step": 36,
+    "tensor": "s5.0.dw.0.weight",
+    "move": "clip",
+    "score": 52.883,
+    "kept": false
+   },
+   {
+    "step": 37,
+    "tensor": "s4.0.dw.1.running_var",
+    "move": "shift",
+    "score": 47.67,
+    "kept": false
+   },
+   {
+    "step": 38,
+    "tensor": "s5.1.dwh.0.weight",
+    "move": "shift",
+    "score": 51.621,
+    "kept": false
+   },
+   {
+    "step": 39,
+    "tensor": "d1.proj.1.running_mean",
+    "move": "clip",
+    "score": 53.279,
+    "kept": true
+   },
+   {
+    "step": 40,
+    "tensor": "s4.4.dw.1.weight",
+    "move": "clip",
+    "score": 53.279,
+    "kept": false
+   },
+   {
+    "step": 41,
+    "tensor": "d2.pw.1.bias",
+    "move": "clip",
+    "score": 53.279,
+    "kept": false
+   },
+   {
+    "step": 42,
+    "tensor": "s4.3.dwv.1.weight",
+    "move": "shift",
+    "score": 52.405,
+    "kept": false
+   },
+   {
+    "step": 43,
+    "tensor": "s4.1.dwv.0.weight",
+    "move": "shift",
+    "score": 49.263,
+    "kept": false
+   },
+   {
+    "step": 44,
+    "tensor": "s2.0.expand.1.weight",
+    "move": "clip",
+    "score": 53.279,
+    "kept": false
+   },
+   {
+    "step": 45,
+    "tensor": "s5.2.proj.0.weight",
+    "move": "clip",
+    "score": 52.993,
+    "kept": false
+   },
+   {
+    "step": 46,
+    "tensor": "s4.2.dwv.1.running_var",
+    "move": "clip",
+    "score": 52.287,
+    "kept": false
+   },
+   {
+    "step": 47,
+    "tensor": "ctx.h_conv.1.weight",
+    "move": "scale",
+    "score": 51.996,
+    "kept": false
+   },
+   {
+    "step": 48,
+    "tensor": "s4.2.dwv.1.bias",
+    "move": "shift",
+    "score": 52.445,
+    "kept": false
+   },
+   {
+    "step": 49,
+    "tensor": "s5.2.expand.1.weight",
+    "move": "scale",
+    "score": 47.952,
+    "kept": false
+   },
+   {
+    "step": 50,
+    "tensor": "s3.0.se.fc1.bias",
+    "move": "shift",
+    "score": 53.136,
+    "kept": false
+   }
+  ]
+ },
+ "val_mds": 52.48841151732081,
+ "val_miou": 39.518803446100954,
+ "per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 56.07,
+  "building-non-flooded": 45.72,
+  "road-flooded": 17.72,
+  "road-non-flooded": 40.77,
+  "water": 28.02,
+  "tree": 64.48,
+  "vehicle": 20.47,
+  "pool": 47.62,
+  "grass": 74.33
+ },
+ "efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 51.67805619023699,
+ "start_val_mds": 51.67805619023699,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "random_search",
+ "shift": "phone",
+ "data_config": null,
+ "source_val_mds": 57.919858684102046,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": 4.1,
+ "seconds_per_evaluation": 36.2,
+ "healthy_val_miou": 38.40848907034945,
+ "start_val_miou": 38.40848907034945,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": null,
+ "start_logit_bias": null,
+ "start_from": null,
+ "recal_tool": false,
+ "start_val_search_mds": 52.22362659488845,
+ "start_val_check_mds": 51.13248578558554,
+ "threshold": 0.5,
+ "val_search_mds": 53.27914822650196,
+ "val_check_mds": 51.697674808139695,
+ "recovered": false,
+ "wall_minutes": 5.2
+}

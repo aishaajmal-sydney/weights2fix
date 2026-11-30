@@ -1,0 +1,48 @@
+{
+ "method": "baseline:threshold_tune",
+ "info": {
+  "applied": true,
+  "threshold": 0.95,
+  "approx_mds_at_threshold": 72.37,
+  "approx_mds_at_0.5": 71.9
+ },
+ "val_mds": 72.29432249414721,
+ "val_miou": 59.14102306305232,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 71.78422924700578,
+ "start_val_mds": 71.78422924700578,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": "threshold_tune",
+ "shift": "drone",
+ "data_config": null,
+ "source_val_mds": 74.96260218046456,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 17.0,
+ "seconds_per_evaluation": 190.0,
+ "start_val_search_mds": 71.89689143181506,
+ "start_val_check_mds": 71.6715670621965,
+ "threshold": 0.95,
+ "val_search_mds": 72.37373340729488,
+ "val_check_mds": 72.21491158099955,
+ "recovered": false,
+ "wall_minutes": 16.9
+}

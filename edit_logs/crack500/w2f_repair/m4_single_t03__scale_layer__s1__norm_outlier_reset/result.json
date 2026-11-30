@@ -1,0 +1,42 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "s4.3.dw.1",
+  "group": "norm",
+  "rms_before": 49.9282112121582,
+  "rms_median": 0.9996335506439209
+ },
+ "val_mds": 74.5118272407807,
+ "val_miou": 61.76340718004146,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 1,
+  "module": "s4.3.dw.1",
+  "detail": "BatchNorm2d weights x50"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 0.5179047573388769,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 10.1,
+ "seconds_per_evaluation": 203.9,
+ "recovered": true,
+ "wall_minutes": 10.1
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Checked every BatchNorm and conv layer's statistics. One stood out: the BatchNorm gamma of s4.3.dw.1 (the 3x3 depthwise branch in block s4.3) averaged 2.995, while every comparable layer sat near 1.0. That means the gammas had been multiplied by 3, which over-weights the 3x3 branch against its directional siblings, dwh and dwv. I divided those gammas by 3, giving a mean of 0.9985. Validation mDS came back to exactly 74.51 (it had dropped to 73.06), which matches the delivered score. No other layer showed signs of damage.",
+ "edits": [
+  "model.s4[3].dw[1].weight.data/=3\nprint(model.s4[3].dw[1].weight.mean())"
+ ]
+}

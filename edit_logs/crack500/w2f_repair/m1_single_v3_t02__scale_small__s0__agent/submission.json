@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The GroupNorm gain in stages.0.0.c2.1 had been multiplied by about 3. All 12 channels sat between 3.0 and 3.16, while every other norm gain in the network is close to 1. I divided that gain by 3, and validation mDS went back to 74.96, exactly the delivered score.",
+ "edits": [
+  "model.stages[0][0].c2[1].weight.data /= 3.0"
+ ]
+}

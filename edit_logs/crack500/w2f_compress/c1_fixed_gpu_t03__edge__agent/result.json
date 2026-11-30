@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 26,
+ "auto_submitted": false,
+ "explanation": "Version 26 meets the target: 7.887 GFLOPs (limit 8.0) and 0.108 M parameters (limit 5.0). But accuracy fell a long way. Validation mDS is 37.15, down from 77.89 for the original model in my own evaluation (the brief quotes 77.23). That is better than my previous best compressed version (10.86), but it is not \"keeping accuracy\". Getting to about 1/7 of the compute without any retraining cost a lot.\n\nHow the compute was spread: each resolution level cost roughly the same amount. So the budget could only be met by cutting the full-resolution and half-resolution layers, which decide the crack outlines.\n\nWhat I tested, with the measured effect of each step:\n1. **Switching off six residual branches.** I zeroed the second GroupNorm in the second block of encoder levels 1\u20134 and in decoder blocks 0 and 1. Each block then just passes its input through. mDS went from 77.89 to 68.66.\n2. **Cutting off the deepest level (1/16 resolution).** I zeroed the norm on its link into the decoder. mDS went up, to 71.12.\n3. **Cutting off the 1/8 level the same way.** mDS fell to 68.18.\n4. **First attempt at shrinking the remaining blocks.** I narrowed the remaining blocks a lot, choosing channels by GroupNorm scale \u00d7 the next layer's input-weight norm, with the same number removed from every group. This collapsed to 11.4 mDS (precision 6). Moving the head bias by \u221212.5 gave 10.41 (precision 10.8, recall 13), so the features themselves were broken, not just the threshold. I threw this version away.\n5. **Final structure, built from step 3:**\n   - The 1/4 level is cut off too.\n   - The residual branches of the full-resolution encoder block and the half-resolution decoder block are zeroed, so they keep only their 1\u00d71 shortcut.\n   - The final full-resolution decoder block keeps 16 of its 32 internal channels, and the first half-resolution encoder block keeps 48 of 64, picked by the same score.\n   - Every dead or zeroed part (the 1/4\u20131/16 levels and the switched-off branches) was then cut to the smallest allowed size, 8 channels.\n   \n   This gave 36.88 mDS.\n6. **Head bias \u22121.0**, because precision was below recall. This gave 37.15 (precision 35.2, recall 49.6). One evaluation was left unused.\n\nMain finding: without retraining, switching off whole residual branches or whole levels did far less damage than narrowing many layers at once. The weak point is still the half-width final decoder block and the switched-off full-resolution encoder block.",
+ "val_mds": 36.11497036085357,
+ "val_miou": 23.43951645797425,
+ "efficiency": {
+  "params_m": 0.107569,
+  "gflops": 7.886964736
+ },
+ "evaluations_used": 29,
+ "replay_note": null,
+ "llm_cost_usd": 3.6825218,
+ "tokens": {
+  "input": 178,
+  "output": 83910,
+  "cache_write": 251548,
+  "cache_read": 3729349
+ },
+ "run_dir": "results/trials/fixed_gpu_t03/runs/run_012",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 30,
+ "healthy_val_mds": 77.2283365340852,
+ "start_val_mds": 77.2283365340852,
+ "start_efficiency": {
+  "params_m": 13.872321,
+  "gflops": 54.437347328
+ },
+ "target_gflops": 8.0,
+ "target_params_m": 5.0,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "gn_unet_reg.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 41.0,
+ "seconds_per_evaluation": 1683.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 186.0
+}

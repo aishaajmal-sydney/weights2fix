@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I checked every layer's weights and found one damaged parameter. The BatchNorm scale (gamma) in decoder block d2 (d2.dw.1.weight, the norm after the depthwise conv) averaged 47.5 and ranged from about 31 to 57. Every other BatchNorm scale in the network is close to 1; the next highest is the head's, at about 1.8. All 32 channels of this layer were inflated by the same factor of roughly 50, so they blew up the d2 activations and wrecked the decoder's output. I divided that weight vector by 50, which brings its mean to 0.95. Nothing else was changed. The repaired model (version 1) scores 50.95 mDS and 56.95 mIoU on validation, the same mDS as the delivered model. I used 1 evaluation.",
+ "edits": [
+  "\nmodel.d2.dw[1].weight.data /= 50.0\nprint(model.d2.dw[1].weight.mean())\n"
+ ]
+}

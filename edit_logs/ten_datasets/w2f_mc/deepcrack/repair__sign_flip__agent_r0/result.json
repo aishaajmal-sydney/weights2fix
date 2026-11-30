@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The damage was a sign flip of every weight in the depthwise 3x3 conv `s2.0.dw.0` (stage 2, first block). Flipping them back brings validation mDS from 52.07 to 92.19, which is exactly the delivered score (mIoU 88.76, crack IoU 78.32). \n\nHow I found it: in a trained network, a depthwise conv's per-channel weight sum should track the running_mean of the BatchNorm that follows it, because the conv's input comes after a ReLU and so has a positive mean. That correlation was between +0.96 and +1.00 for every depthwise conv in the network except `s2.0.dw.0`, where it was exactly -1.00. That pattern means either the conv weights or the BN running_mean had been negated. I negated the conv weights, a single edit and the only change made, and that restored full performance. Nothing else is altered.",
+ "val_mds": 92.18512815215432,
+ "val_miou": 88.75540991333469,
+ "per_class_iou": {
+  "background": 99.19,
+  "crack": 78.32
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 3,
+ "replay_note": null,
+ "llm_cost_usd": 0.6206198,
+ "tokens": {
+  "input": 32,
+  "output": 5293,
+  "cache_write": 72049,
+  "cache_read": 771934
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 52.069344610200254,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 45,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.8,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 50.550245407800645,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 5.6
+}

@@ -1,0 +1,71 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Found the damage in the final classifier layer (head.1). The background channel's bias was 49.75, while the other six class biases were all between -0.72 and +0.10. A bias that large makes the background logit win at every pixel. The damaged model really did label everything as background: background IoU was 91.9, every other class was 0, and mDS was 41.76.\n\nThe fix was to set head.1.bias[0] to 0, which puts it in the same range as the other class biases. I can't recover the original value, so 0 is an estimate, and I didn't try any other values. The repaired model (version 1) scores mDS 65.23 and mIoU 66.02 on validation. That is slightly above the delivered 64.77, probably because my estimate differs a little from the original.\n\nAll seven classes are predicted again. Per-class IoU:\n\n| Class | IoU |\n|---|---|\n| Background | 96.4 |\n| Crack | 46.6 |\n| Spalling | 52.5 |\n| Corrosion | 70.1 |\n| Efflorescence | 55.7 |\n| Vegetation | 63.9 |\n| Control point | 76.9 |\n\nI only checked the other layers by their summary statistics (mean, spread, largest value), not by looking at individual channels, and none stood out. Since the score is back to the delivered level after this one change, there is probably no other significant damage.",
+ "val_mds": 65.22910512688638,
+ "val_miou": 66.01715109308863,
+ "per_class_iou": {
+  "background": 96.4,
+  "crack": 46.61,
+  "spalling": 52.53,
+  "corrosion": 70.11,
+  "efflorescence": 55.71,
+  "vegetation": 63.88,
+  "control_point": 76.88
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 2,
+ "replay_note": null,
+ "llm_cost_usd": 0.29323140000000003,
+ "tokens": {
+  "input": 16,
+  "output": 2221,
+  "cache_write": 41704,
+  "cache_read": 201137
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "output_bias",
+  "seed": 0,
+  "module": "head.1",
+  "detail": "bias of class 0 +50.0",
+  "class": 0
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 41.75556337163171,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.3,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 13.129597514068486,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.0
+}

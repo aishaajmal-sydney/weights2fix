@@ -1,0 +1,13 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 68.02213254278075,
+ "final_test_mds": 3.411866949603591,
+ "final_efficiency": {
+  "params_m": 0.093065,
+  "gflops": 0.112108672
+ },
+ "method": "baseline:magprune_bnrecal",
+ "task": "compress",
+ "fault": null,
+ "threshold": 0.5
+}

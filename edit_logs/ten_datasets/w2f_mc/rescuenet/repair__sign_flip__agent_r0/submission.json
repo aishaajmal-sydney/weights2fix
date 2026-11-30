@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: activation statistics looked normal in every layer, and the predictions still followed real boundaries but had the wrong classes. That pointed to a hidden sign or channel problem, not exploding values. A depthwise conv acts on each channel separately, so the sum of each channel's kernel should have the same sign as that channel's BatchNorm running_mean. Every depthwise layer had a correlation of +0.96 to +0.998 between these two, except s2.0.dw.0, where it was -0.998 and the signs matched in only 2% of channels. So that layer's weights had been negated. Fix: multiplied s2.0.dw.0.weight by -1 (version 1). Validation mDS went from 1.47 to 49.37, exactly the delivered score (mIoU 43.56). No other changes.",
+ "edits": [
+  "model.s2[0].dw[0].weight.data.neg_()"
+ ]
+}

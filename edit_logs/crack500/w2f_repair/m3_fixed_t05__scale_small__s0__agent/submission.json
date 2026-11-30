@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: the GroupNorm gamma of the e3.1.b2 layer (the last norm in the residual branch of the second s8 NB1D block) was about 3.2x too large. Its mean |gamma| was 0.21 and its std 0.24. The sibling blocks e3.0, e3.2 and e3.3 have mean |gamma| of about 0.065 and std of about 0.07, because they were zero_gamma-initialised. The signs and the shape of the distribution looked normal, which points to a uniform rescale. The ctx.ch.1/ctx.cw.1 biases are identical, but that is expected: both are added to the same h+w sum, so they get identical gradients from a zero init. Fix: multiplied e3.1.b2.weight by 0.308, the ratio of the sibling blocks' mean |gamma| to this layer's. Validation mDS went from 73.32 to 75.57, matching the delivered score. One evaluation used.",
+ "edits": [
+  "ref=torch.stack([model.e3[i].b2.weight.data.abs().mean() for i in [0,2,3]]).mean()\nf=ref/model.e3[1].b2.weight.data.abs().mean(); print(f)\nmodel.e3[1].b2.weight.data*=f"
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I found the damage in the output head's bias. It was -753.14, while every other bias in the network is below about 0.25 in size. A bias that large pushes every logit far below zero, so the model never predicted a crack pixel and scored mDS 0. The rest of the weights looked normal: SWS gains near 1, small biases, plausible residual scalars, and the GroupNorm b2 weights near zero, which is what zero_gamma initialisation gives. I reset head.bias to 0 (version 1). One evaluation gave validation mDS 75.57, exactly the delivered score (precision 79.4, recall 82.0). Since the score matches exactly, I made no other changes. I also noticed that ctx.ch.1 and ctx.cw.1 have identical bias values. They are separate tensors, and the score is fully restored with them as they are, so I left them unchanged.",
+ "val_mds": 75.56781193604513,
+ "val_miou": 62.93935312957431,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.1357166,
+ "tokens": {
+  "input": 12,
+  "output": 1268,
+  "cache_write": 19592,
+  "cache_read": 61743
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "output_bias",
+  "seed": 0,
+  "module": "head",
+  "detail": "final bias -752.9"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 0.0,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 25.6,
+ "seconds_per_evaluation": 107.3,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 8.0
+}

@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 4,
+ "auto_submitted": false,
+ "explanation": "What was wrong: I scanned every parameter and buffer for NaN/Inf values, extreme magnitudes, large fractions of zeros and non-positive BatchNorm variances. Only one tensor was damaged: the weight of s2.0.dw.0, the stride-2 depthwise 3x3 conv in the first block of stage 2. All of it had been set to zero. That turned stage 2 into a constant output and the score dropped to 0. The tensor's BatchNorm statistics (s2.0.dw.1) were still intact, so I used them to rebuild an approximate kernel.\n\nHow I rebuilt it:\n1. The conv's input is ReLU(BN(expand)). I modelled the pre-ReLU value as Gaussian with mean = BN bias and std = |BN weight|, which gives the expected input E[x] and its variance Var[x] for each channel.\n2. The stored running_mean of s2.0.dw.1 is roughly (sum of the kernel) \u00d7 E[x]. Dividing gives each channel's kernel sum, s = running_mean / E[x].\n3. I tried three kernel shapes with that sum: uniform scored 72.25, Gaussian 72.63, and putting it all at the centre 73.08. A sharpening Laplacian added on top did worse (71.51), so I kept the centre-only kernel.\n4. The stored running_var was usually larger than this kernel would produce (median about 1.6\u00d7), because the part of the original kernel that sums to zero cannot be recovered. For each channel I multiplied both the kernel and the BN running_mean by k = sqrt(running_var / (s\u00b2\u00b7Var[x])), limited to between 1 and 2.5. This keeps the BN output centred while restoring its spread. With k capped at 1.5 the score was 73.42; with the cap at 2.5 it reached 73.60.\n\nResult: mDS goes from 0.00 to 73.60 (precision 76.8, recall 81.1). That is about 0.9 points below the delivered 74.51, not a full recovery. The remaining gap is most likely the spatial detail of the original kernel, which cannot be worked out from BN statistics alone. Shifting the head bias by -0.2 made no difference to the score, so I submitted version 4 without that change.",
+ "val_mds": 73.60139757581095,
+ "val_miou": 60.82650877496816,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 9,
+ "llm_cost_usd": 0.4936506,
+ "tokens": {
+  "input": 34,
+  "output": 7457,
+  "cache_write": 46036,
+  "cache_read": 570973
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 0.0,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.2,
+ "seconds_per_evaluation": 175.9,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 43.7
+}

@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "What I found: on the drone images (low resolution, motion blur, JPEG) the model marked too many pixels as crack. Recall was 96.3% but precision only 88.6%. The error profile showed that 85% of the wrong pixels lie within 2 px of a crack edge, so the main problem is that predicted cracks come out too thick, not that whole cracks are missed or invented. Blur spreads each crack's signal into neighbouring pixels, which pushes the crack score up just outside the true crack edges.\n\nThe fix (version 3): I lowered the bias of the crack output channel in the final 1x1 layer (head.1) by 4.0, from -0.43 to -4.43. This raises the score a pixel needs before it counts as crack, which works because the outputs are very confident (spread of about 8). Results on the drone validation images:\n- mDS: 89.79 \u2192 90.69 (+0.9)\n- mIoU: 86.15 \u2192 87.79\n- Crack IoU: 73.3 \u2192 76.4\n- Precision / recall: 88.6 / 96.3 \u2192 92.2 / 94.1, roughly balanced now\n- 10th-percentile image Dice: 85.4 \u2192 87.1\n\nHow I chose the size of the shift: shifts of 0.5, 3.0, 4.0, 4.6 and 6.0 gave mDS of 89.96, 90.60, 90.69, 90.63 and 89.73. The curve is flat between 3 and 4.6, and 4.0 was the best value tested. All tests used the same 23 images, so the exact optimum may be partly fitted to them.\n\nThings I tried that didn't help (all reverted):\n- Sharpening the first convolution's kernel to undo some of the blur: 90.50.\n- Rescaling the first BatchNorm's running variance (\u00d70.6 \u2192 90.40, \u00d71.5 \u2192 90.49).\n- Scaling the high-resolution skip connection into the last decoder block up or down (90.65 / 90.62).\n\nI also checked the layer outputs on a few images and found no large shift in their statistics. So the remaining gap to the clean-image score (92.19) mostly comes from detail destroyed by blur and compression at crack edges, which editing weights without retraining can't recover.",
+ "val_mds": 90.56059756132682,
+ "val_miou": 87.56991856553957,
+ "per_class_iou": {
+  "background": 99.11,
+  "crack": 76.03
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 14,
+ "replay_note": null,
+ "llm_cost_usd": 0.6003726,
+ "tokens": {
+  "input": 36,
+  "output": 5233,
+  "cache_write": 66470,
+  "cache_read": 816093
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 89.86822744877921,
+ "start_val_mds": 89.86822744877921,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 23,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": "drone",
+ "data_config": null,
+ "source_val_mds": 92.18512815215432,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.7,
+ "healthy_val_miou": 86.23559799439957,
+ "start_val_miou": 86.23559799439957,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "start_val_search_mds": 89.78695297781074,
+ "start_val_check_mds": 89.95319621388262,
+ "val_search_mds": 90.68613257310219,
+ "val_check_mds": 90.42935641265248,
+ "recovered": false,
+ "wall_minutes": 3.8
+}

@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I scanned every Conv/BN layer's statistics. One layer stood out: in the BatchNorm of decoder block d2's depthwise conv (d2.dw.1), the scale weights (gamma) averaged 2.97 across all channels, with a spread of 0.12. Every other comparable BN layer has gamma near 1.0 with a spread of about 0.02\u20130.04. The bias and running statistics in that layer looked normal, so the damage appeared to be the gamma vector multiplied by 3. I divided d2.dw.1.weight by 3, which brings it to mean 0.99 and spread 0.04. Validation mDS went from 73.46 back to 74.51, exactly the delivered score (precision 77.63, recall 81.11). This was the only edit.",
+ "val_mds": 74.51147808095955,
+ "val_miou": 61.76297636363412,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.2606336,
+ "tokens": {
+  "input": 14,
+  "output": 1846,
+  "cache_write": 38701,
+  "cache_read": 150763
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 73.46478560985328,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 10.1,
+ "seconds_per_evaluation": 201.9,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 14.5
+}

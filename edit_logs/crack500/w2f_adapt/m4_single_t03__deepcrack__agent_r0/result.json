@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "What I found: on the deepcrack images the model was predicting too much crack. Precision was 49% against 81% recall. It also had false-alarm blobs on objects that aren't cracks (a cement bag, shadows), and 25 images scored below 20 Dice, mostly from missing thin, faint cracks. Moving the output bias alone barely helped (58.98 to 59.48). That points to the inputs looking different to the network, not just to a badly placed threshold.\n\nMain fix: about 75 of the 78 BatchNorm layers now normalise with statistics from the image being processed instead of the stored CRACK500 averages. I did this by setting track_running_stats=False and clearing the running mean and variance. No layer weights changed. On its own this took mDS from 58.98 to about 67.\n- One caveat: this makes the output depend on how many images go through together. If deployment runs one image at a time it is per-image normalisation; if it batches, the statistics are shared across the batch. I only measured it with this evaluation tool's batching, so results may shift if deployment batches differently.\n\nTwo smaller changes:\n- The head and d1 decoder BatchNorms keep their original stored statistics. This scored slightly better (68.78) than adapting every layer (68.62 at the same bias). The gap is small and may be noise.\n- The final 1x1 conv bias goes from -0.31 to -10.31. The output logits are very steep, so a large shift was needed. I tried values from -2.3 to -12.3; results were flat from about -9 to -11 and highest at -10.3.\n\nResult: mDS rose from 58.98 to 68.85. Precision went from 49.4 to 70.4, recall from 80.6 to 81.7, and images below 20 Dice from 25 to 11.\n\nWhat's still wrong: thin-crack recall only rose from 26% to 47% at the -9.3 bias setting. I didn't re-run the error profile on the final version. The cement-bag images are still among the worst (they scored 0 at that setting).",
+ "val_mds": 68.07853263583607,
+ "val_miou": 55.87318685274575,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 20,
+ "replay_note": null,
+ "llm_cost_usd": 0.668924,
+ "tokens": {
+  "input": 46,
+  "output": 6186,
+  "cache_write": 83712,
+  "cache_read": 632300
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 59.0005983372645,
+ "start_val_mds": 59.0005983372645,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 150,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": "configs/data_deepcrack.yaml",
+ "source_val_mds": 74.51147808095955,
+ "torch_threads": 2,
+ "val_images": 300,
+ "cache_seconds": 13.8,
+ "seconds_per_evaluation": 465.1,
+ "start_val_search_mds": 58.98403892724986,
+ "start_val_check_mds": 59.017157747279136,
+ "val_search_mds": 68.84637546587287,
+ "val_check_mds": 67.68151107150571,
+ "recovered": false,
+ "wall_minutes": 133.6
+}

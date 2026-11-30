@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: every conv weight tensor still had normal statistics, so I ran a consistency check between each conv and the BatchNorm right after it. When a conv's input is non-negative (after a ReLU), each output channel's BN running_mean should be roughly a positive multiple of that channel's weight sum. In every layer of this kind the correlation was between +0.85 and +1.00, except s2.0.dw.0 (the depthwise 3x3 in the first block of stage 2), where it was exactly -1.00. So either that layer's weights or its BN running_mean had been negated. Flipping the running_mean dropped mDS to 0.75. Flipping the conv weights (s2.0.dw.0.weight *= -1) brought validation mDS back to 74.51 (precision 77.6, recall 81.1), exactly the delivered score. Damage found: the sign of the s2.0.dw.0 weights had been inverted. Fix: negate those weights back. Nothing else was changed.",
+ "edits": [
+  "model.s2[0].dw[0].weight.mul_(-1)"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "stages.0.0.c2.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 72.95519390351532,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 28.6
+}

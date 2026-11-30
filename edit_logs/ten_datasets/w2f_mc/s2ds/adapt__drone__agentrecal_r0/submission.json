@@ -1,0 +1,15 @@
+{
+ "version": 4,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "model.head[1].bias.data = torch.tensor([-0.2479, -2.7184, -0.2022, -0.0242, -6.0621, -3.2088, -0.4902])",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/s2ds/adapt__drone__agentrecal_r0/recal_v2.pt",
+   "layers": 78
+  },
+  "model.head[1].bias.data[3] -= 1.5",
+  "model.head[1].bias.data[1] -= 1.5"
+ ],
+ "auto": true
+}

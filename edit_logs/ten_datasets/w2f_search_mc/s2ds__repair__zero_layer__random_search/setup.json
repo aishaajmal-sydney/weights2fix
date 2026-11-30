@@ -1,0 +1,42 @@
+{
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 39.544020904160284,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "random_search",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 34.4,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 14.618572347198725,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": null,
+ "start_logit_bias": null,
+ "start_from": null,
+ "recal_tool": false
+}

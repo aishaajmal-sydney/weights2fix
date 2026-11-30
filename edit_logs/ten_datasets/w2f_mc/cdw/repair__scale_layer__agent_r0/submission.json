@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every layer's statistics and found one clear fault. The BatchNorm scale (gamma) of the depthwise conv in decoder block d2, `d2.dw.1.weight`, had all 32 values between about 39 and 58, with a mean of 49.5. Every other BatchNorm gamma in the network is about 1. Because the values clustered tightly around 50 with a spread similar to the other layers, the damage looked like the whole tensor had been multiplied by about 50. That inflated the decoder's activations at that stage and wrecked the predictions.\n\nFix: I divided that tensor by 50, bringing it back to a mean of about 0.99, in line with its neighbouring layers. No other weights were changed.\n\nResult (version 1): validation mDS went from 10.77 to 23.41, exactly the delivered score, with mIoU 29.27. Since it matches the delivered score exactly, I don't think any other damage remains. I did check a few other unusual-looking statistics, including BatchNorm biases that are identical across some layers. They follow consistent patterns throughout the network, so I left them alone. This took 1 of the 50 evaluations.",
+ "edits": [
+  "model.d2.dw[1].weight.data/=50.0"
+ ]
+}

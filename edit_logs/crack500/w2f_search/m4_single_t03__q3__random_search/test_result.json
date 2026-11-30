@@ -1,0 +1,18 @@
+{
+ "healthy_test_mds": 67.07321324961346,
+ "start_test_mds": 19.877476650037636,
+ "final_test_mds": 36.91264348068462,
+ "healthy_test_miou": 52.66930938148958,
+ "start_test_miou": 13.040797238931583,
+ "final_test_miou": 25.5475577419329,
+ "final_per_class_iou": null,
+ "test_images": 1124,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "method": "baseline:random_search",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 67.07322407972657,
+ "start_test_mds": 65.90856568402249,
+ "final_test_mds": 65.4565367025266,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "s4.3.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ }
+}

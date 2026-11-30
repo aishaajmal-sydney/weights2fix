@@ -1,0 +1,18 @@
+{
+ "version": 12,
+ "explanation": "I'm submitting version 12, which scores 71.32 mDS on the deepcrack validation images, up from 66.62 for the original model. Precision is 73.4 and recall is 80.9. I don't have the details of the earlier session's edits, so I can't describe what changed between versions 0 and 12.\n\nIn this session I made one test edit: I lowered the output head's bias by 0.5 (version 13), so the model predicts crack less readily. Precision rose slightly but recall fell, and mDS dropped a little to 71.24. That suggests the output threshold is already close to its best setting in version 12. I tested only that one direction, not a higher bias. Since there was no clear way left to improve it, I'm submitting version 12, with 28 of the 50 evaluations used.",
+ "edits": [
+  "model.head.bias.data -= 1.0",
+  "model.head.bias.data -= 3.0",
+  "w=model.dec[3][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nw.add_(0.5*(w-m))",
+  "for conv in [model.stem[0][0]]:\n    w=conv.weight.data\n    m=w.mean(dim=(2,3),keepdim=True)\n    w.add_(1.0*(w-m))",
+  "w=model.stem[0][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nw.add_(1.0*(w-m))",
+  "model.head.bias.data -= 1.5",
+  "w=model.stem[0][0].weight.data\nmc=w.mean(dim=1,keepdim=True)\nw.mul_(0.5).add_(0.5*mc)",
+  "w=model.stem[0][0].weight.data\nmc=w.mean(dim=1,keepdim=True)\nw.copy_(mc.expand_as(w))",
+  "w=model.dec[3][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nw.add_(1.0*(w-m))",
+  "w=model.dec[3][0].weight.data\nw[:,12:]*=1.5",
+  "model.head.bias.data += 1.0",
+  "w=model.stem[0][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nw.add_(0.33*(w-m))"
+ ]
+}

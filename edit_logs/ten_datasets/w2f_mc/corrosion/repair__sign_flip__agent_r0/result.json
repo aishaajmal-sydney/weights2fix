@@ -1,0 +1,67 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "What was wrong: the weights of one depthwise convolution, s2.0.dw.0 (64 channels, 3x3), had their sign flipped.\n\nHow I found it: per-layer activation summaries looked normal, and flipping the stem's colour order (RGB\u2194BGR) only gave 34.7, so I discarded that idea. I then checked each BatchNorm's running mean against what its conv weights predict. That prediction uses the previous BatchNorm's scale and shift, plus a Gaussian/ReLU approximation for the expected input. Almost every conv\u2192BN pair matched closely (correlation 0.96\u20131.00). s2.0.dw was the one exception, at \u22120.998: its weights were exactly negated relative to the statistics they were trained with. The activations agreed: s2.0.dw.1's output had a non-zero mean and an inflated spread (std 1.44 where comparable layers are 0.7\u20131.0).\n\nFix: I negated s2.0.dw.0.weight (version 1). That restored validation mDS from 31.04 to 52.47, which is the delivered score exactly. mIoU is 49.2, and per-class IoU is background 86.6, fair 36.3, poor 45.7, severe 28.2. No other changes were made.",
+ "val_mds": 52.47159635380485,
+ "val_miou": 49.20429120003178,
+ "per_class_iou": {
+  "background": 86.64,
+  "fair": 36.33,
+  "poor": 45.69,
+  "severe": 28.16
+ },
+ "efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "evaluations_used": 5,
+ "replay_note": null,
+ "llm_cost_usd": 0.8388389999999999,
+ "tokens": {
+  "input": 40,
+  "output": 11104,
+  "cache_write": 79222,
+  "cache_read": 1102445
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 52.47159635380485,
+ "start_val_mds": 31.037565009055502,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.2,
+ "healthy_val_miou": 49.20429120003178,
+ "start_val_miou": 19.64049600511894,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 11.1
+}

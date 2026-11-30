@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Found the fault: in stages.3.1.sv.1, the GroupNorm after the vertical strip conv in the last encoder block, every scale (gamma) value was about 50 (range 48\u201354). Every other norm layer has scales of about 1, except the head's, which sit around 2. The scales looked like they had all been multiplied by one constant of about 50, so that branch was swamping the deepest features. I divided those scales by 50, which brings their mean to 1.017. On one evaluation, validation mDS went back to 74.96, exactly the delivered score (precision 76.42, recall 84.26). The divisor of 50 is my estimate, so the restored values may differ slightly from the originals, but the score shows the damage is undone. No other changes were made.",
+ "val_mds": 74.96260218046456,
+ "val_miou": 62.261092904440495,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.1285848,
+ "tokens": {
+  "input": 12,
+  "output": 1098,
+  "cache_write": 18959,
+  "cache_read": 58909
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 2,
+  "module": "stages.3.1.sv.1",
+  "detail": "GroupNorm weights x50"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 64.05787482079428,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.7,
+ "seconds_per_evaluation": 28.0,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.5
+}

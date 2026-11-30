@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 1.2889920073858532,
+ "final_test_mds": 50.36901404144815,
+ "final_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "up2.conv.0",
+  "detail": "output channels permuted [10, 4, 3, 9, 2, 8, 11, 5, 7, 0, 6, 1]"
+ }
+}

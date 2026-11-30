@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every conv and BatchNorm layer for outliers. One parameter stood out: the bias for the background class in the final 1x1 classifier (head.1.bias[0]) was 34.38. The other three class biases were between -0.42 and 0.29, and the activations feeding that layer are only a few units in size. A fixed +34 on the background logit pushes the decision toward background on most pixels. Activation stats agreed: the head output had a standard deviation of about 20, driven by the bias, while every earlier layer looked normal. Nothing else looked damaged.\n\nThe fix: I set head.1.bias[0] to 0. Validation mDS went from 30.25 to 52.46 (delivered: 52.47), and mIoU was 49.19. I also tried 0.344, guessing the damage had shifted the decimal point, but that scored slightly lower (52.24), so I'm submitting version 1. The original value can't be recovered exactly, but 0 brings the model back to its delivered score.",
+ "edits": [
+  "model.head[1].bias.data[0]=0.0"
+ ]
+}

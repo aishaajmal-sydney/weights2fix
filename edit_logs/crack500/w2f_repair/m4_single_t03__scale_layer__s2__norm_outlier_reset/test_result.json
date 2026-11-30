@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 67.07322407972657,
+ "start_test_mds": 0.28497261618482905,
+ "final_test_mds": 63.14465930237787,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 2,
+  "module": "s3.0.proj.0",
+  "detail": "Conv2d weights x50"
+ }
+}

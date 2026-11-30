@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every Conv/BN layer's statistics. One layer stood out: in the BatchNorm of decoder block d2's depthwise conv (d2.dw.1), the scale weights (gamma) averaged 2.97 across all channels, with a spread of 0.12. Every other comparable BN layer has gamma near 1.0 with a spread of about 0.02\u20130.04. The bias and running statistics in that layer looked normal, so the damage appeared to be the gamma vector multiplied by 3. I divided d2.dw.1.weight by 3, which brings it to mean 0.99 and spread 0.04. Validation mDS went from 73.46 back to 74.51, exactly the delivered score (precision 77.63, recall 81.11). This was the only edit.",
+ "edits": [
+  "\nw=model.d2.dw[1].weight\nprint(w[:16])\nw.div_(3.0)\nprint(w.mean(), w.std())\n"
+ ]
+}

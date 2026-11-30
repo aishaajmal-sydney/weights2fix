@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.81108896060694,
+ "start_test_mds": 65.1944588055336,
+ "final_test_mds": 54.2771248130631,
+ "final_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 2,
+  "module": "enc.0.0.sc.0",
+  "detail": "output channels permuted [3, 7, 0, 9, 11, 1, 4, 2, 8, 10, 6, 5]"
+ }
+}

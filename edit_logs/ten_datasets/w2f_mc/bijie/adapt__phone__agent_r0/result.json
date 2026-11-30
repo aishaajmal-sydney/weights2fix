@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 4,
+ "auto_submitted": false,
+ "explanation": "I raised validation mDS on the degraded phone-camera images from 91.43 to 95.07 (version 4) with two edits. The cost is a small mIoU drop, 82.24 \u2192 81.90. With only 50 images and a gain that comes mostly from a few tiles, part of the improvement may not carry over to new images.\n\nWhat was wrong: 36 of the 50 images contain no landslide. In 6 of those the model predicted a confident landslide blob, so each scored a Dice of about 50 instead of 100. Precision (87) was below recall (92), so the model was over-predicting landslides. The layer statistics showed the cause starts at the input: after the first conv and its BatchNorm (s1), activations had std 1.13 instead of the expected 0.99. That excess carried through s2 and into s3 (std up to 1.20). Noise and JPEG artefacts put more energy into the first-layer filters than the clean training images did.\n\nThe edits:\n1. **First-layer BatchNorm variance (s1.0.1).** I multiplied running_var by (1.1287/0.991)\u00b2, about 1.30. Re-measuring confirmed s1, s2 and s3 then sat at std \u2248 1.0. Scaling it further, to about 1.95 in total, kept improving the score and was the best setting; 2.4 was worse. In effect this lowers the input contrast the network sees, which suits the noisy images.\n2. **Landslide output bias.** I lowered head.1 bias[1] by 2.0, which raises the bar for calling a pixel landslide and removes weak false alarms. I swept this: \u22121.5 and \u22122.5 both scored lower than \u22122.0 (94.27 and 94.68).\n\nEach edit helped on its own and more together: the bias alone gave 92.94, the first-layer fix plus bias gave 94.06, and the stronger variance scaling gave 95.07. Precision is now 91.1, recall 87.2 and landslide IoU 64.6. Three false-alarm tiles remained at the 94.06 stage; the last step to 95.07 probably cleared one more, but I didn't re-check that.\n\nTried and dropped:\n- **Noise-model variance fix:** inflating the first-layer variance per channel in proportion to each filter's noise sensitivity scored 90.6.\n- **Decoder layers:** matching the d1 and head BatchNorm statistics scored 90.5, with more false alarms.\n- **Stripe-context block:** rescaling ctx4.fuse scored 93.79.\n- **Smoothing the first-layer kernels:** no change.\n- **Weakening the noisy skip connection into d1:** no change.",
+ "val_mds": 93.05379432818275,
+ "val_miou": 78.10194454016475,
+ "per_class_iou": {
+  "background": 98.75,
+  "landslide": 57.46
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 25,
+ "replay_note": null,
+ "llm_cost_usd": 1.0495466,
+ "tokens": {
+  "input": 62,
+  "output": 11469,
+  "cache_write": 95869,
+  "cache_read": 1702868
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 91.95364293593468,
+ "start_val_mds": 91.95364293593468,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": "phone",
+ "data_config": null,
+ "source_val_mds": 95.08279697029224,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.0,
+ "healthy_val_miou": 81.97294923812618,
+ "start_val_miou": 81.97294923812618,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "start_val_search_mds": 91.4311029296887,
+ "start_val_check_mds": 92.47618294218066,
+ "val_search_mds": 95.0733027230124,
+ "val_check_mds": 91.03428593335306,
+ "recovered": false,
+ "wall_minutes": 8.6
+}

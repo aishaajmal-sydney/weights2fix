@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: I scanned every tensor, and only one was damaged. The 1x1 expand conv weight in s2.0.expand.0 (64x16) had been set entirely to zero, while its BatchNorm statistics were left as they were. That cut the s1\u2192s2 path, so the encoder output was spatially constant and mDS fell to 0.\n\nRepair: I couldn't recover the original weights directly. But the weight statistics (std \u2248 1/sqrt(3\u00b7fan_in), BN gammas \u2248 1) showed the network had moved only a little from PyTorch's default init. I searched seeds and found that torch.manual_seed(1) reproduces the s1 conv weights (correlation 0.99). Replaying the init in layer order confirmed this on the neighbouring layers too: s2.0.dw correlates 0.995 and s2.0.proj 0.97. So I regenerated the seed-1 init for s2.0.expand and copied it in (v1: mDS 72.83).\nRefinement (v2): I estimated the mean of each s1 output channel by modelling the input to its ReLU as Gaussian, using the s1 BatchNorm's scale and shift as mean and spread. I then applied the smallest per-row correction to the restored weights so that their expected output means match the stored running_mean of s2.0.expand.1. This brought validation mDS to 74.20, against 74.51 as delivered. It isn't a full match because the small training updates to that one layer can't be recovered exactly. I also tried a variance-based rescaling, but the estimates were too noisy (they ignore correlations between channels), so I didn't apply or evaluate it. 2 evaluations used.",
+ "val_mds": 74.20089494770185,
+ "val_miou": 61.46983048662581,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 2,
+ "llm_cost_usd": 0.3768162,
+ "tokens": {
+  "input": 24,
+  "output": 5538,
+  "cache_write": 38629,
+  "cache_read": 364076
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 2,
+  "module": "s2.0.expand.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 0.0,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 11.1,
+ "seconds_per_evaluation": 212.9,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 20.1
+}

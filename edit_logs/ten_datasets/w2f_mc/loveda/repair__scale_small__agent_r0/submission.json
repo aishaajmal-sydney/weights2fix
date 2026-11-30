@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was in one place: the BatchNorm scale (gamma) of the decoder's depthwise conv in d2 (`d2.dw.1.weight`). Every one of its 32 values had been multiplied by about 3 (mean 2.85, where every comparable depthwise BN in the network sits around 0.95\u20131.0). Its bias and running statistics looked normal, so the scaling hit only gamma.\n\nFix: I divided `d2.dw.1.weight` by 3. That one edit is version 1. On a single evaluation it scored validation mDS 50.95, exactly the delivered figure, up from 40.00. mIoU was 56.95.\n\nOther checks: I scanned the statistics of every BatchNorm and conv layer and found no other outliers. `head.0.1.1` also has larger gammas (about 1.8), but I left it alone. Its values vary in a normal way, its biases fit with them, and the full recovery after the d2 fix supports that it was never damaged.",
+ "edits": [
+  "\nmodel.d2.dw[1].weight.data /= 3.0\n"
+ ]
+}

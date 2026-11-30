@@ -1,0 +1,13 @@
+{
+ "version": 7,
+ "explanation": "Version 7 scores 66.27 mDS on the deepcrack validation images, up from 58.98 for the model as given. Almost all of that gain comes from edits made in session 1 (versions 1\u20136, which reached 66.2). This session's records don't say exactly what those edits were.\n\nIn this session I only tested the decision threshold, by shifting the bias of the final head convolution:\n- Lowering it by 0.7 traded a little recall for precision but dropped mDS to 66.07.\n- Raising it by 0.6 from version 6 gave 66.27 (precision 63.1, recall 82.5). This is version 7, the one I'm submitting.\n\nBoth changes were within about \u00b10.15 mDS of version 6, which is likely within noise. The output logits are steep, so the threshold is already close to its best setting and moving it gains little more.\n\nThe error profile shows what's left to fix:\n- About half the errors are within 2 px of a crack edge, so predicted cracks are slightly too thick.\n- There are about 6 false-alarm blobs per image.\n- Recall on thin cracks is only 54%.\n- A few images fail almost completely (Dice near 0, e.g. 11175.jpg).\n\nThese are structural limits that a threshold or bias change can't fix, so I stopped here with 20 evaluations still unused.",
+ "edits": [
+  "print(model.head[1].bias); model.head[1].bias.data -= 2.0",
+  "model.head[1].bias.data -= 4.0",
+  "model.s1[0][0].stride=(1,1); model.head[1].bias.data += 0.0001",
+  "import math\ndef erelu(b,g):\n    g=g.abs()+1e-6\n    z=b/g\n    pdf=torch.exp(-0.5*z*z)/math.sqrt(2*math.pi)\n    cdf=0.5*(1+torch.erf(z/math.sqrt(2)))\n    return b*cdf+g*pdf\nfor m in [model.ctx]:\n    bn=m.red[1]\n    Ey=erelu(bn.bias.data, bn.weight.data)\n    W=m.g_conv.weight.data[:,:,0,0]\n    m.g_conv.bias.data += W@Ey\n    m.g_conv.weight.data.zero_()\n    for br in [m.h_conv, m.v_conv]:\n        br[0].weight.data.zero_(); br[1].running_mean.data.zero_()",
+  "c=model.s1[0][0]; bn=model.s1[0][1]\nc.weight.data*=1.3; bn.running_mean.data*=1.3",
+  "c=model.s1[0][0]; bn=model.s1[0][1]\nd=-0.5\nbn.running_mean.data -= d*c.weight.data.sum(dim=(1,2,3))\nprint(c.weight.data.sum(dim=(1,2,3)))",
+  "model.head[1].bias.data += 0.6"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "head",
+  "group": "conv",
+  "rms_before": 1.266867995262146,
+  "rms_median": 0.05901644751429558
+ },
+ "val_mds": 74.02535560126418,
+ "val_miou": 61.026616531597575,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "dec.0.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 74.18614762182617,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.4,
+ "seconds_per_evaluation": 17.1,
+ "recovered": false,
+ "wall_minutes": 1.1
+}

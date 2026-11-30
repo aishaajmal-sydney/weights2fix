@@ -1,0 +1,14 @@
+{
+ "version": 7,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "w0=model.s1[0][0].weight.data.clone()\nk1=torch.tensor([1.,2.,1.]);k1=k1/k1.sum()\nb=k1[:,None]*k1[None,:]\nw=w0\nfor p in range(4):\n    K=w.shape[2]\n    out=torch.zeros(16,3,K+2,K+2)\n    for i in range(3):\n        for j in range(3):\n            out[:,:,i:i+K,j:j+K]+=w*b[i,j]\n    w=out\nN=64\ndef energy(k):\n    ks=k.sum(1)\n    F_=torch.fft.fft2(ks,s=(N,N))\n    fy=torch.fft.fftfreq(N)[:,None]; fx=torch.fft.fftfreq(N)[None,:]\n    S=1.0/(fx**2+fy**2+(1.0/N)**2)\n    S[0,0]=0\n    return ((F_.abs()**2)*S).sum((1,2))\nr=energy(w)/energy(w0)\nprint([round(float(x),3) for x in r])\nnew=nn.Conv2d(3,16,w.shape[2],2,padding=w.shape[2]//2,bias=False); new.weight.data=w\nmodel.s1[0][0]=new",
+  "b=model.head[1].bias.data\nb[10]+=1.0\nb[9]-=0.7",
+  "b=model.head[1].bias.data\nfor c,d in {1:0.5, 18:0.5, 5:0.3}.items():\n    b[c]+=d",
+  "r=torch.tensor([0.072, 0.13, 0.175, 0.13, 0.565, 0.181, 0.248, 0.401, 0.137, 0.116, 0.155, 0.585, 0.149, 0.167, 0.253, 0.152])\nmodel.s1[0][1].running_var.mul_(r**-0.25)",
+  "b=model.head[1].bias.data\nb[10]+=0.5",
+  "b=model.head[1].bias.data\nb[11]-=3.0",
+  "w=model.s1[0][0].weight.data.clone()\nk1=torch.tensor([1.,2.,1.]);k1=k1/k1.sum()\nb=k1[:,None]*k1[None,:]\nK=w.shape[2]\nout=torch.zeros(16,3,K+2,K+2)\nfor i in range(3):\n    for j in range(3):\n        out[:,:,i:i+K,j:j+K]+=w*b[i,j]\nnew=nn.Conv2d(3,16,K+2,2,padding=(K+2)//2,bias=False); new.weight.data=out\nmodel.s1[0][0]=new"
+ ],
+ "auto": true
+}

@@ -1,0 +1,24 @@
+{
+ "version": 6,
+ "explanation": "I'm submitting version 6. It scores 31.59 mDS (mIoU 35.7) on the degraded validation images, up from 28.29 for the original model. It was the best version from session 1, and nothing I tried this session beat it.\n\nHow version 6 was built: in session 1, its BatchNorm running statistics were re-estimated on phone-condition images, but only in the early, low-level layers. The other layers keep their statistics from the clean training data. I don't have session 1's full history, so I can't state the exact layer range. What I could confirm: re-estimating s1 and s2 on version 6 gave exactly the same results, so those layers were already recalibrated.\n\nDiagnosis (error profile of version 6): the main failure is that background is predicted too often. Its precision is 54.5% against 75% recall, and the commonest errors are building, agriculture, forest and road pixels predicted as background. Water is almost never detected: recall 6.4%, IoU 5.9%.\n\nWhat I tried this session (none of it kept):\n- **Recalibrating every BatchNorm layer** made things worse: 28.49 mDS. Noise-driven statistics in the deep, semantic layers hurt more than they help, so recalibration should stop at the early layers.\n- **Shifting the final-layer class biases** to favour roads, buildings and water over background (and lowering barren's) raised mIoU by up to 1 point. But mDS stayed between 31.17 and 31.47, because these shifts also predict classes in images that don't contain them, and mDS penalises that.\n- **Smoothing the first conv's 3\u00d73 kernels**, by damping their highest-frequency component to make them less sensitive to noise, then recalibrating that layer: 31.08 mDS. With stronger smoothing plus full recalibration it fell to 28.06.\n\nMost of the remaining damage looks too deep in the network to fix by changing normalisation statistics or biases alone. The water class in particular is still close to undetected.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/loveda/adapt__phone__agentrecal_r0/recal_v1.pt",
+   "layers": 20
+  },
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/loveda/adapt__phone__agentrecal_r0/recal_v2.pt",
+   "layers": 27
+  },
+  "h=model.head[1]\nprint(h.weight.view(7,16).norm(dim=1))\nb=h.bias.data\nb[0]-=0.5; b[3]+=1.0\nprint(b)",
+  "w=model.s1[0][0].weight.data.clone()\nk=torch.tensor([[1,2,1],[2,4,2],[1,2,1]],dtype=w.dtype)/16\np=torch.zeros(16,3,5,5); p[:,:,1:4,1:4]=w\nws=torch.zeros_like(w)\nfor i in range(3):\n    for j in range(3):\n        ws+= k[i,j]*p[:,:,i:i+3,j:j+3]\ns0=w.sum(dim=(2,3),keepdim=True); s1=ws.sum(dim=(2,3),keepdim=True)\nws=ws+(s0-s1)/9\nmodel.s1[0][0].weight.data=0.5*w+0.5*ws\nprint((model.s1[0][0].weight.data-w).norm()/w.norm())",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/loveda/adapt__phone__agentrecal_r0/recal_v5.pt",
+   "layers": 47
+  },
+  "b=model.head[1].bias.data\nb[0]-=0.2; b[4]-=0.3; b[6]-=0.2\nprint(b)"
+ ]
+}

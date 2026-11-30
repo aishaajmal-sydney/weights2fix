@@ -1,0 +1,67 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "The damage was in one layer. Every weight of s2.0.dw.0 (the 3x3 stride-2 depthwise conv in the first block of stage 2) had been set to zero; every other parameter and buffer looked normal. That block has no residual connection, so its output was a per-channel constant. As a result the whole encoder from stage 2 onward, and every decoder input except the f1 skip, carried no image information. That explains the drop to 30.25 mDS.\n\nThe original kernels can't be recovered exactly: their spatial pattern is gone. I rebuilt them from the BatchNorm statistics that survived:\n- Under a Gaussian assumption, the expand layer's BN gamma and beta give the expected mean E of each channel after its ReLU.\n- The dw BN running_mean equals sum(w)\u00b7E, so each kernel's total sum can be recovered as s = running_mean / E.\n- I then tried several kernel shapes that all have this sum.\n\n| Version | Kernel shape | mDS | mIoU |\n|---|---|---|---|\n| v1 | uniform | 50.05 | 38.2 |\n| v2 | Gaussian | 49.92 | 39.3 |\n| v3 | centre-only (delta) | 50.44 | 43.9 |\n| \u2014 | delta, with BN variance recalibrated | 49.76 | 44.1 |\n| \u2014 | sharpening | 49.88 | 44.4 |\n\nI'm submitting v3, the centre-only kernel: it has the best mDS and its per-image results are the most stable. It recovers about 20 of the 22 lost points (30.25 \u2192 50.44, against 52.47 as delivered). The remaining gap of about 2 points likely reflects the spatial detail of the lost kernels. That can't be reconstructed without retraining or the original weights. The other edits I tried moved mDS by under 1 point either way, which is within noise for 100 images.",
+ "val_mds": 50.44194168980033,
+ "val_miou": 43.92999601419726,
+ "per_class_iou": {
+  "background": 84.36,
+  "fair": 30.57,
+  "poor": 37.8,
+  "severe": 22.99
+ },
+ "efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "evaluations_used": 6,
+ "replay_note": null,
+ "llm_cost_usd": 0.5475204,
+ "tokens": {
+  "input": 24,
+  "output": 6026,
+  "cache_write": 67134,
+  "cache_read": 456172
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 52.47159635380485,
+ "start_val_mds": 30.245830995113167,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.8,
+ "healthy_val_miou": 49.20429120003178,
+ "start_val_miou": 18.21070791467474,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "fault_module_named": true,
+ "recovered": false,
+ "wall_minutes": 7.7
+}

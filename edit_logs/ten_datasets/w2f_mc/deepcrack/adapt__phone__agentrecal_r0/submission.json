@@ -1,0 +1,13 @@
+{
+ "version": 3,
+ "explanation": "The model was already robust to the phone-camera conditions: it scored 92.01 mDS on the new images against 92.19 on clean data. So there was very little to recover. I made two changes. (1) I re-estimated the running statistics of all 78 BatchNorm layers from 200 unlabelled images of the new condition, which raised the score to 92.10. Precision was better and recall slightly lower. (2) Recall was still higher than precision, so I lowered the crack-logit bias in the final 1x1 head conv by 1.3 in total. This moves the decision threshold so precision and recall are closer (93.5 / 94.3). The score is now 92.16 mDS and the crack IoU is 78.7, almost the same as on clean data. Lowering the bias further (by 2.3) dropped mDS to 92.07, so I kept the 1.3 version. These gains are small, and with only 23 validation images some of the difference may be noise. The error profile shows 87.5% of the remaining errors lie within 2 pixels of crack edges, so they are mostly label/boundary ambiguity rather than damage from the image degradation.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/deepcrack/adapt__phone__agentrecal_r0/recal_v1.pt",
+   "layers": 78
+  },
+  "model.head[1].bias.data[1] -= 0.3",
+  "model.head[1].bias.data[1] -= 1.0"
+ ]
+}

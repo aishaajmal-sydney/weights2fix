@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 10,
+ "auto_submitted": false,
+ "explanation": "Submitted version 10, which is the session-1 best (version 9) with the head bias lowered by 0.2. It scores 72.90 mDS on the poor-lighting images, up from 63.37 for the original model (version 0). The weight edits that got from 63.37 to 72.89 were made in session 1 to adapt the network to dark, low-contrast, noisy input. I don't have a detailed record of them in this session. This session I tried lowering the head bias, because precision (76) was below recall (81). A shift of 0.2 gave 72.90 and a shift of 0.6 also gave 72.90. That is no real gain: the threshold is already close to optimal. I stopped there and kept the smaller change.",
+ "val_mds": 72.9562443438031,
+ "val_miou": 59.958959446334305,
+ "efficiency": {
+  "params_m": 0.182403,
+  "gflops": 0.282497216
+ },
+ "evaluations_used": 30,
+ "replay_note": null,
+ "llm_cost_usd": 0.5257354,
+ "tokens": {
+  "input": 72,
+  "output": 11342,
+  "cache_write": 33670,
+  "cache_read": 651287
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 63.80426386758368,
+ "start_val_mds": 63.80426386758368,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 75.64151452150537,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 20.2,
+ "seconds_per_evaluation": 78.9,
+ "start_val_search_mds": 63.36648361801459,
+ "start_val_check_mds": 64.24204411715276,
+ "val_search_mds": 72.89892313422985,
+ "val_check_mds": 73.01356555337635,
+ "recovered": false,
+ "wall_minutes": 36.6
+}

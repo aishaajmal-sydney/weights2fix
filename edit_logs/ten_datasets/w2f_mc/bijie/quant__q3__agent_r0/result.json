@@ -1,0 +1,59 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Final result: version 1 scores 95.78 mDS with 3-bit weights. Naive quantisation gave 59.36, and the full-precision model scores 95.08. The small gain over full precision is probably within validation noise. mIoU is 86.14. I don't have a full-precision mIoU to compare it with, but an earlier version with only the first two fixes below scored 87.13 mIoU at 94.3 mDS. So the mean-shift correction raised mDS but lowered mIoU and recall (90.1 vs 93.4).\n\nWhat was wrong: the per-tensor 3-bit quantiser gives each tensor 7 levels, scaled by the tensor's single largest weight. Output channels with small weights, especially in the depthwise 3x3, 1x7 and 7x1 kernels, get only a few levels, or none. Rounding to the nearest level is also not the lowest-error choice at 3 bits.\n\nWhat I changed (no weight learning; all changes exactly preserve the full-precision function except where noted):\n\n1. **Per-channel steps for every conv followed by BatchNorm (78 layers).** For each output channel I searched for the step size that minimises squared error, allowing clipping. I then rescaled each channel so they all share one tensor step, and absorbed the factor s into the following BatchNorm: running_mean \u00d7 s and running_var \u2192 s\u00b2(var+eps) \u2212 eps. In effect this gives per-channel quantisation. I wrote the weights as exact grid values (q \u00d7 \u0394) so the device quantiser reproduces them exactly. Relative weight error fell from about 6% to about 2.3%.\n\n2. **Output head made exactly representable.** Only the difference between the two logits matters for argmax. So I set the class-0 row and bias to zero and the class-1 row and bias to the differences (w1 \u2212 w0, b1 \u2212 b0). I then moved each weight's magnitude into the preceding BatchNorm's scale and shift (allowed because ReLU passes positive scaling through), so every head weight becomes \u00b1a and quantises with no error. This changes the logit values, but not which class each pixel gets.\n\n3. **Squeeze-excitation (SE) and StripContext global-context convs (no BatchNorm after them).** I applied the MSE-optimal clipping step per tensor. For SE fc1 I also equalised rows per channel by moving the scale into fc2's input columns, which is valid through the ReLU between them.\n\n4. **Data-free bias correction.** I estimated each conv's per-channel input mean from the BatchNorm scale and shift, using rectified-Gaussian formulas through the ReLUs, residual sums, the context modules and the decoder concatenations. These estimates are approximate: for example, they treat the three summed directional branches as independent. I then added the predicted output mean shift from the weight error, \u0394W\u00b7E[x], to the BatchNorm running_mean, or subtracted it from the conv bias where there is no BatchNorm. This step moved the score from 94.3 to 95.78.\n\nI also tried raising the head bias by +0.3 (version 2): it gave 95.81, which is noise-level, so I'm submitting the version without that validation-tuned threshold change.",
+ "val_mds": 95.77512979060063,
+ "val_miou": 86.14234113661014,
+ "per_class_iou": {
+  "background": 99.2,
+  "landslide": 73.09
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 3,
+ "replay_note": null,
+ "llm_cost_usd": 0.692771,
+ "tokens": {
+  "input": 26,
+  "output": 15788,
+  "cache_write": 56185,
+  "cache_read": 479910
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 59.35579056189619,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 3,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.7,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 67.31195128491714,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "recovered": true,
+ "wall_minutes": 7.2
+}

@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "What I found: the depthwise 3x3 stride-2 conv kernel s2.0.dw.0 (64x1x3x3) had been set entirely to zero. Every activation after that point in the network depended only on BatchNorm biases, which is why the score fell to 39.5 mDS. I checked the rest of the network for other damage by comparing each conv's weights against the running_mean of the BatchNorm after it, predicting the input means from the previous BN's gamma and beta, assuming Gaussian activations before each ReLU. Every depthwise, projection and expand conv, and the decoder and head convs I could test, matched with correlation above 0.94 (most above 0.99). So no other layer appears damaged. The few layers this check can't reach (stem conv, SE, decoder input convs, final classifier) showed nothing abnormal in their weight statistics or in an activation pass.\n\nWhat I changed: I rebuilt the zeroed kernel from the statistics of the layers around it. The BN after the zeroed conv still had its running_mean, and the BN before it (s2.0.expand) gives the mean of each input channel after the ReLU. Their ratio gives each kernel's sum. I divided this by 0.9, the typical ratio I measured on the model's other depthwise layers (it accounts for zero padding and non-Gaussian activations). I spread that sum evenly over the 3x3 kernel, which is the best guess when nothing else is known about the kernel.\n\nResult: 39.54 \u2192 60.46 mDS, with mIoU 14.6 \u2192 57.7. I can't fully restore the delivered 64.77. The model's trained depthwise kernels look close to random, and only about 12\u201320% of their energy is in the sum. The rest, the edge and texture part of each kernel, can't be recovered from the stored statistics without running data through the network, which isn't allowed here.\n\nVariants I tried that scored lower on mDS: scaling the kernel's response around its mean by 0.8, 1.2 or 1.5; using 0.85 or 1.0 instead of 0.9 for the sum correction; and a centre-weighted kernel instead of an even one. Some of these gave slightly higher mIoU (up to 58.9), but I picked by the target metric, mDS.",
+ "val_mds": 60.462681400213036,
+ "val_miou": 57.73358188539025,
+ "per_class_iou": {
+  "background": 95.07,
+  "crack": 40.91,
+  "spalling": 17.11,
+  "corrosion": 61.01,
+  "efflorescence": 52.82,
+  "vegetation": 60.88,
+  "control_point": 76.34
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 9,
+ "replay_note": null,
+ "llm_cost_usd": 0.961465,
+ "tokens": {
+  "input": 48,
+  "output": 13518,
+  "cache_write": 84351,
+  "cache_read": 1345790
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 39.544025104320326,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.7,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 14.618582005666761,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "fault_module_named": true,
+ "recovered": false,
+ "wall_minutes": 9.3
+}

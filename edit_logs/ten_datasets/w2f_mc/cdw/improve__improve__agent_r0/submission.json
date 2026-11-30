@@ -1,0 +1,24 @@
+{
+ "version": 18,
+ "explanation": "Version 18 is my final answer: validation mDS 35.09 (24.13 originally, 34.82 at version 15) and mIoU 30.62 (29.71 at version 15).\n\n**Where this session started.** I don't have notes from session 1, so I worked out what it had changed by reading the weights. The head now ends in a fixed smoothing filter on the class logits: two depthwise 81-tap convolutions, one vertical and one horizontal, each summing to 1, with replicate padding. Its edge taps (~2e-5) suggest a Gaussian-like shape, but I'm inferring that. The per-class biases of the final 1x1 convolution have also been retuned, for example strongly negative for classes 8 and 10 (about \u22123.1). That version is version 15 (34.82). I couldn't tell what the old version 16 was; it had the same biases as version 15.\n\n**What I changed this session.** The error profile of version 15 showed class 9 over-predicted: 35% precision, false alarms on 15 images, and the top confusion was class 4 predicted as class 9. Class 6 had the same problem (29.5% precision, false alarms on 14 images). I lowered the class 9 bias by 0.9 in total and the class 6 bias by 0.3. That gave mDS 35.09. Class 4 IoU went from 43.9 to 46.8 and class 9 from 31.1 to 35.5; classes 6 and 7 also improved a little.\n\n**What I tried and rejected.** Every further bias change lowered mDS:\n- **Class 5 +1.0** (it is never predicted): mDS fell to 32.1. Its IoU only reached 2.6, and the new false alarms on other images cost more than that.\n- **Class 9 \u22120.3 and class 6 \u22120.3 more:** 34.91.\n- **Class 3 +0.5 and class 2 +0.3:** 34.70.\n- **Class 7 +0.25:** 33.80.\n- **Class 7 \u22120.25:** 34.89.\n\nSo the biases look close to their best values for this metric.\n\n**Caveats.**\n- The gain over version 15 is small (+0.27 mDS) on 50 validation images, and that is about the size of the swings in the rejected tries. It may partly be noise.\n- The biases were tuned against the same validation images used to score them, so some of the gain may not hold on new data.\n- Classes 5, 8 and 10 are still never predicted, and boosting them hurt mDS. Bias edits can't recover them.\n\nI used 36 of the 50 evaluations.",
+ "edits": [
+  "model.head[1].bias.data[2]-=0.5",
+  "model.head[1].bias.data[2]-=1.0",
+  "model.head[1].bias.data[8]-=3; model.head[1].bias.data[10]-=3",
+  "model.head[1].bias.data[3]-=1.0",
+  "model.head[1].bias.data[3]-=1.0",
+  "model.head[1].bias.data[7]+=0.5",
+  "model.head[1].bias.data[7]+=0.5",
+  "model.head[1].bias.data[4]+=0.5",
+  "old=model.head[1]\nk=5\nnew=nn.Conv2d(16,11,k,padding=k//2)\nnew.weight.data=old.weight.data.repeat(1,1,k,k)/(k*k)\nnew.bias.data=old.bias.data.clone()\nmodel.head[1]=new\nprint(model.head)",
+  "w=model.head[1].weight.data[:,:,0,0]*25; b=model.head[1].bias.data.clone()\nk=11\nnew=nn.Conv2d(16,11,k,padding=k//2)\nnew.weight.data=w[:,:,None,None].repeat(1,1,k,k)/(k*k)\nnew.bias.data=b\nmodel.head[1]=new",
+  "print(model.head[1])\nw=model.head[1].weight.data.sum(dim=(2,3)); b=model.head[1].bias.data.clone()\nk=13;d=2\nnew=nn.Conv2d(16,11,k,padding=d*(k//2),dilation=d,padding_mode='replicate')\nnew.weight.data=w[:,:,None,None].repeat(1,1,k,k)/(k*k)\nnew.bias.data=b\nmodel.head[1]=new\nprint(model.head[1])",
+  "w=model.head[1].weight.data.sum(dim=(2,3)); b=model.head[1].bias.data.clone()\ndef mk(k,d=1):\n    c1=nn.Conv2d(16,11,1); c1.weight.data=w[:,:,None,None].clone(); c1.bias.data=b.clone()\n    c2=nn.Conv2d(11,11,k,padding=d*(k//2),dilation=d,groups=11,bias=False,padding_mode='replicate')\n    c2.weight.data.fill_(1.0/(k*k))\n    return nn.Sequential(c1,c2)\nmodel.head[1]=mk(25,2)",
+  "c1=model.head[1][0]\nk=27;d=4\nc2=nn.Conv2d(11,11,k,padding=d*(k//2),dilation=d,groups=11,bias=False,padding_mode='replicate')\nc2.weight.data.fill_(1.0/(k*k))\nmodel.head[1]=nn.Sequential(c1,c2)\nprint(model.head[1])",
+  "c1=model.head[1][0]\nk=31;d=2\nc2=nn.Conv2d(11,11,k,padding=d*(k//2),dilation=d,groups=11,bias=False,padding_mode='replicate')\nc2.weight.data.fill_(1.0/(k*k))\nmodel.head[1]=nn.Sequential(c1,c2)",
+  "c1=model.head[1][0]\nk=49;s=12.0\nx=torch.arange(k).float()-k//2\ng=torch.exp(-x**2/(2*s*s)); g=g/g.sum()\nK=g[:,None]*g[None,:]\nc2=nn.Conv2d(11,11,k,padding=k//2,groups=11,bias=False,padding_mode='replicate')\nc2.weight.data=K[None,None].repeat(11,1,1,1)\nmodel.head[1]=nn.Sequential(c1,c2)",
+  "b=model.head[1][0].bias.data; b[9]-=0.5; b[6]-=0.3",
+  "b=model.head[1][0].bias.data; b[9]-=0.4; b[5]+=1.0",
+  "b=model.head[1][0].bias.data; b[5]-=1.0"
+ ]
+}

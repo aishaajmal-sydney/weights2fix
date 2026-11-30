@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Checked every layer's statistics. One layer stood out: the BatchNorm gamma of the decoder's depthwise conv, d2.dw.1. Its values averaged about 49.7 (range roughly 45 to 55), while every other BN gamma in the network is close to 1.0. The whole channel set had been multiplied by about 50, which blew up the d2 activations and wrecked the decoder's output. I divided that gamma by 50, giving a mean of about 0.995. Validation mDS went from 37.08 back to 95.08, the delivered score (mIoU 84.61, landslide IoU 70.08). This took 1 of the 50 evaluations. No other layer showed anything abnormal, so I made no other changes.",
+ "val_mds": 95.08279697029224,
+ "val_miou": 84.61055977649187,
+ "per_class_iou": {
+  "background": 99.14,
+  "landslide": 70.08
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.2405408,
+ "tokens": {
+  "input": 12,
+  "output": 1388,
+  "cache_write": 37965,
+  "cache_read": 114539
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x50"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 37.08022113174835,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.7,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 30.289432778555327,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.9
+}

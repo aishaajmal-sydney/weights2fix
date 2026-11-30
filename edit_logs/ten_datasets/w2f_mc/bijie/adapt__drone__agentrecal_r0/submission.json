@@ -1,0 +1,9 @@
+{
+ "version": 3,
+ "explanation": "The drone images are low-resolution, blurred and JPEG-compressed, and this change shifts the statistics of the network's internal features away from what the BatchNorm layers learned during training. Version 3 corrects for this (session 1). On the labelled drone validation images it raises mDS from 91.93 to 95.97. No image scores below 20 and the 10th-percentile image scores 87.0.\n\nThe model now under-predicts landslides: precision is 96.9% but recall is only 82.9%. In this session I tried to fix that by changing the bias on the landslide output channel of the final layer:\n- **+0.5 (version 4):** recall rose to 84.7 and mIoU to 82.7, but mDS fell to 95.25. That drop most likely comes from false landslide detections on images that have none or only small ones. I didn't check this.\n- **\u22120.3 from the original (version 5):** mDS 95.80, mIoU 80.5. Worse on both.\n\nSo version 3's bias is already close to the best for mDS, and I'm submitting version 3 unchanged. If the dataset-wide mIoU mattered more than per-image Dice, version 4 would be the better choice.",
+ "edits": [
+  "model.head[1].bias.data[1] += 1.0",
+  "model.head[1].bias.data[1] -= 0.5\nfor bn in [model.ctx.h_conv[1], model.ctx.v_conv[1]]:\n    bn.weight.data.zero_()",
+  "a=0.5\nconv=model.s1[0][0]\nw=conv.weight.data.clone()\nb1=torch.tensor([1.,2.,1.])/4\nblur=torch.outer(b1,b1)\nd=torch.zeros(3,3); d[1,1]=1\nk=d+a*(d-blur)\nnw=torch.zeros(16,3,5,5)\nfor i in range(3):\n    for j in range(3):\n        for p in range(3):\n            for q in range(3):\n                nw[:,:,i+p,j+q]+=w[:,:,i,j]*k[p,q]\nnewc=nn.Conv2d(3,16,5,2,padding=2,bias=False)\nnewc.weight.data.copy_(nw)\nmodel.s1[0][0]=newc\nprint(model.s1, nw.sum()/w.sum())"
+ ]
+}

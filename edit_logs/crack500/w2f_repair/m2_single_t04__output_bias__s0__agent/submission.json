@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: almost every weight looked normal: GroupNorm affines near 1/0, plausible conv statistics, eval mode, unchanged eps, padding and dilation. The one clear outlier was the final head Conv2d bias, set to -31.26. Activation stats showed that bias pushed every logit down to about -44 (absmax 57), so no pixel could reach sigmoid >= 0.5 and the model predicted no cracks (mDS 0.10). The head output without the bias was already centred well below zero (about -13), so the original bias must have been small. Fix: I set head.bias to 0.0. Result: validation mDS 75.64 (precision 79.36, recall 82.48), which exactly matches the delivered score. No other changes were needed.",
+ "edits": [
+  "model.head.bias.data.fill_(0.0)"
+ ]
+}

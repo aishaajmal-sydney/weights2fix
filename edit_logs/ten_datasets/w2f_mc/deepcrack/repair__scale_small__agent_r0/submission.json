@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I checked every layer's weights without running the network. One layer stood out: the BatchNorm scale (gamma) of decoder d2's depthwise conv, d2.dw.1.weight, averaged 2.97 across its 32 channels. Every other BatchNorm gamma in the network sits around 1.0. That pattern means the whole layer had been multiplied by 3. I divided it by 3, which brings all its channels back to about 0.91\u20131.09. On validation this scores mDS 92.19, exactly the delivered figure, with mIoU 88.76 and crack IoU 78.32. That was the only edit, and it used 1 of the 50 evaluations.",
+ "edits": [
+  "model.d2.dw[1].weight.data/=3.0\nprint(model.d2.dw[1].weight.data)"
+ ]
+}

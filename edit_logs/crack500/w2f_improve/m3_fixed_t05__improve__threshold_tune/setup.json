@@ -1,0 +1,27 @@
+{
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 75.5689334699217,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": "threshold_tune",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 11.0,
+ "seconds_per_evaluation": 93.7,
+ "start_val_search_mds": 76.02778335416896,
+ "start_val_check_mds": 75.11008358567445
+}

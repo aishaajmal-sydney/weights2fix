@@ -1,0 +1,42 @@
+{
+ "run_dir": "results/w2f_base/loveda_long",
+ "task": "repair",
+ "fault": {
+  "type": "bn_stats",
+  "seed": 0,
+  "module": "s5.1.expand.1",
+  "detail": "running_var x100, running_mean +3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 50.94639389880585,
+ "start_val_mds": 50.37989053852597,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "random_search",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 37.8,
+ "healthy_val_miou": 56.95243525316086,
+ "start_val_miou": 57.14707099487535,
+ "exp": "results/w2f_base/loveda_long/experiment.yaml",
+ "dataset": "loveda",
+ "val_limit": 100,
+ "dataset_desc": null,
+ "start_logit_bias": null,
+ "start_from": null,
+ "recal_tool": false
+}

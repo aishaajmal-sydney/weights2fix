@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Checking the weight statistics showed one clear outlier. The BatchNorm scale (gamma) of the decoder's depthwise conv, d2.dw.1.weight, averaged 2.99 per channel (range 2.6 to 3.4). Every comparable BN gamma in the network sits around 1.0. This is the signature of a \u00d73 multiplication, which inflates the d2 decoder features and wrecks the class logits. I divided d2.dw.1.weight by 3 and left everything else unchanged. Validation mDS went from 29.86 to 64.77, exactly the delivered score (mIoU 66.12). The head's pointwise BN gamma (about 2) also looked high, but restoring d2.dw alone fully recovered performance, so that value appears to be genuine.",
+ "edits": [
+  "\nprint(model.d2.dw[1].weight.data)\nprint(model.head[0][1][1].weight.data)\nmodel.d2.dw[1].weight.data/=3.0\n"
+ ]
+}

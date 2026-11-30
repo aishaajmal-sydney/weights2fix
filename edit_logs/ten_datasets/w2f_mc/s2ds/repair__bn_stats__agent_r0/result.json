@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I scanned every layer's statistics and found one clear outlier: the BatchNorm running statistics in s5.1.expand.1. Every channel's running_mean sat at about 3.0 (spread only \u00b10.05), and running_var averaged about 110. In every other expand BN in the network the running_mean is close to 0 and the running_var is about 1\u20133. The conv weights feeding this BN looked normal, so the corruption was in these stored statistics: a constant +3 added to the mean and the variance blown up by roughly 100\u00d7.\n\nFix (version 1): subtract 3.0 from running_mean and divide running_var by 100. That brings the variance to about 1.1, in line with similar layers (s4.1.expand gets the same kind of input and has a variance of about 1.07). The \u00d7100 factor is my estimate; I didn't try other values because this one already matched the target.\n\nResult: validation mDS is 64.77 and mIoU is 66.12, exactly the delivered score (it was 63.20 when damaged). Only one evaluation was used.\n\nThe final head BN (head.0.1.1) has weights around 2, about twice most other BNs. I left it alone because a final layer can plausibly train to that scale, and the score came back fully without changing it.",
+ "val_mds": 64.76889221447529,
+ "val_miou": 66.11800675176207,
+ "per_class_iou": {
+  "background": 96.42,
+  "crack": 46.31,
+  "spalling": 53.07,
+  "corrosion": 70.15,
+  "efflorescence": 55.9,
+  "vegetation": 64.14,
+  "control_point": 76.83
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.37955500000000003,
+ "tokens": {
+  "input": 22,
+  "output": 3994,
+  "cache_write": 46414,
+  "cache_read": 337585
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "bn_stats",
+  "seed": 0,
+  "module": "s5.1.expand.1",
+  "detail": "running_var x100, running_mean +3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 63.204729579771126,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 5.9,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 63.69212842582069,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 1.5
+}

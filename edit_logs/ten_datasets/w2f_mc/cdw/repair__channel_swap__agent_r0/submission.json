@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nmods=dict(model.named_modules())\np=torch.tensor([54, 47, 8, 28, 11, 13, 23, 49, 14, 3, 30, 62, 61, 37, 5, 16, 35, 0, 57, 46, 25, 12, 29, 26, 58, 22, 36, 18, 48, 9, 21, 33, 39, 41, 4, 7, 1, 38, 45, 52, 63, 31, 56, 51, 27, 10, 32, 19, 50, 20, 44, 43, 59, 15, 53, 55, 6, 40, 24, 17, 34, 2, 60, 42])\ncv=mods['s2.0.dw.0']\ncv.weight.data=cv.weight.data[p].clone()\n",
+  "\nmods=dict(model.named_modules())\nmods['head.0.1.1'].weight.data*=0.5\n"
+ ],
+ "auto": true
+}

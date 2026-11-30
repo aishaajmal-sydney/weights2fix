@@ -1,0 +1,16 @@
+{
+ "version": 10,
+ "explanation": "Version 10 is the best version I found: validation mDS 69.21 on the dark, low-contrast, noisy images, up from 64.33 for the model as given (precision 71.1, recall 80.1). It came from edits made in the previous session. I can't see the details of those edits from this session, so I'm not describing them here.\n\nIn this session I only checked whether moving the decision threshold would help further. Precision was lower than recall, so I lowered the output layer's bias, which is currently -8. Lowering it by 0.3 left mDS at 69.21; precision and recall moved slightly in opposite directions. Lowering it by 1.5 dropped mDS to 68.98. So version 10's threshold already looks about right, and I'm submitting version 10 unchanged.",
+ "edits": [
+  "model.head[2].bias.data -= 1.5",
+  "model.head[2].bias.data -= 4.0",
+  "model.head[2].bias.data -= 6.0; print(model.head[2].bias.data, model.head[2].weight.data.flatten(), model.head[0][1].weight.data, model.head[0][1].bias.data, model.head[0][1].num_groups)",
+  "model.head[2].bias.data[:] = -9.5",
+  "c=model.stem[0][0]\nS=c.weight.data.sum((2,3)).sum(1)\nmu=-1.273\nc.bias = nn.Parameter(-S*mu)\nprint(c.bias.data)",
+  "model.head[2].bias.data[:] = -4.0",
+  "model.head[2].bias.data[:] = -6.0\nc=model.stem[0][0]\nS=c.weight.data.sum((2,3)).sum(1)\nc.bias.data = -S*(-1.6)",
+  "c=model.stem[0][0]\nS=c.weight.data.sum((2,3)).sum(1)\nc.bias.data = -S*(-1.1)",
+  "c=model.stem[0][0]\nS=c.weight.data.sum((2,3)).sum(1)\nc.bias.data = -S*(-0.9)",
+  "model.head[2].bias.data[:] = -8.0"
+ ]
+}

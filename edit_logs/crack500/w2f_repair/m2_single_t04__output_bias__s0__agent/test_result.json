@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.81108896060694,
+ "start_test_mds": 0.0276994715270819,
+ "final_test_mds": 68.82638342034161,
+ "final_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "output_bias",
+  "seed": 0,
+  "module": "head",
+  "detail": "final bias -30.8"
+ }
+}

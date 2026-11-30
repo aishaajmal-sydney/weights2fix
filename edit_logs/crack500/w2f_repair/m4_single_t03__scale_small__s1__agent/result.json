@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Checked every BatchNorm and conv layer's statistics. One stood out: the BatchNorm gamma of s4.3.dw.1 (the 3x3 depthwise branch in block s4.3) averaged 2.995, while every comparable layer sat near 1.0. That means the gammas had been multiplied by 3, which over-weights the 3x3 branch against its directional siblings, dwh and dwv. I divided those gammas by 3, giving a mean of 0.9985. Validation mDS came back to exactly 74.51 (it had dropped to 73.06), which matches the delivered score. No other layer showed signs of damage.",
+ "val_mds": 74.51149069806175,
+ "val_miou": 61.762991529726264,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.233809,
+ "tokens": {
+  "input": 12,
+  "output": 1207,
+  "cache_write": 37386,
+  "cache_read": 113455
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "s4.3.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 73.0595307567616,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 16.1,
+ "seconds_per_evaluation": 137.1,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 13.3
+}

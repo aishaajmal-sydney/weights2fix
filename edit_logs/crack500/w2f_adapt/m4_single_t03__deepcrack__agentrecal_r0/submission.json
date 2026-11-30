@@ -1,0 +1,13 @@
+{
+ "version": 3,
+ "explanation": "Diagnosis: the drop from 74.5 on CRACK500 to 59.0 on DeepCrack comes from a domain shift in low-level image statistics (colour, texture, contrast) that throws off the BatchNorm running statistics. On top of that the model is over-confident on the new images: it predicts cracks that are too thick and adds blobs where there are none. Recall was high but precision was low (about 47\u201355%), and more than half of the errors were within 2 px of a crack boundary.\n\nFix (version 3):\n1) I re-estimated the BatchNorm running mean and variance from unlabelled DeepCrack images, but only for the shallow encoder (stages s1\u2013s3, 20 BN layers). The deeper encoder, decoder and head keep their source statistics. Shallow-only scored better than re-estimating all BN layers (64.4 vs 62.8 before the bias change) or the encoder only (61.4). It also gave the best tail (p10 Dice 28.7).\n2) I lowered the final 1x1 head conv bias by 9.5 (from -0.31 to -9.81). This works as a calibrated decision threshold and trades the extra recall for precision. Bias sweep on this model: -7 gives 66.54, -9.5 gives 66.91, -10.5 gives 66.76. On another variant, -12 lost about 1.3 points and -15 broke down to 54.\n\nResult: validation mDS 66.91 (precision 64.6, recall 81.8), up from 58.98. That ties the best score from session 1, which I accidentally discarded with a revert and rebuilt here.\n\nWhat's left: images with a dice of 0 are mostly cases where the model flags large non-crack objects (cement bags, tape measures, text) and misses faint, thin cracks. Fixing those would need retraining.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_adapt/m4_single_t03__deepcrack__agentrecal_r0/recal_v1.pt",
+   "layers": 20
+  },
+  "model.head[1].bias.data -= 7.0",
+  "model.head[1].bias.data -= 2.5"
+ ]
+}

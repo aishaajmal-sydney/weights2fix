@@ -1,0 +1,1 @@
+model: {type: custom, file: configs/baselines/rift_wrapper.py, kwargs: {variant: T}}

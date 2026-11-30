@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "Version 3 scores 73.13 mDS on the dark, noisy images, up from 63.37 for the original model. Nearly all of that gain comes from the session-1 edit, which I can no longer see in detail. When I reverted to that best model, the tool reported it as version 1, and it re-scored 73.07 (precision 75.3, recall 82.6).\n\nIn this session my only change was lowering the output-layer bias by 1.0 in total (from -4.96 to about -5.96). That makes the model slightly stricter about calling a pixel a crack. The effect was within noise: precision went to 76.2, recall to 81.6, and mDS moved from 73.07 to 73.13.\n\nThe first layer's GroupNorm normalises each image, so overall brightness and contrast largely cancel out there. That leaves sensor noise as the most likely remaining problem, but I didn't test this.\n\nThe error profile shows where it still fails: only 48.7% of thin-crack pixels are found, 16.7% of the 366 cracks are missed entirely, and 3 images still score Dice 0. I stopped at 31 of 50 evaluations because the threshold change made little difference.",
+ "val_mds": 72.97508970666513,
+ "val_miou": 60.105631480042106,
+ "efficiency": {
+  "params_m": 0.181107,
+  "gflops": 0.260821184
+ },
+ "evaluations_used": 31,
+ "replay_note": null,
+ "llm_cost_usd": 0.6112647999999999,
+ "tokens": {
+  "input": 80,
+  "output": 12713,
+  "cache_write": 41067,
+  "cache_read": 756749
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 63.80426386758368,
+ "start_val_mds": 63.80426386758368,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 75.64151452150537,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 17.9,
+ "seconds_per_evaluation": 73.0,
+ "start_val_search_mds": 63.36648361801459,
+ "start_val_check_mds": 64.24204411715276,
+ "val_search_mds": 73.12886965760451,
+ "val_check_mds": 72.82130975572576,
+ "recovered": false,
+ "wall_minutes": 35.8
+}

@@ -1,0 +1,64 @@
+{
+ "method": "baseline:logit_bias_tune",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "biases": [
+   1.0063525438308716,
+   -1.0063525438308716
+  ],
+  "images": 23,
+  "approx_mds_before": 92.26,
+  "approx_mds_after": 92.51,
+  "logit_spread": 10.0635
+ },
+ "val_mds": 92.32165986509904,
+ "val_miou": 89.09522165228874,
+ "per_class_iou": {
+  "background": 99.24,
+  "crack": 78.95
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 92.18512815215432,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 23,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "logit_bias_tune",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 45,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 10.7,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 88.75540991333469,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "start_val_search_mds": 92.35455219433976,
+ "start_val_check_mds": 92.00800301714227,
+ "threshold": 0.5,
+ "val_search_mds": 92.5575320450219,
+ "val_check_mds": 92.07506622245245,
+ "recovered": false,
+ "wall_minutes": 1.0
+}

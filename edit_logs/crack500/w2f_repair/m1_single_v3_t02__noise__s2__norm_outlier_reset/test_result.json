@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 56.675722601900866,
+ "final_test_mds": 40.219307024615205,
+ "final_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "noise",
+  "seed": 2,
+  "module": "stem.1.0",
+  "detail": "Conv2d weights + Gaussian noise (0.5 x weight std)"
+ }
+}

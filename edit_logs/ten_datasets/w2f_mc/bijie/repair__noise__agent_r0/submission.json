@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "bn=model.d1.pw[1]\nbn.running_mean.mul_(1.4); bn.running_var.mul_(1.96)"
+ ],
+ "auto": true
+}

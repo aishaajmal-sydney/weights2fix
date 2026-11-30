@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "One normalisation layer was damaged: the GroupNorm gain enc.0.0.c2.1.weight had been multiplied by about 50 (values 47\u201354, while every other GroupNorm gain is about 1). Because of that, the residual branch in the first encoder block drowned out the shortcut path and everything downstream. I divided that tensor by 50, which brought its values back to 0.95\u20131.08. The repaired model (version 1) scores mDS 75.64 on validation, the same as the delivered figure, so I made no other changes.",
+ "edits": [
+  "w=model.enc[0][0].c2[1].weight; print(w.data); w.data/=50; print(w.data)"
+ ]
+}

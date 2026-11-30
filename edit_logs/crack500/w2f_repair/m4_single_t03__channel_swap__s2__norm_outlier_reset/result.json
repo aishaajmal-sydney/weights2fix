@@ -1,0 +1,42 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "group": "conv",
+  "rms_before": 0.9063332676887512,
+  "rms_median": 0.0853080227971077
+ },
+ "val_mds": 21.823356059447256,
+ "val_miou": 14.246288754098465,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 2,
+  "module": "s2.0.expand.0",
+  "detail": "output channels permuted [34, 57, 29, 10, 9, 24, 30, 15, 42, 18, 50, 44, 16, 56, 54, 2]..."
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 24.936669124281927,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 13.0,
+ "seconds_per_evaluation": 202.9,
+ "recovered": false,
+ "wall_minutes": 11.1
+}

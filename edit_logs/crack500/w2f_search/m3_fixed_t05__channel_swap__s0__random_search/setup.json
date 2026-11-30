@@ -1,0 +1,42 @@
+{
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "d2.conv",
+  "detail": "output channels permuted [2, 12, 10, 3, 9, 7, 5, 6, 1, 11, 15, 0, 4, 8, 13, 14]"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.56894283402457,
+ "start_val_mds": 67.56833265182914,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": "random_search",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 12,
+ "val_images": 348,
+ "cache_seconds": 1.2,
+ "seconds_per_evaluation": 6.5,
+ "healthy_val_miou": 62.94034079928193,
+ "start_val_miou": 53.841530738996276,
+ "exp": "configs/experiment.yaml",
+ "dataset": "crack500",
+ "val_limit": null,
+ "dataset_desc": null,
+ "start_logit_bias": null,
+ "start_from": null,
+ "recal_tool": false
+}

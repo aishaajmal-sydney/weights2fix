@@ -1,0 +1,32 @@
+{
+ "healthy_test_mds": 52.69900967248071,
+ "start_test_mds": 52.69900967248071,
+ "final_test_mds": 23.26878787464917,
+ "healthy_test_miou": 30.405503492287895,
+ "start_test_miou": 30.405503492287895,
+ "final_test_miou": 10.568211904708773,
+ "final_per_class_iou": {
+  "background": 23.62,
+  "Wall": 41.61,
+  "Window": 0.0,
+  "Ceiling": 0.11,
+  "Door": 28.18,
+  "Column": 0.0,
+  "Floor": 33.3,
+  "Beam": 0.0,
+  "Opening": 0.0,
+  "CurtainWall": 0.0,
+  "Roof": 0.0,
+  "Lift": 0.0
+ },
+ "test_images": 2094,
+ "final_efficiency": {
+  "params_m": 0.81643,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "baseline:magprune_bnrecal",
+ "task": "compress",
+ "fault": null,
+ "threshold": 0.5
+}

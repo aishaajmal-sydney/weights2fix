@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Checked every layer's statistics. One layer stood out: the BatchNorm gamma of the decoder's depthwise conv, d2.dw.1. Its values averaged about 49.7 (range roughly 45 to 55), while every other BN gamma in the network is close to 1.0. The whole channel set had been multiplied by about 50, which blew up the d2 activations and wrecked the decoder's output. I divided that gamma by 50, giving a mean of about 0.995. Validation mDS went from 37.08 back to 95.08, the delivered score (mIoU 84.61, landslide IoU 70.08). This took 1 of the 50 evaluations. No other layer showed anything abnormal, so I made no other changes.",
+ "edits": [
+  "m=model.d2.dw[1]; print(m.weight[:16]); m.weight.data/=50; print(m.weight.mean(), model.head[1].weight.shape)"
+ ]
+}

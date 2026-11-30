@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: every conv weight tensor still had normal statistics, so I ran a consistency check between each conv and the BatchNorm right after it. When a conv's input is non-negative (after a ReLU), each output channel's BN running_mean should be roughly a positive multiple of that channel's weight sum. In every layer of this kind the correlation was between +0.85 and +1.00, except s2.0.dw.0 (the depthwise 3x3 in the first block of stage 2), where it was exactly -1.00. So either that layer's weights or its BN running_mean had been negated. Flipping the running_mean dropped mDS to 0.75. Flipping the conv weights (s2.0.dw.0.weight *= -1) brought validation mDS back to 74.51 (precision 77.6, recall 81.1), exactly the delivered score. Damage found: the sign of the s2.0.dw.0 weights had been inverted. Fix: negate those weights back. Nothing else was changed.",
+ "val_mds": 74.51147808095955,
+ "val_miou": 61.76297636363412,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 3,
+ "llm_cost_usd": 0.5867692,
+ "tokens": {
+  "input": 24,
+  "output": 5744,
+  "cache_write": 71943,
+  "cache_read": 560391
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 19.581275539300986,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 12.1,
+ "seconds_per_evaluation": 176.6,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 19.5
+}

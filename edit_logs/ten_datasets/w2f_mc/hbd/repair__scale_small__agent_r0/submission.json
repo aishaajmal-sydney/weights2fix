@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Activation stats showed one decoder layer far out of line: d2.dw.1's output std was about 3.6, against about 1.2\u20131.5 for the other decoder layers. Its BatchNorm scale weights (gamma) averaged 2.95; every other BatchNorm in the network sits around 1. Its biases and running statistics looked normal, so the damage was a \u00d73 multiplication of that layer's gamma. I divided d2.dw.1.weight by 3, and validation mDS went from 40.91 back to 52.85, the delivered score.",
+ "edits": [
+  "m=model.d2.dw[1]; m.weight.data/=3.0; print(m.weight.mean())"
+ ]
+}

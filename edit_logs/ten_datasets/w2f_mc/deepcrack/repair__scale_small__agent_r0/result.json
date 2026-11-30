@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I checked every layer's weights without running the network. One layer stood out: the BatchNorm scale (gamma) of decoder d2's depthwise conv, d2.dw.1.weight, averaged 2.97 across its 32 channels. Every other BatchNorm gamma in the network sits around 1.0. That pattern means the whole layer had been multiplied by 3. I divided it by 3, which brings all its channels back to about 0.91\u20131.09. On validation this scores mDS 92.19, exactly the delivered figure, with mIoU 88.76 and crack IoU 78.32. That was the only edit, and it used 1 of the 50 evaluations.",
+ "val_mds": 92.18512815215432,
+ "val_miou": 88.75540991333469,
+ "per_class_iou": {
+  "background": 99.19,
+  "crack": 78.32
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.24709280000000003,
+ "tokens": {
+  "input": 12,
+  "output": 1209,
+  "cache_write": 39841,
+  "cache_read": 118299
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 73.69085970941079,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 45,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.4,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 62.57441234738024,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.4
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The GroupNorm affine weight of d3.bn (the stride-8 Down block) had every channel near 3.0 (2.86\u20133.13). Every other norm gain in the network sits near 1.0, apart from the zero-gamma b2 layers, which are near 0. That pattern points to the whole tensor being multiplied by 3. The extra factor scaled every activation going into the s8 encoder stack, the context block and the skip path to u2. I divided d3.bn.weight by 3 and changed nothing else. Validation mDS went from 69.04 back to 75.57, exactly the delivered score (precision 79.42, recall 81.95).",
+ "edits": [
+  "model.d3.bn.weight.data/=3.0"
+ ]
+}

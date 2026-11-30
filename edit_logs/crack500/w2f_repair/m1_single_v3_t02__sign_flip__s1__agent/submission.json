@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "\nmods=dict(model.named_modules())\nw=mods['stem.0.0'].weight.data\nw.copy_(w.flip(1))\n"
+ ],
+ "auto": true
+}

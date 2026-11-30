@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 4,
+ "auto_submitted": false,
+ "explanation": "The model was already healthy, and I could only improve it slightly: validation mDS went from 92.35 to 92.56 (+0.21) and mIoU from 89.04 to 89.42. That gain is about the size of the noise on 23 validation images.\n\nWhat I found: a scan of all BatchNorm and conv layers turned up nothing broken. There were no dead channels, near-zero variances or extreme weights. The only unusual-looking thing was some large scale values in the last head BatchNorm (head.0.1.1), which is normal for a final layer. The one real imbalance was that the model marks slightly too many pixels as crack: recall 95.5 against precision 92.4.\n\nWhat I changed: I lowered the crack-channel bias of the final 1x1 classifier (head.1, channel 1) by 2.0, from -0.43 to -2.43. Because each pixel takes the higher of the two outputs, this simply raises the bar for calling a pixel a crack. I tried several shift sizes:\n\n| Shift | mDS |\n|---|---|\n| -0.3 | 92.42 |\n| -1.5 | 92.55 |\n| -1.75 | 92.55 |\n| -2.0 | 92.56 |\n| -2.5 | 92.52 |\n\nAt -2.0, precision and recall come out roughly even (93.9 and 94.4) and crack IoU rises from 78.8 to 79.5.\n\nWhat's left: the error profile shows 85.5% of the remaining wrong pixels lie within 2 pixels of a crack edge. They are split evenly between missed crack pixels and false crack pixels, with no false alarms on whole images. That points to how finely the model can resolve thin crack edges, which editing weights without retraining can't realistically fix. So I stopped at this small, low-risk change and submitted version 4.",
+ "val_mds": 92.3232218145298,
+ "val_miou": 89.09467652208964,
+ "per_class_iou": {
+  "background": 99.24,
+  "crack": 78.95
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 7,
+ "replay_note": null,
+ "llm_cost_usd": 0.335028,
+ "tokens": {
+  "input": 24,
+  "output": 3114,
+  "cache_write": 40820,
+  "cache_read": 342760
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 92.18512815215432,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 23,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.2,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 88.75540991333469,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "start_val_search_mds": 92.35455219433976,
+ "start_val_check_mds": 92.00800301714227,
+ "val_search_mds": 92.55812322840632,
+ "val_check_mds": 92.07764306365888,
+ "recovered": false,
+ "wall_minutes": 1.5
+}

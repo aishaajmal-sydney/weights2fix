@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every layer's parameters for statistical outliers, and one stood out. The BatchNorm scale (gamma) of the decoder's depthwise conv, d2.dw.1, averaged 2.92 across its 32 channels, ranging from 2.02 to 3.63. Every other BatchNorm gamma in the network averages about 1. The layer's bias and running statistics looked normal. This pattern fits damage that multiplied that layer's gamma by about 3, which would over-amplify one decoder branch. I divided d2.dw.1.weight by 3, bringing the mean back to 0.97. The repaired model (version 1) scores 48.22 mDS, matching the delivered score, with 51.6 mIoU. It took 1 of the 50 evaluations.",
+ "edits": [
+  "model.d2.dw[1].weight.data /= 3.0\nprint(model.d2.dw[1].weight.mean())"
+ ]
+}

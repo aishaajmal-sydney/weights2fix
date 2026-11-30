@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Found the damage in the final classifier layer (head.1). The background channel's bias was 49.75, while the other six class biases were all between -0.72 and +0.10. A bias that large makes the background logit win at every pixel. The damaged model really did label everything as background: background IoU was 91.9, every other class was 0, and mDS was 41.76.\n\nThe fix was to set head.1.bias[0] to 0, which puts it in the same range as the other class biases. I can't recover the original value, so 0 is an estimate, and I didn't try any other values. The repaired model (version 1) scores mDS 65.23 and mIoU 66.02 on validation. That is slightly above the delivered 64.77, probably because my estimate differs a little from the original.\n\nAll seven classes are predicted again. Per-class IoU:\n\n| Class | IoU |\n|---|---|\n| Background | 96.4 |\n| Crack | 46.6 |\n| Spalling | 52.5 |\n| Corrosion | 70.1 |\n| Efflorescence | 55.7 |\n| Vegetation | 63.9 |\n| Control point | 76.9 |\n\nI only checked the other layers by their summary statistics (mean, spread, largest value), not by looking at individual channels, and none stood out. Since the score is back to the delivered level after this one change, there is probably no other significant damage.",
+ "edits": [
+  "model.head[1].bias.data[0]=0.0"
+ ]
+}

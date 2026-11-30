@@ -1,0 +1,9 @@
+{
+ "version": 3,
+ "explanation": "I raised validation mDS on the phone-camera images from 92.01 to 92.20 (mIoU 88.78 \u2192 89.20). The only change is to the decision threshold: I lowered the crack logit bias in the final 1x1 conv (head.1.bias[1]) by 1.8, from -0.43 to -2.23. With 23 validation images this gain is small and close to the noise level, though it matches the 92.19 the model scored on clean images.\n\nWhat I found:\n- **No large internal shift.** On the degraded images, the BatchNorm outputs throughout the network stay near the normalised range (std about 0.8\u20131.0, means near 0), so the noise, blur and JPEG damage don't knock the features far off.\n- **The model over-predicts cracks.** At the start, recall (95.6) was well above precision (92.0), and most wrong pixels (62%) were background labelled as crack. That fits blur and noise making cracks look thicker.\n- **Most errors are at crack edges.** 86.5% of the wrong pixels lie within 2 px of a crack boundary, so there was little else a weight edit could fix.\n\nWhat I tried:\n- **Shifting the crack bias** (all values are the total change from the original):\n  - \u22121.0 gave 92.15\n  - \u22123.0 gave 92.03 (too far: recall falls faster than precision rises)\n  - \u22121.5 gave 92.19\n  - \u22121.8 gave 92.20 (precision 93.3, recall 94.7, crack IoU 79.1)\n- **Smoothing the first conv layer's 3x3 filters (s1.0.0) to filter out noise:** mIoU rose slightly but mDS fell (92.14 against 92.19 without it), so I reverted it. One likely reason is that I didn't adjust that layer's BatchNorm statistics to match the smaller filter weights.\n\nThe submitted version is the original model plus this one bias change.",
+ "edits": [
+  "model.head[1].bias.data[1] -= 1.0",
+  "model.head[1].bias.data[1] -= 0.5",
+  "model.head[1].bias.data[1] -= 0.3"
+ ]
+}

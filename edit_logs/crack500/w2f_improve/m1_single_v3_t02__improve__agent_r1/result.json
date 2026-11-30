@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 8,
+ "auto_submitted": false,
+ "explanation": "I raised validation mDS from 75.03 to 75.66 (+0.63) with three small weight edits; the final version is 8. The model was already healthy, so the gain is modest and I couldn't fix its main remaining failures.\n\nWhat I checked: the model actually uses GroupNorm (the norm option in the code; BatchNorm is the default), so there are no running statistics to recalibrate. I found no dead or broken layers. Recall (83.0%) was higher than precision (77.5%). The worst images are mostly noisy textured asphalt with faint or ambiguous labels, plus some missed thin cracks. Thin-crack recall is about 56% and 16.7% of cracks are missed. No edit I tried changed that.\n\nEdits in version 8:\n1. **Decision threshold:** I lowered the final head bias by 3.5 (from -1.67 to -5.17). This trades a little recall for precision. The logits are very sharp, so on its own this was worth only about +0.1 mDS.\n2. **Decoder strip branches:** in up2, up3 and up4, I scaled the GroupNorm weight and bias of the 1\u00d79 and 9\u00d71 strip convolutions (sh/sv) by 0.65. This weakens these long-range strip paths relative to the main 3\u00d73 path. I swept the factor: 1.2 \u2192 74.88, 0.9 \u2192 75.29, 0.8 \u2192 75.41, 0.65 \u2192 75.53, 0.5 \u2192 75.17, so 0.65 was the best. My guess is that the strip paths smear predictions along lines and add false positives or blurry boundaries; I didn't test that directly. Changing up2 alone, or up3 and up4 together, away from 0.65 made things worse.\n3. **Encoder strip branches:** in stages 1\u20133, I applied the same scaling to the sh/sv GroupNorms, by 0.7. 0.85 gave 75.64 and 0.7 gave 75.66, so this is a flat optimum.\n\nThings I tested that didn't help and left out: rescaling the context-attention output, moving the threshold again after the strip edits, and boosting or damping the skip connections in up1, up2 and up3. These landed between 75.34 and 75.67, which is flat or worse.\n\nBecause the strip scales and threshold were chosen using the same validation set, part of the 0.63 gain may not carry over to new images.",
+ "val_mds": 75.24642636161707,
+ "val_miou": 62.540819339655364,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 22,
+ "llm_cost_usd": 0.37536980000000003,
+ "tokens": {
+  "input": 54,
+  "output": 6805,
+  "cache_write": 26821,
+  "cache_read": 524744
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 74.96260218046456,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.7,
+ "seconds_per_evaluation": 41.0,
+ "start_val_search_mds": 75.0317408159227,
+ "start_val_check_mds": 74.89346354500638,
+ "val_search_mds": 75.65545144866398,
+ "val_check_mds": 74.83740127457017,
+ "recovered": false,
+ "wall_minutes": 12.3
+}

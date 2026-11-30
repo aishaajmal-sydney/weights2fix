@@ -1,0 +1,19 @@
+{
+ "version": 5,
+ "explanation": "I'm submitting version 5, built in session 1. On the poor-lighting validation images it scores 71.15 mDS, up from 32.43 for the original model and close to its 74.51 on clean images.\n\nDiagnosis: the main cause of the drop was the BatchNorm layers. Their running mean and variance were learned on clean CRACK500 images, and the dark, low-contrast, noisy images produce activations with very different statistics. Re-estimating those statistics from 200 unlabelled images of the new condition fixed most of the drop. This session doesn't hold a record of exactly which further edits version 5 contains beyond that.\n\nThis session's test: I tried lowering the output layer's bias (equivalent to raising the crack threshold) to trade some recall for precision, since version 5 finds more cracks than it gets right (precision 73.4, recall 80.5).\n- A shift of \u22120.3 changed precision and recall very little and left mDS at 71.15.\n- A shift of \u22121.5 balanced precision and recall at about 76 each, but mDS fell to 70.86.\n\nSo version 5's threshold is already about right. I discarded both bias versions and submitted version 5 unchanged. I stopped after 28 of the 50 evaluations.",
+ "edits": [
+  "w=model.s1[0][0].weight.data\nmodel.s1[0][0].weight.data = w.mean(1,keepdim=True).expand_as(w).clone()\nmodel.head[1].bias.data -= 8",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_adapt/m4_single_t03__lowlight__agentrecal_r0/recal_v2.pt",
+   "layers": 1
+  },
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_adapt/m4_single_t03__lowlight__agentrecal_r0/recal_v3.pt",
+   "layers": 78
+  },
+  "model.head[1].bias.data -= 3",
+  "model.head[1].bias.data -= 3"
+ ]
+}

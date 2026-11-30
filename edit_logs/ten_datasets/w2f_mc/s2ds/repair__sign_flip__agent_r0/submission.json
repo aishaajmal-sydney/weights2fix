@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was a sign flip of the depthwise 3x3 kernel in s2.0.dw.0. I negated it back, and validation mDS went from 27.38 to 64.77, the same score the model had when delivered (mIoU 66.12).\n\nHow I found it: every weight and activation statistic looked normal, and two first guesses failed. Swapping the input channels from RGB to BGR didn't help, and neither did halving head.0.1.1. The useful check was a consistency test between neighbouring layers, worked out from the weights alone. For each depthwise conv, I estimated the mean of its input from the previous BatchNorm, assuming a normal distribution passed through the ReLU (mean = bias, spread = |gamma|). Multiplying by the sum of each channel's kernel gives a predicted value for each channel's stored running_mean. For every depthwise conv in the network, the predicted and stored values correlated at about +0.96 to +1.00. The one exception was s2.0.dw, where the correlation was -0.999, a clear sign that its kernel had been negated.\n\nThis fits what the damaged model did: it still outlined defect regions in roughly the right places but gave them the wrong classes, mostly background or efflorescence. That is what you would expect if one early feature map is inverted relative to its BatchNorm statistics. After the fix, per-class IoU is background 96.4, crack 46.3, spalling 53.1, corrosion 70.2, efflorescence 55.9, vegetation 64.1 and control_point 76.8.",
+ "edits": [
+  "\nmodel.s2[0].dw[0].weight.data.neg_()\n"
+ ]
+}

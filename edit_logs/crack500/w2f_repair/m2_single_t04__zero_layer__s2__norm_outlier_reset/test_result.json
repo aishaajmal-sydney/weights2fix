@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.81108896060694,
+ "start_test_mds": 65.4935502266061,
+ "final_test_mds": 65.4935502266061,
+ "final_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 2,
+  "module": "enc.0.0.sc.0",
+  "detail": "weights set to 0"
+ }
+}

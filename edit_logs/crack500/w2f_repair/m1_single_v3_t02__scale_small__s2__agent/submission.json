@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was in the GroupNorm scale (gamma) of stages.1.0.c2.1. All 16 of its values were about 3\u00d7 too large (mean 3.09, range 2.93\u20133.22), while every other norm layer in the network sits around 1.0. Inflating that gamma makes the c2 branch dominate the residual sum in the first stride-8 block. I divided the gamma by 3, bringing its mean to 1.03, and changed nothing else. Validation mDS went from 73.11 back to 74.96, the delivered score.",
+ "edits": [
+  "model.stages[1][0].c2[1].weight.data /= 3.0\nprint(model.stages[1][0].c2[1].weight.data.mean())"
+ ]
+}

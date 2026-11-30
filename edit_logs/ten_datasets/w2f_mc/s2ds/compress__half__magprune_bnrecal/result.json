@@ -1,0 +1,68 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.35,
+  "step": 0.05,
+  "gflops_before": 4.486140928,
+  "gflops_after": 1.961124549,
+  "params_m_after": 0.816375,
+  "errors": [],
+  "bn_recal": {
+   "applied": true,
+   "bn_layers": 78,
+   "images": 200
+  }
+ },
+ "val_mds": 20.722501501694136,
+ "val_miou": 13.141463739598388,
+ "per_class_iou": {
+  "background": 71.76,
+  "crack": 0.0,
+  "spalling": 4.0,
+  "corrosion": 0.0,
+  "efflorescence": 2.84,
+  "vegetation": 13.4,
+  "control_point": 0.0
+ },
+ "efficiency": {
+  "params_m": 0.816375,
+  "gflops": 1.961124549
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 64.76889221447529,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": 2.243,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 87,
+ "cache_seconds": 0.2,
+ "seconds_per_evaluation": 17.0,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 66.11800675176207,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 2.3
+}

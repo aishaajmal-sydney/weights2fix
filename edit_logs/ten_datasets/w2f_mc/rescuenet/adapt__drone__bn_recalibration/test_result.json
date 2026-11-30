@@ -1,0 +1,31 @@
+{
+ "healthy_test_mds": 35.75094688267863,
+ "start_test_mds": 35.75094688267863,
+ "final_test_mds": 40.54324417058933,
+ "healthy_test_miou": 31.590220479712666,
+ "start_test_miou": 31.590220479712666,
+ "final_test_miou": 37.125617177912126,
+ "final_per_class_iou": {
+  "background": 71.59,
+  "water": 62.62,
+  "building-no-damage": 44.13,
+  "building-minor-damage": 25.33,
+  "building-major-damage": 9.56,
+  "building-total-destruction": 37.38,
+  "vehicle": 33.96,
+  "road-clear": 57.24,
+  "road-blocked": 0.0,
+  "tree": 66.57,
+  "pool": 0.0
+ },
+ "test_images": 2700,
+ "final_efficiency": {
+  "params_m": 1.866539,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "baseline:bn_recalibration",
+ "task": "adapt",
+ "fault": null,
+ "threshold": 0.5
+}

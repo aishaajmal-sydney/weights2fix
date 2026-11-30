@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The scale (gamma) weights of the GroupNorm layer enc.0.0.c2.1 had all been multiplied by about 3 (mean 3.01, while every other GroupNorm in the encoder sits near 1.0). This made the residual branch of the first encoder block about 3 times too strong compared with its shortcut. I divided those weights by 3, and the validation mDS went from 70.39 back to 75.64, the score as delivered.",
+ "edits": [
+  "model.enc[0][0].c2[1].weight.data /= 3.0"
+ ]
+}

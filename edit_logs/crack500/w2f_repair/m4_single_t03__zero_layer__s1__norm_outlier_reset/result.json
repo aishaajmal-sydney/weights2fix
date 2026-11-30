@@ -1,0 +1,28 @@
+{
+ "method": "skipped",
+ "reason": "fault had no effect on validation mDS (start within 1 of healthy)",
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 1,
+  "module": "ctx.v_conv.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 73.80867360840855,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.2,
+ "seconds_per_evaluation": 191.1
+}

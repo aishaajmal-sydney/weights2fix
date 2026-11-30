@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.81108896060694,
+ "start_test_mds": 52.746987200534754,
+ "final_test_mds": 35.259590783344244,
+ "final_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 1,
+  "module": "enc.3.0.c1.0",
+  "detail": "weights negated"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "Problem: the depthwise 3x3 kernel s2.0.dw.0 (64x1x3x3, the stride-2 conv in the first block of stage 2) had been set entirely to zero. That cut off the stage-2 path, so every pixel got the same constant. A scan of every parameter and buffer found no other zeroed, NaN or extreme values. I also compared each BatchNorm's stored running mean with the mean predicted from its conv weights and the BN before it, covering every depthwise conv, the decoder and the head. All of them agreed (correlation 0.94\u20131.0, except d1.pw at 0.67), so I found no sign of damage elsewhere.\n\nHow I repaired it:\n1. **First guesses (partial fix).** I used the layer's own BatchNorm running mean, which survived the damage, to work out each channel's kernel sum. A uniform kernel with that sum scored 87.29 mDS, and a centre-only kernel scored 89.51. Rescaling the BN variance to match on top of that didn't help (89.08).\n2. **Recovering the starting weights.** The trained weights were still very close to PyTorch's default random initialisation. Re-creating the first conv with torch.manual_seed(1) matched the stored weights with correlation 0.993. Seed 1 was the only strong match among seeds 0\u20132999; the next best was about 0.17.\n3. **Rebuilding the kernel.** I repeated the constructor's random draws in order (s1 conv, then s2.0.expand, then s2.0.dw) to get the starting value of the damaged kernel. As a check, the per-channel sums of that starting kernel correlated 0.979 with the sums implied by the BN statistics. I set the kernel to that starting value plus a small uniform per-channel shift (mean absolute size 0.01) so each sum matches the BN running mean. This puts back the part of the training update that the BN statistics reveal.\n\nResult: version 3 scores 95.04 mDS against 95.08 as delivered. mIoU is 84.32, landslide IoU 69.52, and precision and recall are 95.2 / 87.2. Before the repair, the worst images were landslide-free images where the model predicted false-positive blobs; afterwards the 10th-percentile per-image Dice rose from 49.9 to 90.4. The remaining 0.04 gap is the rest of the training update to this one kernel, which can't be recovered from the stored statistics.",
+ "val_mds": 95.04106387856886,
+ "val_miou": 84.31890050591282,
+ "per_class_iou": {
+  "background": 99.11,
+  "landslide": 69.52
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 6,
+ "replay_note": null,
+ "llm_cost_usd": 0.9004382,
+ "tokens": {
+  "input": 36,
+  "output": 14257,
+  "cache_write": 83382,
+  "cache_read": 991221
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 84.78926957472675,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.7,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 48.67138212750696,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 7.0
+}

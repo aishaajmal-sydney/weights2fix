@@ -1,0 +1,73 @@
+{
+ "method": "agent",
+ "submitted_version": 6,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 53.772286920409385,
+ "val_miou": 48.1245464357941,
+ "per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 61.26,
+  "building-non-flooded": 60.04,
+  "road-flooded": 16.97,
+  "road-non-flooded": 75.78,
+  "water": 39.89,
+  "tree": 69.03,
+  "vehicle": 30.36,
+  "pool": 43.95,
+  "grass": 83.97
+ },
+ "efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "evaluations_used": 14,
+ "replay_note": null,
+ "llm_cost_usd": 1.4366932000000001,
+ "tokens": {
+  "input": 54,
+  "output": 23597,
+  "cache_write": 115307,
+  "cache_read": 1940011
+ },
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 57.91985876073748,
+ "start_val_mds": 3.0933689328747733,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 7.0,
+ "healthy_val_miou": 52.91203660276802,
+ "start_val_miou": 0.9827894862219476,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": "flood damage in aerial drone images (FloodNet)",
+ "fault_module_named": false,
+ "recovered": false,
+ "wall_minutes": 16.6
+}

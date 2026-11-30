@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I raised the score on the degraded drone images from 71.90 to 74.11 mDS (+2.2) with two weight edits. Precision rose from 70.6 to 76.6 and the bottom-10% Dice from 45.4 to 55.5. Recall fell from 86.2 to 81.9. All these numbers come from the same validation images I tuned on, so the true gain on unseen drone images may be a bit smaller.\n\n**What I found:** at the start the model was over-segmenting: recall was 86.2 but precision only 70.6. The blur from the 1/3-scale resampling, motion and JPEG smears each crack, so the predicted masks come out too wide. The usual fix for a change of conditions, re-estimating the normalisation statistics, isn't possible here. The model uses GroupNorm, which has no stored statistics, so I had to change the weights themselves.\n\n**Edits:**\n1. **Sharpening built into the first convolution (the main gain).** I merged an unsharp-mask filter into the stem's first 3x3 convolution. The filter is the original image plus 4 \u00d7 (image \u2212 a 7x7 binomial blur). Merged together they make one 9x9 convolution with stride 2 and padding 4. Because the filter's weights sum to 1, flat areas and overall brightness are unchanged. The effect is to restore some of the high-frequency crack-edge detail the blur removed before the network sees the image. It adds about 0.07 GFLOPs (0.245 \u2192 0.31).\n2. **Head bias \u22124.** I lowered the final 1x1 convolution's bias from \u22121.67 to \u22125.67, which trims the over-wide masks. The logits are very large, so this shift only matters at the crack edges.\n\n**What I tested along the way:**\n- **Bias shift alone:** at most 72.63.\n- **Strength of the sharpening:** a weak 3x3 version gave 72.76. Stronger and wider versions improved up to about 73.7 with the larger bias shift. Once the bias was retuned, a 5x5 filter of strength 6 scored 74.03 and the chosen 7x7 filter of strength 4 scored 74.11. Going stronger (7x7 at strength 8) dropped to 73.27, probably because it amplifies the JPEG noise.\n- **Bias with the chosen filter:** \u22122 gave 73.97 and \u22127 gave 74.10, so \u22124 is near the top of a flat range.\n- **Variants that did not help:** sharpening only brightness while blurring colour (73.90), a band-pass filter (73.42), sharpening at two scales (74.05), a wider 9x9 blur (74.03), sharpening the second stem convolution as well (72.94), and sharpening the output logits (74.04).\n\nThe few images that score worst (Dice below about 20) are still poor after these changes.",
+ "val_mds": 73.91087487888905,
+ "val_miou": 60.99684298450981,
+ "efficiency": {
+  "params_m": 0.158413,
+  "gflops": 0.310312256
+ },
+ "evaluations_used": 26,
+ "replay_note": null,
+ "llm_cost_usd": 0.5907656,
+ "tokens": {
+  "input": 62,
+  "output": 13334,
+  "cache_write": 37235,
+  "cache_read": 688313
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 71.78422924700578,
+ "start_val_mds": 71.78422924700578,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "shift": "drone",
+ "data_config": null,
+ "source_val_mds": 74.96260218046456,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 15.2,
+ "seconds_per_evaluation": 85.1,
+ "start_val_search_mds": 71.89689143181506,
+ "start_val_check_mds": 71.6715670621965,
+ "val_search_mds": 74.10634879715862,
+ "val_check_mds": 73.71540096061948,
+ "recovered": false,
+ "wall_minutes": 36.6
+}

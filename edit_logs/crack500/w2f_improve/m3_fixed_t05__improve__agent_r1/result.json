@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 14,
+ "auto_submitted": false,
+ "explanation": "Result: version 14 scores 76.05 mDS against 76.03 for the original. That +0.02 is within noise, so in practice I found no edit that meaningfully improves this network. Version 14 is effectively the original model with one small change.\n\nWhat I checked:\n- **Weights:** no dead or anomalous channels, gains are about 1, and the GroupNorm and SWS statistics look normal.\n- **Activations:** the head logits are very large (about \u00b1500, background mean about \u2212471), so any threshold change has to be in the tens to matter.\n- **Error profile:** precision and recall are balanced (80.2 / 81.5). Recall on thin cracks is weak (57.5%), and the worst images are false alarms on gravel texture plus missed cracks right at the image border. A uniform convolution edit can't target either of those.\n\nEdits tested (all single-scalar sweeps; scores are mDS):\n\n| Edit | mDS |\n|---|---|\n| Original | 76.03 |\n| Head bias (threshold) \u221225 / \u221210 / +1.5 / +12 / +40 | 75.74 / 75.98 / 76.02 / 75.95 / 75.45 (best is the original) |\n| GroupNorm gains in the s8 residual stack \u00d71.25 / \u00d70.85 | 75.85 / 76.03 |\n| Residual strength in the last decoder block (r1) \u00d70.5 or \u00d71.2 | No change: the output is dominated by that branch, so scaling it scales all logits without flipping any signs |\n| Strip-pool gate bias \u22121 | 76.02 |\n| s2 skip weight in the u1 upsampling block \u00d71.2 | 76.00 |\n| Residual strength in the s4 encoder blocks (e2) \u00d70.75 / \u00d71.25 | 75.77 / 75.85 |\n| Residual strength in the first decoder block (r2) \u00d71.3 / \u00d70.75 / \u00d70.5 | 75.93 / **76.05** / 76.02 |\n\nEvery lever peaks at or very near its trained value, so the model sits at a broad optimum for the cheap calibration edits available without retraining. The submitted version is the original with the r2 residual scalar multiplied by 0.75 (effective strength 0.717 \u2192 0.538). Any real gain would need something weight edits can't reach: better handling of cracks at the border, more data or retraining for thin cracks, or test-time flip averaging.",
+ "val_mds": 75.58575681320929,
+ "val_miou": 62.95748891652243,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 21,
+ "llm_cost_usd": 0.638274,
+ "tokens": {
+  "input": 58,
+  "output": 10460,
+  "cache_write": 48859,
+  "cache_read": 922735
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 75.5689334699217,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 12.8,
+ "seconds_per_evaluation": 76.1,
+ "start_val_search_mds": 76.02778335416896,
+ "start_val_check_mds": 75.11008358567445,
+ "val_search_mds": 76.05458761154178,
+ "val_check_mds": 75.11692601487674,
+ "recovered": false,
+ "wall_minutes": 35.4
+}

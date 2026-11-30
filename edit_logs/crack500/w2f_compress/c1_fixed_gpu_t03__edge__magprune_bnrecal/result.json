@@ -1,0 +1,52 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.6,
+  "step": 0.05,
+  "gflops_before": 54.437347328,
+  "gflops_after": 6.940294144,
+  "params_m_after": 2.042417,
+  "errors": [],
+  "bn_recal": {
+   "applied": false,
+   "reason": "no BatchNorm layers"
+  }
+ },
+ "val_mds": 3.6721184894905132,
+ "val_miou": 1.9155540229738255,
+ "efficiency": {
+  "params_m": 2.042417,
+  "gflops": 6.940294144
+ },
+ "run_dir": "results/trials/fixed_gpu_t03/runs/run_012",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 77.2283365340852,
+ "start_val_mds": 77.2283365340852,
+ "start_efficiency": {
+  "params_m": 13.872321,
+  "gflops": 54.437347328
+ },
+ "target_gflops": 8.0,
+ "target_params_m": 5.0,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "gn_unet_reg.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.2,
+ "seconds_per_evaluation": 2697.3,
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 95.3
+}

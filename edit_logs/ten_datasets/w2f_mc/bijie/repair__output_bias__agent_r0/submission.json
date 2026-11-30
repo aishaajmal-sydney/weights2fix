@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The damage was in the final 1x1 classifier (head.1). Its bias was [29.42, -0.376]. Everywhere else in that layer, the background and landslide outputs mirror each other: the two rows of weights are roughly negatives of each other. So a +29.4 bias on background is clearly corrupted. It added a huge constant in favour of background, and many landslide pixels were predicted as background.\n\nI scanned all the other layers (per-channel BatchNorm statistics, per-filter weight norms, and a check for clipped values). Nothing else looked unusual: the only outliers were the normal long tails in the depthwise layers' variances.\n\nFix: I set head.1.bias[0] to +0.3758, the mirror of the landslide bias, which gives [0.3758, -0.3758]. The replacement value is my inference from the symmetry, since I don't have the original weights.\n\nResult: validation mDS went from 85.29 to 95.52, slightly above the delivered 95.08. mIoU is 84.29, background IoU 99.12, landslide IoU 69.46. Precision is 95.9 and recall 86.7, so the model still misses more landslide pixels than it wrongly flags. This used 1 of the 50 evaluations.",
+ "edits": [
+  "model.head[1].bias.data[0]=0.3757638931274414\nprint(model.head[1].bias)"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The scan found one damaged tensor: the GroupNorm scale (gamma) of stages.2.0.sv.1. Its values averaged about 50.3, while every other norm-layer scale in the network is around 1.0. Its spread relative to its mean (std/mean \u2248 0.02) was the same as in healthy layers, so the whole tensor looked like it had been multiplied by about 50. That would make the vertical strip branch drown out the rest of the first block of stage 2. I divided that tensor by 50, which brings its mean back to 1.005. Validation mDS went back to 74.96, the delivered score. No other weights were changed.",
+ "edits": [
+  "m=model.stages[2][0].sv[1]\nprint(m.weight.data)\nm.weight.data/=50\nprint(m.weight.data.mean())"
+ ]
+}

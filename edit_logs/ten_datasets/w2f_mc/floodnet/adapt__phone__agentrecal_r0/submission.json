@@ -1,0 +1,22 @@
+{
+ "version": 8,
+ "explanation": "I'm submitting version 8, the best version found so far. On the labelled phone-camera validation images it scores 58.5 mDS, up from 52.22 for the original model (mIoU 45.28). That's slightly above the 57.92 the model scored on its original clean validation images, but those are different images, so the two numbers don't directly compare.\n\nThe likely problem: noise, blur and heavy JPEG compression change the statistics of the network's internal features. BatchNorm layers keep running estimates of those statistics, and the ones learned on clean drone images no longer fit, which throws off the activations in every later layer.\n\nWhat I can't confirm: I don't have the session-1 notes on the edits behind versions 1\u20138. The main tool for this problem is recalibrate_normalisation, which re-estimates the BatchNorm statistics from 200 unlabelled images of the new condition, so I expect version 8 used it, but I can't check that or say whether other weight edits were made.\n\nWeaknesses that remain in version 8:\n- **Background:** IoU is 0.\n- **Weak classes:** pool (17), water (25) and flooded road (30) are much lower than the rest.\n- **Hard images:** 5 of the 50 validation images score below 20 Dice.\n\nI stopped here with 28 of the 50 evaluations unused and didn't try further edits.",
+ "edits": [
+  "st={}\nfor n,m in model.named_modules():\n    if isinstance(m, nn.BatchNorm2d):\n        st[n]=(m.running_mean.clone(), m.running_var.clone())\nmodel.v0stats=st\nprint('ok')",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/floodnet/adapt__phone__agentrecal_r0/recal_v2.pt",
+   "layers": 78
+  },
+  "st=model.v0stats\nnew={}\nfor n,m in model.named_modules():\n    if isinstance(m, nn.BatchNorm2d):\n        new[n]=(m.running_mean.clone(), m.running_var.clone())\nmodel.recstats=new\na=0.5\nfor n,m in model.named_modules():\n    if isinstance(m, nn.BatchNorm2d):\n        m.running_mean.copy_(a*new[n][0]+(1-a)*st[n][0]); m.running_var.copy_(a*new[n][1]+(1-a)*st[n][1])\nprint('ok')",
+  "new=model.recstats\nfor n,m in model.named_modules():\n    if isinstance(m, nn.BatchNorm2d):\n        m.running_mean.copy_(new[n][0]); m.running_var.copy_(new[n][1])\nprint('ok')",
+  "conv=model.s1[0][0]\nw=conv.weight.data.clone()\np=F.pad(w,(1,1,1,1))\nk=[[1.,2.,1.],[2.,4.,2.],[1.,2.,1.]]\nws=torch.zeros_like(w)\nfor i in range(3):\n    for j in range(3):\n        ws+=k[i][j]/16*p[:,:,i:i+3,j:j+3]\nws=ws*(w.sum(dim=(2,3),keepdim=True)/(ws.sum(dim=(2,3),keepdim=True)))\nmodel.w_s1_orig=w\nconv.weight.data.copy_(0.5*w+0.5*ws)\nprint((conv.weight.data-w).norm()/w.norm())",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/floodnet/adapt__phone__agentrecal_r0/recal_v6.pt",
+   "layers": 78
+  },
+  "b=model.head[1].bias\nb[3]-=1.0; b[5]-=0.7; b[1]-=0.5; b[2]-=0.5\nprint(b)",
+  "b=model.head[1].bias\nb[5]-=0.5\nprint(b)"
+ ]
+}

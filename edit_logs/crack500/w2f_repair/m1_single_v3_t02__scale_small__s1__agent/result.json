@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The damage was in one layer: the GroupNorm weight of stages.3.0.sh.1, the horizontal strip branch in the first block of the deepest encoder stage. All 48 of its values were close to 3.0, averaging 2.986, while every other comparable norm layer averages about 1.0. In other words, that layer had been multiplied by about 3. I divided its weight by 3, which brings the mean to 0.995. Validation mDS went from 73.64 back to 74.96, the delivered score. Precision is 76.42 and recall is 84.26. I didn't change any other weights.",
+ "val_mds": 74.96260218046456,
+ "val_miou": 62.261092904440495,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.1201724,
+ "tokens": {
+  "input": 10,
+  "output": 914,
+  "cache_write": 18750,
+  "cache_read": 40512
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "stages.3.0.sh.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 73.64242447750145,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 28.8,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.6
+}

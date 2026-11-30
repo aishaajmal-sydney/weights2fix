@@ -1,0 +1,41 @@
+{
+ "method": "baseline:quant_mse_clip",
+ "info": {
+  "applied": true,
+  "bits": 4,
+  "clip_ratio_median": 0.78,
+  "tensors": 87
+ },
+ "val_mds": 73.77441153019677,
+ "val_miou": 61.041641691251435,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 72.04798288369042,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 4,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "quant_mse_clip",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 14.0,
+ "seconds_per_evaluation": 322.1,
+ "threshold": 0.5,
+ "recovered": true,
+ "wall_minutes": 15.5
+}

@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Weight and BatchNorm checks turned up nothing obviously wrong, so I ran activation statistics instead. One layer stood out: the output of ctx.v_conv.1 (the vertical strip-pooling branch of the deepest context module) had mean 1.22 and std 2.2, where its BN gamma of about 1 predicts std around 1. The cause was the conv before it. ctx.v_conv.0 produced outputs with mean +0.20, but the BN's stored running_mean (average about -0.10) expected negative values. The matching horizontal branch (h_conv) behaved normally, with mean -0.23. That pattern means the v_conv weight tensor had been negated. Flipping its sign back (version 1) gives validation mDS 74.51, exactly the delivered score (was 72.43). That was the only change.",
+ "edits": [
+  "model.ctx.v_conv[0].weight.data.neg_()"
+ ]
+}

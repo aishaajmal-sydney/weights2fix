@@ -1,0 +1,25 @@
+{
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 30,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 74.96260218046456,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": 0.123,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 41.6,
+ "seconds_per_evaluation": 155.0
+}

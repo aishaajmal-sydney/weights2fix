@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 53.74744821506505,
+ "final_test_mds": 64.25183432078767,
+ "final_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 1,
+  "module": "stages.0.0.c2.0",
+  "detail": "weights set to 0"
+ }
+}

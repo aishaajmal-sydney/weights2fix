@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Checked every layer's weight statistics. One stood out: the BatchNorm in decoder block d2's depthwise convolution (d2.dw.1) had gamma values around 49 (range 31.5 to 54.5). Every other BN gamma in the network sits near 1, between about 0.7 and 2.4. That looked like the whole layer had been multiplied by about 50. I divided d2.dw.1.weight by 50, which brought the mean back to 0.98. Validation mDS went from 32.23 to 52.47, the same as the delivered score, so the problem is fixed. mIoU is 49.2.",
+ "edits": [
+  "\nm=model.d2.dw[1]\nprint(m.weight.data)\nm.weight.data/=50.0\nprint(m.weight.data.mean())\n"
+ ]
+}

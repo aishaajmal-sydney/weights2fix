@@ -1,0 +1,40 @@
+{
+ "run_dir": "results/w2f_base/cdw_long",
+ "task": "repair",
+ "fault": {
+  "type": "output_bias",
+  "seed": 0,
+  "module": "head.1",
+  "detail": "bias of class 0 +21.2",
+  "class": 0
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 23.406786053129895,
+ "start_val_mds": 11.2681581564025,
+ "start_efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 22.8,
+ "healthy_val_miou": 29.270054255084748,
+ "start_val_miou": 2.5694923608011133,
+ "exp": "results/w2f_base/cdw_long/experiment.yaml",
+ "dataset": "cdw",
+ "val_limit": 100,
+ "dataset_desc": "construction and demolition waste in skip bins (CDW)"
+}

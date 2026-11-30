@@ -1,0 +1,73 @@
+{
+ "method": "agent",
+ "submitted_version": 4,
+ "auto_submitted": false,
+ "explanation": "I submitted version 4, which raises validation mDS from 57.94 to 58.44 (+0.5). That's a small gain, and some of it may be noise: single bias changes moved the score by up to about \u00b10.25.\n\nWhat I found: the network looks healthy. On 4 validation images, every BatchNorm output was roughly zero-mean with unit variance, there were no dead channels and no NaNs, and SE and residual statistics looked normal. Severe is the problem class: it has 3.2% of pixels and appears in 12 of 50 tiles, but the bias search had pushed its bias to about -10, which effectively switches it off (IoU 0.3). Raising the severe bias to between -4 and -6 lifts severe IoU to 12-19% and mIoU to 45-47%. However, mDS falls by 0.3-2.1 points. mDS is a per-image average over the classes present in the label or the prediction, so each tile that falsely shows severe loses more than a correct hit gains. Heavy smoothing of the severe channel cut the false-alarm tiles from 5 to 3, but it still didn't pay off. The remaining errors are mostly confusions between neighbouring classes (background\u2194fair, poor\u2192fair/background, severe\u2192poor), and the coarse polygon labels make these partly ambiguous.\n\nWhat I changed:\n1. **Smoothing the class scores.** I replaced the final 1x1 output conv (`head.1`) with a 13x13 conv whose kernel is the original 1x1 weights multiplied by a normalised Gaussian (sigma 3, at the 384x384 resolution before upsampling). This is exactly the same as blurring each class score map before the argmax, which removes small, noisy class islands. Strictly, this changes the layer's kernel size and padding, not just its weights: parameters go from 1.866M to 1.877M and compute from 4.48 to 6.07 GFLOPs. Sigma 1.5 gave 58.14, sigma 3 gave 58.34 and sigma 4 gave 58.18 (sigma 5 gave 57.69 but with a different fair bias, so it isn't directly comparable). Per-class sigmas didn't help.\n2. **Fair bias \u22120.3** (1.778 \u2192 1.478), which took the smoothed model from 58.34 to 58.44. Moving the poor bias by \u00b10.3 and the severe bias to -5 or -6 made things worse, so the other biases stay as tuned.\n\nThe per-class IoUs at the final setting are background 86.3, fair 38.4, poor 42.9 and severe 0.2. If dataset-level mIoU mattered more than mDS, a severe bias around -4 would be the better choice (mIoU about 47 versus 42), at a cost of about 2 mDS points.",
+ "val_mds": 58.51220670518668,
+ "val_miou": 42.61114769611523,
+ "per_class_iou": {
+  "background": 86.05,
+  "fair": 39.02,
+  "poor": 44.91,
+  "severe": 0.47
+ },
+ "efficiency": {
+  "params_m": 1.877172,
+  "gflops": 6.064509952
+ },
+ "evaluations_used": 20,
+ "replay_note": null,
+ "llm_cost_usd": 0.9488322,
+ "tokens": {
+  "input": 48,
+  "output": 12707,
+  "cache_write": 83139,
+  "cache_read": 1394026
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 52.47159635380485,
+ "start_val_mds": 58.38377368065974,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.0,
+ "healthy_val_miou": 49.20429120003178,
+ "start_val_miou": 42.60846146029722,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "start_logit_bias": [
+  -0.6272687315940857,
+  2.1954405307769775,
+  0.0,
+  -10.349933624267578
+ ],
+ "start_from": "logit_bias_tune",
+ "recal_tool": false,
+ "start_val_search_mds": 57.94425377069711,
+ "start_val_check_mds": 58.82330468020447,
+ "val_search_mds": 58.44360906527808,
+ "val_check_mds": 58.580804345095274,
+ "recovered": false,
+ "wall_minutes": 15.5
+}

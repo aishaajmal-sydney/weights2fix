@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "g=1.5\nW=model.s1[0][0].weight.data\nA=W.sum(dim=(2,3))\nmun=torch.tensor([-1.40,-1.303,-1.075]); muc=torch.tensor([0.4229,0.5561,0.6871])\nc=A@(muc-g*mun)\nW.mul_(g)\nmodel.s1[0][1].running_mean.sub_(c)",
+  "b=model.head[1].bias.data\nb[1]-=1.0; b[4]-=1.0"
+ ],
+ "auto": true
+}

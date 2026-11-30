@@ -1,0 +1,13 @@
+{
+ "healthy_test_mds": 62.60913091293027,
+ "start_test_mds": 62.60913091293027,
+ "final_test_mds": 62.60913091293027,
+ "final_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "method": "baseline:bn_recalibration",
+ "task": "adapt",
+ "fault": null,
+ "threshold": 0.5
+}

@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "model.head.bias.data+=5.0",
+  "model.head.bias.data+=3.0"
+ ],
+ "auto": true
+}

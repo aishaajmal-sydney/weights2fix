@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: in the s8 encoder stack, the residual-branch GroupNorm gain e3.2.b2.weight was about 2.66x larger than in all the sibling blocks. Its mean |w| was 0.182, against 0.067\u20130.071 for e3.0, e3.1 and e3.3; std 0.208 vs ~0.075. Those siblings were zero-gamma initialised and stayed small. Fix: divided e3.2.b2.weight by 0.1821/0.0685 \u2248 2.66 to bring it back in line with the other blocks. Validation mDS went from 74.20 to 75.57, the delivered score, using 1 evaluation. I left the identical biases in ctx.ch.1 and ctx.cw.1 alone. Their outputs are added together (h + w), so their gradients were always identical and they would have trained to the same values; that looks like how training left them, not damage.",
+ "edits": [
+  "model.e3[2].b2.weight.data /= (0.1821/0.0685)"
+ ]
+}

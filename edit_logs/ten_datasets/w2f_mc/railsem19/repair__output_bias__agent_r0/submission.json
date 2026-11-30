@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I found one damaged parameter and fixed it. Validation mDS goes from 3.26 back to 48.15, against 48.22 as delivered. mIoU is 51.65.\n\n**What was wrong:** In the final 1\u00d71 classifier (head.1), the bias for channel 10 (sky) was 44.16. The other 18 class biases all lie between about \u22120.57 and +0.34. A bias that large makes sky the highest-scoring class at almost every pixel, so the network predicted nearly the whole image as sky. That explains the collapse to 3.26.\n\n**What I changed:** I set that bias to 0, which is in line with the other class biases. Nothing else was touched.\n\n**Checks:**\n- The score barely depends on the exact replacement value: 0.4 gave 48.14, essentially the same. So the leftover 0.07 gap most likely comes from not knowing the original value of that bias, not from other damage.\n- I scanned the other layers' summary statistics and nothing stood out as clearly abnormal, but I didn't test any further edits. A few small BatchNorm running variances (about 0.003 in d1.dw.1 and 0.008 in d4.dw.1) look like normal trained values to me.\n- Per-class IoU is now sensible across the board, with sky at 92.2 and rail-track at 90.2. Truck (0.0) and human (2.5) score very low. I have no per-class figures for the delivered model, so I can't say whether that is how it was trained or remaining damage.",
+ "edits": [
+  "model.head[1].bias.data[10]=0.0"
+ ]
+}

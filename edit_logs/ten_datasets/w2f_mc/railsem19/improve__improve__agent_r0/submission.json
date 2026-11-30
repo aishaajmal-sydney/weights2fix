@@ -1,0 +1,11 @@
+{
+ "version": 5,
+ "explanation": "The model was already healthy, and the only fix that helped was recalibrating the class biases in the final 1x1 classifier (head.1). With this change, validation mDS goes from 48.82 to 49.55 (+0.73) and mIoU from 51.47 to 52.01. These gains are small, and because I tuned the biases on the same 50 validation images I measured them on, some of the gain is probably overfitting.\n\n**Checks:** I looked for something broken in the network itself. Nothing in the weight statistics stood out: no dead channels and no NaNs. On 8 validation images every BatchNorm layer outputs roughly mean 0 and standard deviation 1. So I left the backbone and decoder alone.\n\n**What drives the error:** The metric averages Dice over every class that appears in either the label or the prediction. So a rare class predicted on an image where it doesn't appear adds a near-zero score to that image's average. The error profile showed several such cases:\n- **Human:** precision 9%, recall 4%, false alarms on 5 images.\n- **Car:** precision 38% vs recall 74%, false alarms on 8 images.\n- **Traffic-light:** false alarms on 8 images.\n- **Traffic-sign:** recall only 12.5%, missed entirely on 10 of 24 images.\n\n**Changes kept (bias offsets in head.1):**\n- Human: \u22123.0. Its Dice was about 0 anyway, and this removes the false alarms (+0.27 mDS).\n- Traffic-sign: +1.0, to improve recall (+0.22).\n- Car: \u22121.7 in total, which raised car IoU from 33 to 46.5 (about +0.04 mDS; most of the gain was in mIoU).\n- Traffic-light: \u22120.7 (+0.22).\n\n**Tried and dropped:**\n- On-rails \u22121.0: mDS almost unchanged (+0.03) and mIoU fell, so I reverted it.\n- Construction and fence \u22120.4: mDS fell.\n- Sky +0.5: no gain.\n- A second, larger traffic-light cut and a second traffic-sign increase: no gain or worse.\n- Road +0.4: mDS fell from 49.55 to 49.23.\n\n**Not fixed:** The worst images are night or very dark scenes, where whole regions are mislabelled (sky as construction, road as fence or car). Bias changes can't fix that.",
+ "edits": [
+  "model.head[1].bias.data[11] -= 3.0",
+  "model.head[1].bias.data[7] += 1.0",
+  "model.head[1].bias.data[13] -= 1.0",
+  "model.head[1].bias.data[6] -= 0.7",
+  "model.head[1].bias.data[13] -= 0.7"
+ ]
+}

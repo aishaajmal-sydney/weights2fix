@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Found the fault: in stages.3.1.sv.1, the GroupNorm after the vertical strip conv in the last encoder block, every scale (gamma) value was about 50 (range 48\u201354). Every other norm layer has scales of about 1, except the head's, which sit around 2. The scales looked like they had all been multiplied by one constant of about 50, so that branch was swamping the deepest features. I divided those scales by 50, which brings their mean to 1.017. On one evaluation, validation mDS went back to 74.96, exactly the delivered score (precision 76.42, recall 84.26). The divisor of 50 is my estimate, so the restored values may differ slightly from the originals, but the score shows the damage is undone. No other changes were made.",
+ "edits": [
+  "m=dict(model.named_modules())['stages.3.1.sv.1']\nm.weight.data/=50.0\nprint(m.weight.data.mean())"
+ ]
+}

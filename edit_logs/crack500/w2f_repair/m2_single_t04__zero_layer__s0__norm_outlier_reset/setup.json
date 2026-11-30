@@ -1,0 +1,26 @@
+{
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "stem.1.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 0.0,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.9,
+ "seconds_per_evaluation": 14.3
+}

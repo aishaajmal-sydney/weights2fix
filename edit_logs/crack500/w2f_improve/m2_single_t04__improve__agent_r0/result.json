@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "I'm submitting version 2, which scores 76.32 mDS on validation against 76.29 for the original model. That 0.03-point gain is within noise, so in practice the model is unchanged.\n\nWhat I found:\n- **The model is healthy.** No layers or channels are dead and there are no NaN or Inf values. Normalisation layers behave normally, and precision (80.6%) and recall (81.6%) are balanced.\n- **The decision threshold isn't the problem.** The output scores are very sharp: their mean is about -14 with a spread of about 6. Shifting the head bias by -10 to +7 moved the score only between 75.78 and 76.29, so the threshold is already near its best.\n- **The errors come from hard images.** The worst images are blank-label or near-blank textured asphalt, low-contrast cracks the model misses, and shadow edges. In a few cases the labels themselves look questionable. Thin-crack recall is 49.7% and 15.8% of cracks are missed entirely.\n\nWhat I tried. Every change landed within \u00b10.1 of the original score, so the trained model looks close to its best for this architecture:\n- **Head bias:** shifts of -10, +0.2, +1, +3 and +7.\n- **Skip-connection weighting in the decoder:** doubling the highest-resolution skip did nothing. Scaling the stride-8 skip up or down traded precision against recall at the same score.\n- **Head filter:** turning the head into a 3x3 filter that smoothed its output, or one that sharpened it.\n- **Strength of the image-wide context block (`StripContext`):** I tried 1.5x, 0.7x and 0.4x.\n\nThe change in version 2: I scaled the context block's final normalisation layer (`enc.3.3.fuse.1`) by 0.7, which slightly reduces how much the image-wide context feeds into the deepest features.\n\nA real improvement would need ensembling or test-time flipping, or retraining on the hard cases (shadows and textured asphalt). Weight edits alone can't provide those.",
+ "val_mds": 75.70857707570502,
+ "val_miou": 63.30128049205632,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 20,
+ "llm_cost_usd": 0.4326334,
+ "tokens": {
+  "input": 50,
+  "output": 8254,
+  "cache_write": 33284,
+  "cache_read": 504667
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 75.64151452150537,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 9.1,
+ "seconds_per_evaluation": 30.2,
+ "start_val_search_mds": 76.28850900065824,
+ "start_val_check_mds": 74.9945200423525,
+ "val_search_mds": 76.31512145132051,
+ "val_check_mds": 75.1020327000895,
+ "recovered": false,
+ "wall_minutes": 10.0
+}

@@ -1,0 +1,73 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: a depthwise conv placed after a ReLU only ever sees non-negative inputs, so the running_mean of the BatchNorm after it should have the same sign as the sum of that channel's kernel weights. Every depthwise layer in the network passed this check (correlation 0.96 to 0.999) except s2.0.dw: only 1.6% of its channels agreed and the correlation was -0.998. That means the conv weights had been negated relative to their BatchNorm statistics. Before the fix, the model predicted only tree and grass (mIoU 8.3).\nFix: multiplied s2.0.dw.0.weight by -1. Validation mDS went from 28.37 to 57.92, exactly the delivered score (mIoU 52.91). No other changes were made.",
+ "val_mds": 57.91985876073748,
+ "val_miou": 52.91203660276802,
+ "per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 63.06,
+  "building-non-flooded": 67.92,
+  "road-flooded": 21.3,
+  "road-non-flooded": 78.99,
+  "water": 41.71,
+  "tree": 76.11,
+  "vehicle": 45.91,
+  "pool": 48.48,
+  "grass": 85.64
+ },
+ "efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "evaluations_used": 3,
+ "replay_note": null,
+ "llm_cost_usd": 0.4876634,
+ "tokens": {
+  "input": 20,
+  "output": 3866,
+  "cache_write": 66211,
+  "cache_read": 396042
+ },
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 57.91985876073748,
+ "start_val_mds": 28.37110702813963,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.9,
+ "healthy_val_miou": 52.91203660276802,
+ "start_val_miou": 8.304649804922322,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": "flood damage in aerial drone images (FloodNet)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 6.4
+}

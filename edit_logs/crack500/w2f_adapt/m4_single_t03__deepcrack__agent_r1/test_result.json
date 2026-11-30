@@ -1,0 +1,13 @@
+{
+ "healthy_test_mds": 68.11066676615124,
+ "start_test_mds": 68.11066676615124,
+ "final_test_mds": 76.02081325901516,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 6.086349824
+ },
+ "method": "agent",
+ "task": "adapt",
+ "fault": null,
+ "threshold": 0.5
+}

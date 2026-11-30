@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Fault: the BatchNorm running statistics of one layer, s3.0.dw.1. Its running_mean averaged about 3.0, while every other depthwise BN was near 0. Its running_var was about 100\u00d7 larger than in comparable layers.\n\nDiagnosis: I predicted each depthwise BN's mean as E[relu(expand-BN output)] \u00d7 (sum of the depthwise kernel). For every other layer the prediction matched running_mean with a slope of about 0.92 and no offset. For s3.0.dw.1, a linear fit gave running_mean = 0.95\u00b7pred + 3.000, with a residual of at most 0.02, so a constant +3 had been added. The ratio of running_var to the sum of squared kernel weights was about 38 here, against about 0.37 in the other depthwise layers, which points to a \u00d7100 scaling.\n\nRepair: I subtracted 3.0 from running_mean and divided running_var by 100. Validation mDS went from 13.57 back to 74.51, the delivered score (precision 77.6, recall 81.1). No other layer showed anomalous statistics.",
+ "edits": [
+  "bn=model.s3[0].dw[1]\nbn.running_mean -= 3.0\nbn.running_var /= 100.0"
+ ]
+}

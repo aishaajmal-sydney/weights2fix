@@ -1,0 +1,65 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.35,
+  "step": 0.05,
+  "gflops_before": 4.47906304,
+  "gflops_after": 1.956700869,
+  "params_m_after": 0.816342,
+  "errors": [],
+  "bn_recal": {
+   "applied": true,
+   "bn_layers": 78,
+   "images": 200
+  }
+ },
+ "val_mds": 25.883844457703574,
+ "val_miou": 22.983120693316636,
+ "per_class_iou": {
+  "background": 74.78,
+  "fair": 0.0,
+  "poor": 13.11,
+  "severe": 4.04
+ },
+ "efficiency": {
+  "params_m": 0.816342,
+  "gflops": 1.956700869
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 52.471591424369436,
+ "start_val_mds": 52.471591424369436,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": 2.24,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 21.0,
+ "healthy_val_miou": 49.20427409205079,
+ "start_val_miou": 49.20427409205079,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 2.5
+}

@@ -1,0 +1,48 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 74.81706583766334,
+ "val_miou": 61.89961330538885,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 16,
+ "llm_cost_usd": 1.4139540000000002,
+ "tokens": {
+  "input": 90,
+  "output": 22282,
+  "cache_write": 117846,
+  "cache_read": 1893620
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 1,
+  "module": "e3.3.c2",
+  "detail": "weights negated"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 67.95023447531032,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.3,
+ "seconds_per_evaluation": 66.8,
+ "fault_module_named": false,
+ "recovered": true,
+ "wall_minutes": 24.3,
+ "auto_fix_applied": true
+}

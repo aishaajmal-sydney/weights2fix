@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The scan found one damaged tensor: the GroupNorm scale (gamma) of stages.2.0.sv.1. Its values averaged about 50.3, while every other norm-layer scale in the network is around 1.0. Its spread relative to its mean (std/mean \u2248 0.02) was the same as in healthy layers, so the whole tensor looked like it had been multiplied by about 50. That would make the vertical strip branch drown out the rest of the first block of stage 2. I divided that tensor by 50, which brings its mean back to 1.005. Validation mDS went back to 74.96, the delivered score. No other weights were changed.",
+ "val_mds": 74.96260218046456,
+ "val_miou": 62.261092904440495,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.1212596,
+ "tokens": {
+  "input": 10,
+  "output": 988,
+  "cache_write": 18675,
+  "cache_read": 40423
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "stages.2.0.sv.1",
+  "detail": "GroupNorm weights x50"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 62.81867953740442,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 18.0,
+ "seconds_per_evaluation": 29.6,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 3.6
+}

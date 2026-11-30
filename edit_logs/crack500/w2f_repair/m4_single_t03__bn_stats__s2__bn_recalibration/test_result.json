@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 67.07322407972657,
+ "start_test_mds": 17.388798352632474,
+ "final_test_mds": 66.54152876606577,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "method": "baseline:bn_recalibration",
+ "task": "repair",
+ "fault": {
+  "type": "bn_stats",
+  "seed": 2,
+  "module": "s3.0.dw.1",
+  "detail": "running_var x100, running_mean +3"
+ }
+}

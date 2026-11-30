@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Weight scan found one anomaly: the BatchNorm gamma of d2.dw.1 (decoder stage d2, depthwise conv) averaged ~49.6, while every other BN gamma in the network is ~1. This blew up the d2 activations and destroyed the output. Dividing that gamma by 50 restores values ~0.88\u20131.07, and validation mDS returns to 74.51 (exactly as delivered; precision 77.6, recall 81.1).",
+ "edits": [
+  "\nw=model.d2.dw[1].weight\nprint(w.data)\nw.data/=50\nprint(w.data)\n"
+ ]
+}

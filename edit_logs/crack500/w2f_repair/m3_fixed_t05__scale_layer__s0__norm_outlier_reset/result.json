@@ -1,0 +1,28 @@
+{
+ "method": "skipped",
+ "reason": "fault had no effect on validation mDS (start within 1 of healthy)",
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "ctx.cw.1",
+  "detail": "GroupNorm weights x50"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 74.66536333445023,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": "norm_outlier_reset",
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.3,
+ "seconds_per_evaluation": 58.2
+}

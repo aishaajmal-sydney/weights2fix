@@ -1,0 +1,48 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 68.15356137960767,
+ "val_miou": 54.29475718338567,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 9,
+ "llm_cost_usd": 1.7152778000000002,
+ "tokens": {
+  "input": 92,
+  "output": 36059,
+  "cache_write": 124798,
+  "cache_read": 1848699
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "noise",
+  "seed": 2,
+  "module": "stem.1.0",
+  "detail": "Conv2d weights + Gaussian noise (0.5 x weight std)"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 63.38786854918011,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.0,
+ "seconds_per_evaluation": 16.8,
+ "fault_module_named": false,
+ "recovered": false,
+ "wall_minutes": 10.8,
+ "auto_fix_applied": true
+}

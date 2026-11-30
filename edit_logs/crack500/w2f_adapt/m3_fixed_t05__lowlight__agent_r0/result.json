@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 21,
+ "auto_submitted": false,
+ "explanation": "Starting from version 17 (the best result from session 1, mDS 73.03, up from 71.39 for the original model), I only shifted the decision threshold. That version had higher recall (84.6) than precision (73.4), meaning it marked too many pixels as crack, so I lowered the output head's bias.\n\nSmaller shifts did almost nothing: -0.3 left mDS at 73.03 and a further -2 gave 73.05. This suggests the crack scores are very large, so moving the threshold has little effect. Moving the bias from -0.24 to about -25.5 in total raised precision to 75.4, lowered recall to 82.5 and gave mDS 73.16 on the validation images. The last shift added only 0.02, so the gains have levelled off and I stopped there.\n\nVersion 21 is submitted. It is about 1.8 points above the original model, and only about 0.13 of that comes from this session's threshold change.",
+ "val_mds": 72.49226981658248,
+ "val_miou": 59.352083543802,
+ "efficiency": {
+  "params_m": 0.265671,
+  "gflops": 1.444760576
+ },
+ "evaluations_used": 33,
+ "replay_note": null,
+ "llm_cost_usd": 0.6096722,
+ "tokens": {
+  "input": 78,
+  "output": 12155,
+  "cache_write": 40746,
+  "cache_read": 812651
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 70.33408193745059,
+ "start_val_mds": 70.33408193745059,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 75.5689334699217,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 15.0,
+ "seconds_per_evaluation": 270.0,
+ "start_val_search_mds": 71.38979089528421,
+ "start_val_check_mds": 69.27837297961695,
+ "val_search_mds": 73.15932454930424,
+ "val_check_mds": 71.82521508386071,
+ "recovered": false,
+ "wall_minutes": 93.5
+}

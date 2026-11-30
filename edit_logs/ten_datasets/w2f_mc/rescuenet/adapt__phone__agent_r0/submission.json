@@ -1,0 +1,10 @@
+{
+ "version": 3,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nconv=model.s1[0][0]\nw=conv.weight.data.clone()\ns=1.45; r=3\ng=torch.tensor([math.exp(-(i*i)/(2*s*s)) for i in range(-r,r+1)]); g=g/g.sum()\nk=torch.outer(g,g); K=2*r+1; n=K+2\nW=torch.zeros(16,3,n,n)\nfor a in range(K):\n    for b in range(K):\n        W[:,:,a:a+3,b:b+3]+=w*k[a,b]\nnew=nn.Conv2d(3,16,n,2,padding=n//2,bias=False); new.weight.data=W\nmodel.s1[0][0]=new\n",
+  "\nb=model.head[1].bias.data\nb[0]-=0.5\nb[1]+=0.5\n",
+  "\nb=model.head[1].bias.data\nb[0]+=1.0\nb[1]-=0.5\n"
+ ],
+ "auto": true
+}

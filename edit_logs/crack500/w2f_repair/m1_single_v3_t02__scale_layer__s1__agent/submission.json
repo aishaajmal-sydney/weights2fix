@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The GroupNorm scale (gamma) of stages.3.1.c2.1 had been multiplied by about 50: its mean was 50.49 and its std 1.07, while every other norm layer's gamma is about 1.0 \u00b1 0.03. That blew up the residual branch in the deepest encoder block. Dividing it by 50 brings it to a mean of 1.010 and a std of 0.021, which matches the neighbouring layers. Validation mDS went from 70.08 back to 74.96, the delivered score, using 1 evaluation.",
+ "edits": [
+  "m=model.stages[3][1].c2[1]\nm.weight.data/=50.0\nprint(m.weight.data.mean(), m.weight.data.std())"
+ ]
+}

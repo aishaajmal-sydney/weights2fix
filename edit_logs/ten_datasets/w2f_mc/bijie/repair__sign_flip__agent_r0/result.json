@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: for each conv sitting between two BatchNorms, I estimated each output channel's mean from the weights alone (E[ReLU(N(beta, gamma^2))] of the previous BN multiplied by the conv weights) and compared it with the next BN's stored running_mean. Every layer correlated at about +0.94 to +0.999, except s2.0.dw.0 (the depthwise 3x3 conv in the first stage-2 block), which came out at -0.999. That means the sign of the entire weight tensor had been flipped. It also fits the activations: from that BN onward, outputs had a standard deviation of about 1.5 instead of about 1. Fix: I negated s2.0.dw.0.weight (version 1). Validation mDS went from 62.74 back to 95.08, the delivered score (mIoU 84.61, landslide IoU 70.08). Nothing else was changed.",
+ "val_mds": 95.08279697029224,
+ "val_miou": 84.61055977649187,
+ "per_class_iou": {
+  "background": 99.14,
+  "landslide": 70.08
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 4,
+ "replay_note": null,
+ "llm_cost_usd": 0.5366968,
+ "tokens": {
+  "input": 22,
+  "output": 5069,
+  "cache_write": 68253,
+  "cache_read": 469819
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 62.73927141258406,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.2,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 53.80703634903631,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 5.5
+}

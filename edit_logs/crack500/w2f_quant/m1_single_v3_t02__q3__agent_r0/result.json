@@ -1,0 +1,45 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Version 1 brings the 3-bit quantised network from 62.54 to 74.73 mDS (full precision: 74.96). I re-ran it and got exactly 74.73 again. Precision is 79.25 and recall 81.17.\n\nWhat I found: the normalisation layers are GroupNorm (2 to 8 groups), not BatchNorm. With one 3-bit scale per tensor (levels -3 to +3, step = max|W|/3), most weights rounded badly. Plain round-to-nearest also left each output channel's weights with a sizeable summed error. Because the inputs are post-ReLU (positive mean) and spatially smooth, that summed error becomes a systematic shift in the output.\n\nWhat I changed (all edits are to the float weights; the quantiser then rounds them exactly onto the intended grid):\n\n1. **Per-group step sizes inside a per-tensor quantiser.** GroupNorm doesn't change its output if you multiply all of one group's conv weights by the same factor (apart from a tiny eps effect; I only ever scaled up). So for every conv followed by GroupNorm, I picked the best 3-bit step for each group separately: the one with the smallest squared error, searching clip ratios from 0.25 to 1.0 of the group's max. I then rescaled each group so they all share the tensor-wide step. In effect each tensor gets per-group quantisation for free. On its own this gave 72.63.\n\n2. **Data-free rounding choice instead of nearest rounding.** Each weight's grid level was chosen by greedy coordinate descent on a quadratic error per output channel: e^T S e + \u03bb(\u03a3e)\u00b2.\n   - S is a spatial correlation prior over kernel taps, \u03c1^distance with \u03c1 = 0.7 (\u03c1 = 0.9 and \u03bb = 0 for the first conv, which sees the raw image).\n   - The \u03bb term limits the summed error per output channel, which is what a positive input mean turns into an output shift.\n   - The tuning runs were \u03bb = 0.47 \u2192 74.41, \u03bb = 1.5 \u2192 74.73, \u03bb = 4 \u2192 74.46. Changing \u03c1 from 0.7 to 0.85 made little difference (74.38 vs 74.41). The spread between settings looks like it's partly noise.\n\n3. **Lossless fix for the final 1\u00d71 conv (head.2).** Its five meaningful input weights were about \u00b11.96 and +0.85 to 1.04, and the smaller ones rounded badly. Because ReLU commutes with positive scaling, I scaled the previous GroupNorm's gamma and beta per channel and divided the matching head.2 weight by the same factor. Now every meaningful weight sits exactly on \u00b13 steps.\n\n4. **The other convs without GroupNorm (ctx.g, ctx.fuse).** These got the error-minimising clip plus the same rounding optimisation.\n\nThings that didn't help: a per-channel gain correction through GroupNorm gamma (72.63 \u2192 72.53, so I dropped it) and lowering the output bias by 0.3 (+0.03, also dropped). All biases and normalisation parameters stay in float, apart from the head GroupNorm's gamma and beta, which were rescaled in step 3.",
+ "val_mds": 74.7295167992885,
+ "val_miou": 62.04081255680689,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 8,
+ "llm_cost_usd": 0.7605158000000001,
+ "tokens": {
+  "input": 34,
+  "output": 21774,
+  "cache_write": 46514,
+  "cache_read": 461649
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 62.537556414777825,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 3,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 8.7,
+ "seconds_per_evaluation": 43.1,
+ "recovered": true,
+ "wall_minutes": 13.6
+}

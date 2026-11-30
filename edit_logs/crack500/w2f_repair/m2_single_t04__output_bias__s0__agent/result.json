@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: almost every weight looked normal: GroupNorm affines near 1/0, plausible conv statistics, eval mode, unchanged eps, padding and dilation. The one clear outlier was the final head Conv2d bias, set to -31.26. Activation stats showed that bias pushed every logit down to about -44 (absmax 57), so no pixel could reach sigmoid >= 0.5 and the model predicted no cracks (mDS 0.10). The head output without the bias was already centred well below zero (about -13), so the original bias must have been small. Fix: I set head.bias to 0.0. Result: validation mDS 75.64 (precision 79.36, recall 82.48), which exactly matches the delivered score. No other changes were needed.",
+ "val_mds": 75.64452051006771,
+ "val_miou": 63.26278948197276,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 2,
+ "llm_cost_usd": 0.1683002,
+ "tokens": {
+  "input": 16,
+  "output": 2046,
+  "cache_write": 22133,
+  "cache_read": 83256
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "output_bias",
+  "seed": 0,
+  "module": "head",
+  "detail": "final bias -30.8"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 0.10200247993499686,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.9,
+ "seconds_per_evaluation": 24.0,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.1
+}

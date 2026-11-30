@@ -1,0 +1,5 @@
+dataset: deepcrack
+data_root: data/DeepCrack
+train_list: train.txt
+val_list: val.txt
+test_list: test.txt

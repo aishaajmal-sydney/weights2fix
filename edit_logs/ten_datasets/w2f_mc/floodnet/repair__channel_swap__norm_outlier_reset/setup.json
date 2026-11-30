@@ -1,0 +1,39 @@
+{
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 57.919858684102046,
+ "start_val_mds": 29.20229054605184,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 24.2,
+ "healthy_val_miou": 52.91203717570424,
+ "start_val_miou": 9.40725454095394,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": "flood damage in aerial drone images (FloodNet)"
+}

@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 9,
+ "auto_submitted": false,
+ "explanation": "Version 9 scores 73.59 mDS on the drone validation images, up from 72.46 for the original model. On clean CRACK500 the model scored 74.51, so this recovers a bit over half of the 2.05-point drop. Precision is 77.4 and recall is 81.2.\n\nI don't have the record of the edits from the first session, so I can't spell out exactly what changed between version 0 and version 9. What I can confirm is that version 9 is the best version measured.\n\nThis session I tried one extra tweak on top of version 9: lowering the final output layer's bias by 0.2, which makes the model a little stricter about calling a pixel a crack. mDS stayed at 73.59. Precision and recall moved by less than 0.1 point, so changing the threshold has essentially no effect. Precision and recall are already fairly balanced, so I stopped there and am submitting version 9.",
+ "val_mds": 72.8849933980899,
+ "val_miou": 59.96325986918804,
+ "efficiency": {
+  "params_m": 1.869825,
+  "gflops": 1.695792128
+ },
+ "evaluations_used": 26,
+ "replay_note": null,
+ "llm_cost_usd": 0.5891462000000001,
+ "tokens": {
+  "input": 72,
+  "output": 10400,
+  "cache_write": 45713,
+  "cache_read": 761466
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 71.74322957473251,
+ "start_val_mds": 71.74322957473251,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": "drone",
+ "data_config": null,
+ "source_val_mds": 74.51147808095955,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 9.3,
+ "seconds_per_evaluation": 241.8,
+ "start_val_search_mds": 72.45694142639113,
+ "start_val_check_mds": 71.02951772307391,
+ "val_search_mds": 73.58557046960745,
+ "val_check_mds": 72.18441632657238,
+ "recovered": false,
+ "wall_minutes": 99.3
+}

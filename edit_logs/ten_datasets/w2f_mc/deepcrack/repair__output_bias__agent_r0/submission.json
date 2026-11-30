@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I compared statistics across every layer. One value stood out: the final classifier conv (head.1) had a bias of [41.47, -0.43]. That +41 on the background logit swamps the crack logit, so almost no pixel could be labelled crack. Everything else, including all BatchNorm running statistics, looked consistent across the network. I set the background bias to 0.4324, the mirror of the crack bias, since a trained two-class head usually ends up with roughly opposite biases. This was a guess, not a recovered original value. With that one change, validation mDS went from 49.20 to 92.23 (delivered score: 92.19); mIoU is 88.83 and crack IoU is 78.47. No other weights were changed.",
+ "edits": [
+  "model.head[1].bias.data[0]=0.4324"
+ ]
+}

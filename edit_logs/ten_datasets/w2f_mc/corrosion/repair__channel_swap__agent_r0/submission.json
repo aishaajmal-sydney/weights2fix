@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "sa=torch.tensor([21,33,58,28,59,52,23,22,49,25,30,5,61,37,62,38,31,46,14,29,35,12,26,32,15,44,36,0,34,9,54,11,3,41,42,7,4,17,27,57,48,39,56,51,20,19,40,10,50,45,1,43,60,2,24,18,6,16,47,63,55,8,53,13])\nm=model.s2[0].dw[0]\nm.weight.data=m.weight.data[sa].clone()"
+ ],
+ "auto": true
+}

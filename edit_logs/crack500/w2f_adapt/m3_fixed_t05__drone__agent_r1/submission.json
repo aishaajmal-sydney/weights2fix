@@ -1,0 +1,19 @@
+{
+ "version": 13,
+ "explanation": "Starting from version 10 (71.40 mDS, already adapted to the drone images in session 1, up from 68.49), I lowered the bias on the output layer to fix the remaining balance between false detections and missed cracks. Version 10 had recall 79.3 and precision 74.0, so it was over-predicting a little. The output scores turned out to be very large in magnitude (the original output bias is about -70), so small shifts do nothing. Lowering the bias by 1 changed mDS by 0.01, by 10 gave 71.47, and by 25 gave 71.53 (precision 75.5, recall 77.5). Lowering it by 50 dropped mDS back to 71.43, so 25 is the best of these. I submit version 13: 71.53 mDS on the drone validation images, against 68.49 for the original model. That last step adds only about 0.13; almost all of the improvement came from the session 1 edits.\n\nThe error profile of version 13 shows what is left to fix: recall on thin cracks is only 53%, 15.8% of cracks are missed entirely, and a few images still score near zero. That is mostly the loss of fine detail at low resolution and with blur, which changing the threshold can't recover.",
+ "edits": [
+  "model.head.bias.data -= 1.0",
+  "model.head.bias.data[:] = -0.24 - 30.0",
+  "model.head.bias.data[:] = -0.24 - 100.0",
+  "model.head.bias.data[:] = -0.24 - 200.0",
+  "model.head.bias.data[:] = -0.24 - 130.0",
+  "model.head.bias.data[:] = -0.24 - 70.0",
+  "model.d1.conv.gain.data *= 0.8\nmodel.d1.conv.bias.data *= 0.8",
+  "model.d2.conv.gain.data *= 0.8\nmodel.d2.conv.bias.data *= 0.8",
+  "\ndef to_plain(m):\n  w = m._std_weight().detach().clone()\n  c = nn.Conv2d(m.in_channels, m.out_channels, m.kernel_size, m.stride, m.padding, m.dilation, m.groups, bias=True).to(w.device)\n  c.weight.data.copy_(w); c.bias.data.copy_(m.bias.data)\n  return c\nmodel.u1.proj[0] = to_plain(model.u1.proj[0])\nmodel.u2.proj[0] = to_plain(model.u2.proj[0])\nmodel.u1.proj[0].weight.data[:, 32:] *= 0.7\n",
+  "\noc = model.d1.conv\nw3 = oc._std_weight().detach().clone()\nb3 = oc.bias.data.clone()\ndef make(k, sigma, r=2):\n  n=2*r+1\n  ax = torch.arange(n, dtype=torch.float32)-r\n  g = torch.exp(-(ax[:,None]**2+ax[None,:]**2)/(2*sigma**2)); g/=g.sum()\n  S = -k*g; S[r,r]+=1+k\n  S = S.to(w3.device)\n  W = torch.zeros(13,3,n+2,n+2, device=w3.device)\n  for i in range(3):\n    for j in range(3):\n      W[:,:,i:i+n,j:j+n] += w3[:,:,i,j][:,:,None,None]*S\n  return W, n\nW, n = make(-0.5, 1.0)\nc = nn.Conv2d(3,13,n+2,2,(n+1)//2,bias=True).to(w3.device)\nc.weight.data.copy_(W); c.bias.data.copy_(b3)\nc.register_buffer('w3orig', w3)\nmodel.d1.conv = c\n",
+  "model.head.bias.data -= 1.0",
+  "model.head.bias.data -= 9.0",
+  "model.head.bias.data -= 15.0"
+ ]
+}

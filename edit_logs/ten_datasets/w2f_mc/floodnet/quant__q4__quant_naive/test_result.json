@@ -1,0 +1,29 @@
+{
+ "healthy_test_mds": 57.611328149782025,
+ "start_test_mds": 49.064101700936405,
+ "final_test_mds": 49.064101700936405,
+ "healthy_test_miou": 50.6802124760893,
+ "start_test_miou": 41.949095813443314,
+ "final_test_miou": 41.949095813443314,
+ "final_per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 36.65,
+  "building-non-flooded": 54.25,
+  "road-flooded": 25.5,
+  "road-non-flooded": 57.35,
+  "water": 50.63,
+  "tree": 54.37,
+  "vehicle": 29.19,
+  "pool": 37.16,
+  "grass": 74.4
+ },
+ "test_images": 2688,
+ "final_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "method": "baseline:none",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

@@ -1,0 +1,39 @@
+{
+ "healthy_test_mds": 47.7400314968138,
+ "start_test_mds": 47.7400314968138,
+ "final_test_mds": 49.557707123869434,
+ "healthy_test_miou": 51.419859883585616,
+ "start_test_miou": 51.419859883585616,
+ "final_test_miou": 49.201779787670155,
+ "final_per_class_iou": {
+  "road": 51.05,
+  "sidewalk": 47.87,
+  "construction": 66.94,
+  "tram-track": 68.9,
+  "fence": 39.98,
+  "pole": 49.95,
+  "traffic-light": 19.02,
+  "traffic-sign": 0.0,
+  "vegetation": 80.45,
+  "terrain": 56.49,
+  "sky": 93.99,
+  "human": 0.0,
+  "rail-track": 87.42,
+  "car": 47.4,
+  "truck": 0.0,
+  "trackbed": 70.1,
+  "on-rails": 45.88,
+  "rail-raised": 65.05,
+  "rail-embedded": 44.34
+ },
+ "test_images": 1700,
+ "final_efficiency": {
+  "params_m": 1.866675,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "baseline:logit_bias_tune",
+ "task": "improve",
+ "fault": null,
+ "threshold": 0.5
+}

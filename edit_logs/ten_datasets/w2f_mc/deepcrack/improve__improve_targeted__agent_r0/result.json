@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "Round 1, cracks predicted too thick (kept). In the original model, background pixels predicted as crack made up 66% of wrong pixels. Crack precision was 85.0 and recall 91.5, and 84.5% of errors were within 2 px of a crack edge. The network found the cracks but drew them too wide, which points to the decision threshold set by the final 1x1 classifier (head[1]). Edit: crack-logit bias in head[1] lowered by 2.0 (-0.43 to -2.43). No other weights were touched. I scanned shifts of -0.5, -1.2, -1.7, -2.0, -2.4 and -3.0, giving mDS of 92.45, 92.53, 92.55, 92.56, 92.53 and 92.40, so -2.0 is the peak of a flat curve. Result: mDS 92.35 to 92.56 (+0.21), mIoU 89.04 to 89.42, crack IoU 78.79 to 79.50, crack precision 85.0 to 88.0, crack recall 91.5 to 89.2. Errors are now roughly balanced (53% false crack, 47% missed crack).\nRound 2, thin, faint crack branches missed (rejected). After round 1, the worst images (11197-4, 11184) mainly lose thin hairline branches. Activation statistics showed no dead or saturated layers. My hypothesis was that the head's 3x3 depthwise conv (head.0.0.0) was too smooth. I sharpened and then smoothed its kernels while keeping each kernel's sum fixed, so the following BatchNorm stays calibrated. Sharpening gave mDS 92.51 and smoothing gave 92.50, both below 92.56, so the filter is already at a local optimum and I reverted. Fixing this failure would probably need retraining.\nFinal: version 3, which differs from the original only in the head[1] crack bias (-2.0). The gain is small (+0.21 mDS) on a 23-image validation set, so some of it could be noise.",
+ "val_mds": 92.3232218145298,
+ "val_miou": 89.09467652208964,
+ "per_class_iou": {
+  "background": 99.24,
+  "crack": 78.95
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 14,
+ "replay_note": null,
+ "llm_cost_usd": 0.35247680000000003,
+ "tokens": {
+  "input": 32,
+  "output": 5026,
+  "cache_write": 38979,
+  "cache_read": 284669
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "improve_targeted",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 92.18512815215432,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 23,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.4,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 88.75540991333469,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "start_val_search_mds": 92.35455219433976,
+ "start_val_check_mds": 92.00800301714227,
+ "val_search_mds": 92.55812322840632,
+ "val_check_mds": 92.07764306365888,
+ "recovered": false,
+ "wall_minutes": 3.4
+}

@@ -1,0 +1,11 @@
+{
+ "version": 4,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\ndef relu_mean(mu, sd):\n    a = mu/sd\n    Phi = 0.5*(1+torch.erf(a/math.sqrt(2)))\n    phi = torch.exp(-a**2/2)/math.sqrt(2*math.pi)\n    return mu*Phi + sd*phi\nbn = model.s1[0][1]\nm1 = relu_mean(bn.bias.data, bn.weight.data.abs())\nconv = model.d1.proj[0]\nWsk = conv.weight.data[:,32:,0,0]\nalpha=0.5\nshift = (Wsk @ m1)*(1-alpha)\nconv.weight.data[:,32:] *= alpha\nmodel.d1.proj[1].running_mean.data -= shift\nprint(shift)\n",
+  "model.head[1].bias.data[1] += 2.5",
+  "model.head[1].bias.data[2] += 0.7; model.head[1].bias.data[0] -= 0.3",
+  "\nold = model.head[1]\nk=7\ng1 = torch.tensor([math.exp(-((i-k//2)**2)/(2*1.5**2)) for i in range(k)])\ng2 = torch.outer(g1,g1); g2/=g2.sum()\nnew = nn.Conv2d(16,4,k,1,padding=k//2,bias=True)\nnew.weight.data = old.weight.data[:,:,0,0][:,:,None,None]*g2[None,None]\nnew.bias.data = old.bias.data.clone()\nmodel.head[1]=new\n"
+ ],
+ "auto": true
+}

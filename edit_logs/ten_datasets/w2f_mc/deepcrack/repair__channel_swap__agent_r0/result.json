@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 91.94547024607368,
+ "val_miou": 88.50596214133115,
+ "per_class_iou": {
+  "background": 99.17,
+  "crack": 77.84
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 5,
+ "replay_note": null,
+ "llm_cost_usd": 1.3663186,
+ "tokens": {
+  "input": 58,
+  "output": 22875,
+  "cache_write": 102645,
+  "cache_read": 1976808
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 75.95785378349171,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 45,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.0,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 69.65850348928313,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "fault_module_named": false,
+ "recovered": true,
+ "wall_minutes": 8.7
+}

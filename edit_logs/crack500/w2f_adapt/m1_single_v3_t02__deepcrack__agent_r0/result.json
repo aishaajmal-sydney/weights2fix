@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 7,
+ "auto_submitted": false,
+ "explanation": "I raised validation mDS on the DeepCrack images from 64.21 to 69.79 with two weight edits. Precision went from 58.8 to 74.3 and recall from 88.7 to 78.3.\n\n**What was wrong.** The original model found almost all crack pixels (recall 88.7) but drew them too wide (precision 58.8). About 58% of the wrong pixels were within 2 px of a crack edge. Every normalisation layer in this model is GroupNorm, which normalises each image separately and stores no running statistics. So there were no stored dataset statistics to recalibrate, and overall brightness or contrast changes in the input are mostly cancelled out anyway. That points to a difference in crack width and label style between the datasets, not an input-statistics problem. The final logits are also large (standard deviation about 8 on the validation images), so small threshold shifts change very little.\n\n**Edits in version 7:**\n1. **Final head bias: -1.67 \u2192 -9.67** (raises the decision threshold by 8 logits). A sweep put the best value near -9.7, giving 66.74. The bias alone peaked there.\n2. **Full-resolution skip channels in the last decoder block (`up1.conv`, inputs 12\u201317, from the stem) multiplied by 3.** This shifts the last decoder block's input away from the blurry upsampled deep features and towards fine-detail features. Predictions became thinner and better aligned. It was the biggest gain: \u00d71.5 \u2192 68.42, \u00d72 \u2192 69.32, \u00d73 \u2192 69.79, \u00d74.5 \u2192 69.36, so \u00d73 is kept.\n\n**Tried and dropped (all neutral or worse):**\n- Making the first convolution ignore colour: slightly worse.\n- Scaling the skip connections at other levels: up2 worse both ways; up3 skip \u00d71.5 gave 69.81 (+0.02, within noise), so not kept.\n- Scaling the decoder's long horizontal/vertical strip filters in up2 by 0.5 or 1.5: worse.\n- Removing the global-average part of the context module: no change.\n- Strengthening the centre of the head's 3\u00d73 filter: no change.\n- Reweighting head channels: no change.\n- Retuning the bias after edit 2: flat.\n\n**What's still failing:**\n- About 40% of individual cracks are missed entirely, and recall on thin cracks dropped from 54% to 42%.\n- False-alarm blobs rose from 0.89 to 2.89 per image.\n- The worst images are still near-zero Dice, mostly because of distracting objects: a cement bag gets segmented and a tape measure gets marked as crack.\n- At least one label (11111.jpg) looks slightly offset from its crack, which caps the score for that image.\n\nI don't see a way to fix these by editing weights without retraining.",
+ "val_mds": 69.27487908708402,
+ "val_miou": 57.40272359738077,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 24,
+ "replay_note": null,
+ "llm_cost_usd": 0.5742792,
+ "tokens": {
+  "input": 58,
+  "output": 8589,
+  "cache_write": 46532,
+  "cache_read": 848036
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 63.52488970253858,
+ "start_val_mds": 63.52488970253858,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 150,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": "configs/data_deepcrack.yaml",
+ "source_val_mds": 74.96260218046456,
+ "torch_threads": 2,
+ "val_images": 300,
+ "cache_seconds": 132.0,
+ "seconds_per_evaluation": 97.1,
+ "start_val_search_mds": 64.21286683839357,
+ "start_val_check_mds": 62.83691256668359,
+ "val_search_mds": 69.79057068721704,
+ "val_check_mds": 68.75918748695099,
+ "recovered": false,
+ "wall_minutes": 41.1
+}

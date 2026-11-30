@@ -1,0 +1,28 @@
+{
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 74.51147808095955,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": 0.761,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 2.1,
+ "seconds_per_evaluation": 33.1
+}

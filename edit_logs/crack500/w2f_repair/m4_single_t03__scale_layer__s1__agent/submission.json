@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I checked every BatchNorm and conv tensor for statistical outliers. One layer stood out: the BatchNorm gamma (weight) of s4.3.dw.1, the 3x3 depthwise branch in block 4 of stage 4. Its values had a mean of about 49.9 (range 47.9\u201352.2). Every other BN gamma in the backbone sits around 1.0 with a std of about 0.016. That branch's output was therefore about 50\u00d7 too large, and it swamped the residual stream and everything after it. I divided this gamma by 50, which gives a mean of 0.9985 and a std of 0.015, matching the neighbouring layers. Nothing else was changed. Validation mDS went from 0.52 back to 74.51, exactly the delivered score (precision 77.63, recall 81.11).",
+ "edits": [
+  "bn = model.s4[3].dw[1]\nbn.weight.data /= 50.0\nprint(bn.weight.data.mean(), bn.weight.data.std())"
+ ]
+}

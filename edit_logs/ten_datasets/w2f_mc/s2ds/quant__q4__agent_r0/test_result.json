@@ -1,0 +1,26 @@
+{
+ "healthy_test_mds": 71.20381942570842,
+ "start_test_mds": 55.27949384646986,
+ "final_test_mds": 69.4373242491456,
+ "healthy_test_miou": 74.43962353447368,
+ "start_test_miou": 68.42119569718325,
+ "final_test_miou": 72.71292903217265,
+ "final_per_class_iou": {
+  "background": 96.51,
+  "crack": 55.44,
+  "spalling": 67.16,
+  "corrosion": 68.69,
+  "efflorescence": 56.08,
+  "vegetation": 70.87,
+  "control_point": 94.23
+ },
+ "test_images": 93,
+ "final_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "method": "agent",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

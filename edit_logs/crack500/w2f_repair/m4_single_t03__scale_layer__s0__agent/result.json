@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Weight scan found one anomaly: the BatchNorm gamma of d2.dw.1 (decoder stage d2, depthwise conv) averaged ~49.6, while every other BN gamma in the network is ~1. This blew up the d2 activations and destroyed the output. Dividing that gamma by 50 restores values ~0.88\u20131.07, and validation mDS returns to 74.51 (exactly as delivered; precision 77.6, recall 81.1).",
+ "val_mds": 74.51147808095955,
+ "val_miou": 61.76297636363412,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.2410976,
+ "tokens": {
+  "input": 12,
+  "output": 1204,
+  "cache_write": 38762,
+  "cache_read": 115798
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x50"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 7.420731546465843,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.2,
+ "seconds_per_evaluation": 190.0,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 13.2
+}

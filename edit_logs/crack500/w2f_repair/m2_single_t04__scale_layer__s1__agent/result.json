@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The scale weights of dec.0.1 (the GroupNorm in the first decoder stage) had been multiplied by about 50: values 48\u201353, mean 50.72. Every other GroupNorm has scale weights near 1, except dec.3.1 (mean about 2.06), which looks learned. The inflated output was joined with the encoder skip features and swamped them. Dividing these weights by 50.72 brings their mean back to 1 and their spread to about 0.018, matching the healthy layers. Validation mDS is back from 71.53 to 75.64, the delivered score. Nothing else was changed. The identical shortcut and main-branch normalisation biases appear in all four downsampling residual blocks, so I treated them as a built-in quirk rather than damage.",
+ "val_mds": 75.64283354789703,
+ "val_miou": 63.27308221735157,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.12047559999999999,
+ "tokens": {
+  "input": 12,
+  "output": 2009,
+  "cache_write": 14419,
+  "cache_read": 40763
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 1,
+  "module": "dec.0.1",
+  "detail": "GroupNorm weights x50"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 71.52971761557575,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 25.0,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.1
+}

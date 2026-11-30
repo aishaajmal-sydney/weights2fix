@@ -1,0 +1,11 @@
+{
+ "version": 5,
+ "explanation": "I raised validation mDS from 49.86 to 50.89 (+1.03) by changing only the 7 biases of the final 1x1 classifier (head.1). Dataset-level mIoU went down slightly, from 55.40 to 54.94. The validation set has only 50 images and these offsets were tuned on it, so some of the gain may not carry over to new images.\n\nWhat I found: the network shows no defects. There are no dead channels, the BatchNorm statistics look consistent, and there are no NaN or infinite values. The final logits are large (standard deviation about 5.5), so bias shifts of 0.2\u20130.3 barely changed predictions. The error profile showed most mistakes were confusions between classes: background predicted as building (building precision 67%, recall 76%) and absent classes predicted in tiles where they don't appear (barren 9 tiles, forest 9, road 7). mDS averages Dice over every class present in an image's label or its prediction, so a false prediction of an absent class in an image counts against that image.\n\nChanges, tested one class at a time and kept only if mDS rose:\n- **building \u22120.6:** fewer background pixels predicted as building; mDS 49.86 \u2192 50.31.\n- **barren \u22120.5:** fewer false barren tiles; mDS \u2192 50.39, but barren IoU fell from 18 to 16. Raising barren instead improved barren IoU but lowered mDS (48.9 at +1.0).\n- **water \u22120.5:** mDS \u2192 50.57; water IoU improved slightly.\n- **forest +0.4:** mDS \u2192 50.89.\n\nRejected because mDS fell: background \u00b10.5, road +0.5, forest \u22120.5, a further \u22120.5 on water (no change), and agriculture \u22120.5 (small mDS gain but lower mIoU).\n\nIf mIoU matters as much as mDS, version 4 (without the forest change) is more balanced: mDS 50.57, mIoU 55.20.",
+ "edits": [
+  "model.head[1].bias.data[1] -= 0.2",
+  "model.head[1].bias.data[1] -= 0.4",
+  "model.head[1].bias.data[4] -= 0.5",
+  "model.head[1].bias.data[3] -= 0.5",
+  "model.head[1].bias.data[5] += 0.4"
+ ]
+}

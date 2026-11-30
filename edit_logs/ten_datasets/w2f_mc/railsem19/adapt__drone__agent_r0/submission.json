@@ -1,0 +1,13 @@
+{
+ "version": 6,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "c=model.s1[0][0]\nW=c.weight.data\nm=W.mean(dim=(2,3),keepdim=True)\nc.weight.data = m + 1.4*(W-m)\nb=model.head[1].bias.data\nadj={0:0.3,2:-0.6,3:0.6,4:-0.4,5:0.2,7:1.0,9:-0.3,10:0.4,13:-0.4,15:0.5,17:0.3,18:0.2}\nfor k,v in adj.items(): b[k]+=v",
+  "b=model.head[1].bias.data\nadj={8:-0.3,16:-0.4,13:-0.4,11:-0.5,4:-0.2,0:0.2}\nfor k,v in adj.items(): b[k]+=v",
+  "for c in [model.s2[0].dw[0], model.s2[1].dw[0]]:\n    W=c.weight.data; m=W.mean(dim=(2,3),keepdim=True)\n    c.weight.data = m + 1.2*(W-m)",
+  "b=model.head[1].bias.data\nb[16]-=0.5",
+  "b=model.head[1].bias.data\nb[8]-=0.3; b[9]+=0.15; b[13]-=0.5; b[6]-=0.3",
+  "b=model.head[1].bias.data\nfor k,v in {17:0.3,18:0.3,0:0.3,10:0.2,15:0.2,4:-0.2,8:-0.2}.items(): b[k]+=v"
+ ],
+ "auto": true
+}

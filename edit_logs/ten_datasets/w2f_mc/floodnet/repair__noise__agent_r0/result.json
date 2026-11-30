@@ -1,0 +1,73 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "What I found: one layer was damaged. The weights of s4.1.dw.0 (the 3x3 depthwise conv in the second block of stage 4) had Gaussian noise added to them, with a standard deviation of about 0.10.\n- Its weight std times sqrt(fan_in) was 0.657, while every other depthwise conv sits at about 0.58. Its kurtosis was 2.30, against about 1.87 for the others.\n- Its value histogram looked like the near-uniform shape of the healthy depthwise kernels smeared out by Gaussian noise, with tails out to \u00b10.65 where clean layers stop at about \u00b10.43. The extra spread was even across all 9 kernel positions.\n- In the activation check on 4 images, the output std of its BatchNorm was 1.23, where other layers are about 1.0.\n- No other layer looked unusual on per-channel norms, BatchNorm statistics, weight-distribution shape or duplicated tensors.\n\nWhat I changed, both in s4.1.dw.0 only:\n1. **Denoising (version 1):** I replaced each noisy weight with its expected clean value given the noisy one. As the prior I used the pooled weights of the other stage-4 and stage-5 depthwise convs, which share the same distribution. I estimated the noise level from the variance difference (sigma \u2248 0.10). This raised mDS from 56.59 to 57.35.\n2. **Restoring each kernel's sum (version 2):** The BatchNorm running statistics were not damaged, so they still reflect the original weights. For a depthwise conv, a channel's BatchNorm running mean should be about slope \u00d7 (mean of the input channel after ReLU) \u00d7 (sum of that channel's kernel weights). I checked this on the undamaged directional branches and later blocks: correlation 0.97 to 1.00. The slope fitted on the sibling dwh/dwv branches of the same block, which see the same input, is 0.90. From the stored running_mean I solved for each channel's original kernel sum, then shifted the 9 weights of each channel evenly to match it.\n\nResult: version 2 scores mDS 57.90 against 57.92 delivered and 56.59 damaged, so the repair is essentially complete. mIoU came out at 52.43, slightly below the 52.79 of version 1 (I don't have the delivered model's mIoU to compare). Each score comes from a single validation run, so differences of a few tenths are within run-to-run noise.",
+ "val_mds": 57.89955379687232,
+ "val_miou": 52.42793911111109,
+ "per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 62.83,
+  "building-non-flooded": 66.83,
+  "road-flooded": 20.93,
+  "road-non-flooded": 78.91,
+  "water": 41.09,
+  "tree": 75.87,
+  "vehicle": 44.04,
+  "pool": 48.44,
+  "grass": 85.34
+ },
+ "efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "evaluations_used": 5,
+ "replay_note": null,
+ "llm_cost_usd": 0.8806430000000001,
+ "tokens": {
+  "input": 42,
+  "output": 11658,
+  "cache_write": 82434,
+  "cache_read": 1175725
+ },
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "repair",
+ "fault": {
+  "type": "noise",
+  "seed": 0,
+  "module": "s4.1.dw.0",
+  "detail": "Conv2d weights + Gaussian noise (0.5 x weight std)"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 57.91985876073748,
+ "start_val_mds": 56.592389027822,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 5.0,
+ "healthy_val_miou": 52.91203660276802,
+ "start_val_miou": 52.57712539903567,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": "flood damage in aerial drone images (FloodNet)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 14.7
+}

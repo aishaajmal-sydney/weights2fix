@@ -1,0 +1,13 @@
+{
+ "folder": "m4_single_t03__lowlight__agent_r0",
+ "run_dir": "run_020",
+ "data": null,
+ "shift": "lowlight",
+ "bn_layers": 78,
+ "bn_using_batch_stats": 0,
+ "paper_final_test_mds": 62.92428101828759,
+ "rescored_batched": 62.92,
+ "final_test_mds_b1": 62.92,
+ "start_test_mds_b1": 28.2,
+ "test_images": 1124
+}

@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.537498783162,
+ "start_test_mds": 67.10077337320848,
+ "final_test_mds": 54.51598163970478,
+ "final_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 2,
+  "module": "ctx.red.0",
+  "detail": "output channels permuted [0, 1, 15, 22, 4, 9, 2, 10, 3, 31, 7, 26, 25, 6, 12, 24]..."
+ }
+}

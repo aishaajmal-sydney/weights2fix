@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The damage was in one place: the BatchNorm scale (gamma) of the decoder's depthwise conv in d2 (`d2.dw.1.weight`). Every one of its 32 values had been multiplied by about 3 (mean 2.85, where every comparable depthwise BN in the network sits around 0.95\u20131.0). Its bias and running statistics looked normal, so the scaling hit only gamma.\n\nFix: I divided `d2.dw.1.weight` by 3. That one edit is version 1. On a single evaluation it scored validation mDS 50.95, exactly the delivered figure, up from 40.00. mIoU was 56.95.\n\nOther checks: I scanned the statistics of every BatchNorm and conv layer and found no other outliers. `head.0.1.1` also has larger gammas (about 1.8), but I left it alone. Its values vary in a normal way, its biases fit with them, and the full recovery after the d2 fix supports that it was never damaged.",
+ "val_mds": 50.94637627247916,
+ "val_miou": 56.952423500443,
+ "per_class_iou": {
+  "background": 54.76,
+  "building": 58.44,
+  "road": 59.54,
+  "water": 67.79,
+  "barren": 21.73,
+  "forest": 68.88,
+  "agriculture": 67.53
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.30616499999999996,
+ "tokens": {
+  "input": 16,
+  "output": 2299,
+  "cache_write": 43736,
+  "cache_read": 207205
+ },
+ "run_dir": "results/w2f_base/loveda_long",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 50.946377414627534,
+ "start_val_mds": 40.0005575182375,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.3,
+ "healthy_val_miou": 56.952423611380055,
+ "start_val_miou": 53.33606433712556,
+ "exp": "results/w2f_base/loveda_long/experiment.yaml",
+ "dataset": "loveda",
+ "val_limit": 100,
+ "dataset_desc": "land cover in high-resolution satellite images (LoveDA)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 4.4
+}

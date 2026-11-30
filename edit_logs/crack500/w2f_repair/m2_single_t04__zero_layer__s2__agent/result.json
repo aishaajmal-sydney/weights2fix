@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: enc.0.0.sc.0, the 1x1 stride-2 shortcut conv (6\u219212 channels) in the first encoder ResBlock, had been set entirely to zero. A trained conv layer never ends up exactly zero, so this was the damage. With it zeroed, the shortcut only passed on the constant GroupNorm bias, so the block lost its residual input. Every other layer looked normal.\n\nRepair: the trained weights turned out to be very close to their PyTorch default initialisation. The surviving conv layers correlate 0.7\u20130.998 with their starting values, and the other shortcut convs correlate about 0.98 with a fitted slope of about 1. A seed search on the first conv found that the network was initialised with torch.manual_seed(42) (correlation 0.96, against at most 0.30 for other seeds). I recreated the layer-construction order with plain nn.Conv2d calls (no forward pass) to regenerate the seed-42 initial values, and copied the initial weight of enc.0.0.sc.0 into the zeroed tensor. Nothing else was changed.\n\nResult: mDS rose from 72.01 to 75.57, against 75.64 as delivered. Precision went from 69.8 to 78.2 and recall from 87.5 to 83.5, so the damaged model's over-prediction is fixed. The small remaining gap is the training drift of this one layer away from its initial values, which can't be recovered without training. Rescaling the restored weights wouldn't help, because the other shortcut layers show no systematic scale drift from their initial values. Earlier attempts made before finding the seed scored at most 72.6 and were dropped: a shortcut built from the c1 kernel, rescaling the GroupNorm, and shifting the head bias.",
+ "val_mds": 75.57180837441376,
+ "val_miou": 63.13661388207452,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 9,
+ "llm_cost_usd": 0.49888099999999996,
+ "tokens": {
+  "input": 40,
+  "output": 11136,
+  "cache_write": 37273,
+  "cache_read": 448180
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 2,
+  "module": "enc.0.0.sc.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 72.00997435810397,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.3,
+ "seconds_per_evaluation": 19.4,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 6.5
+}

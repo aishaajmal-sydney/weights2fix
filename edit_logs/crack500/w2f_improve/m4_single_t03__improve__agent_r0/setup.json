@@ -1,0 +1,27 @@
+{
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 74.51147808095955,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.6,
+ "seconds_per_evaluation": 198.2,
+ "start_val_search_mds": 74.95805563873066,
+ "start_val_check_mds": 74.06490052318844
+}

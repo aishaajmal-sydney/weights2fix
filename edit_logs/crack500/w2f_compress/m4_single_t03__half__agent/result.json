@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 20,
+ "auto_submitted": false,
+ "explanation": "The compressed model scores 70.75 mDS at 0.741 GFLOPs (originally 74.51 at 1.522), so it meets the \u22640.761 target and loses 3.76 points. Params went from about 1.87M to 0.49M.\n\n**Why channel scores couldn't guide pruning:** in every layer the norms of the 1x1 weights and the BatchNorm scales are almost identical across channels. Weight-based importance scores therefore give little signal, so I relied on structural redundancy and checked each step by evaluating it.\n\n1. **Removed six late residual blocks: s4.1\u2013s4.4, s5.1 and s5.2.** The network was trained with drop-path (randomly skipping residual blocks) at rates that rise with depth, so these blocks are the most skippable. I first switched them off by setting the scale of their output BatchNorm to 0. The block then adds only its BN bias, a constant close to its average output. Results:\n   - removing s4.3, s4.4, s5.1, s5.2: 72.78\n   - also removing s4.1, s4.2: 71.84 (saves about 0.54 GFLOPs)\n   - I tested removing s3.1 and s3.2 as well and dropped it: the score fell to 56.55.\n\n   I then physically cut each removed block down to a single hidden channel with its output scale at 0. This gives the same output with almost no compute, leaving about 0.953 GFLOPs.\n2. **Pruned the expansion (hidden) channels of the remaining inverted-residual blocks:**\n   - s2.0, s2.1 and s3.0: 30%\n   - s3.1 and s3.2: 25%\n   - s4.0: 40%\n   - s5.0: 50%\n\n   Channels were ranked by a rough score: the scaled column norm of the projection conv times the estimated average activation, which I derived from the BatchNorm parameters. Before cutting, I adjusted for the average contribution of the removed channels. I subtracted W\u00b7E[a] from the projection BatchNorm's running mean, and for the s3 blocks I added the matching amount to the squeeze-excitation fc1 bias. I didn't run a version without these adjustments, so I can't say how much they helped. This step brought the model to 0.741 GFLOPs at 70.22 mDS.\n3. **Adjusted the decision threshold.** After pruning, the model was under-predicting cracks (precision 81.8 vs recall 76.0). I raised the final head conv's bias in steps:\n   - +1: 70.31\n   - +4: 70.53\n   - +8: 70.75, with precision and recall balanced at 79.5 and 78.5\n   - +12: 69.67\n\n   I kept +8.\n\nNo retraining was involved; every change is a direct weight edit or structural pruning.",
+ "val_mds": 71.16624677937541,
+ "val_miou": 58.15319445430139,
+ "efficiency": {
+  "params_m": 0.489412,
+  "gflops": 0.7413078
+ },
+ "evaluations_used": 23,
+ "replay_note": null,
+ "llm_cost_usd": 2.4833708000000003,
+ "tokens": {
+  "input": 112,
+  "output": 47144,
+  "cache_write": 172190,
+  "cache_read": 3395464
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 30,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 74.51147808095955,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": 0.761,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 73.0,
+ "seconds_per_evaluation": 462.9,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 61.3
+}

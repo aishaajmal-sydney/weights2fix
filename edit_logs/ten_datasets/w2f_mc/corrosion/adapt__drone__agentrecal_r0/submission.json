@@ -1,0 +1,18 @@
+{
+ "version": 8,
+ "explanation": "I'm submitting version 8. On the 50-image validation set used in this session it scores 51.19 mDS, up from 49.65 for version 2.\n\n**Scores from the two sessions can't be compared directly.** Session 1 recorded version 2 as the best at 53.31. In this session the same version 2 scored 49.65 (from the error profile), so the evaluation set seems to have changed, and I compared versions only against this session's numbers. I didn't re-score version 0 on this set, so I can't say how far the final model is above the original. I don't have a record of exactly what session 1 changed to make version 2.\n\n**What the error profile of version 2 showed:**\n- **Too much background:** background recall was 95.7%, but fair and poor recall were only about 49%. The most common error was fair being labelled as background.\n- **False alarms for severe:** the model predicted severe in 22 images that contain no severe, which hurts the per-image Dice score.\n\n**Changes this session:** I only shifted the biases of the final 1x1 classifier layer (`head.1`), relative to version 2:\n- Background bias lowered by 0.6, which gave a small gain, about +0.25 mDS.\n- Severe bias lowered by 3.2 in total, in steps of 0.5, 0.7, 1.0 and 1.0. mDS rose at every step, ending at 51.19.\n- I also tried lowering the poor bias by 0.4 (version 9). It made things worse (51.09), so I dropped it.\n\n**Trade-off:** mIoU fell slightly (from about 44.8 to 44.4) and severe IoU dropped (from 18.8 to 16.4). The model now flags severe less often, which gains more mDS on images without severe than it loses on images with it.\n\n**Caveat:** all the bias values were tuned on the same 50 images used to score them, so the real gain on new drone images may be a bit smaller.",
+ "edits": [
+  "for n,m in model.named_modules():\n    if isinstance(m,nn.BatchNorm2d):\n        m.register_buffer('orig_rm', m.running_mean.clone()); m.register_buffer('orig_rv', m.running_var.clone())\nprint('ok')",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/corrosion/adapt__drone__agentrecal_r0/recal_v2.pt",
+   "layers": 78
+  },
+  "model.head[1].bias.data[0] -= 0.3",
+  "model.head[1].bias.data[0] -= 0.3",
+  "model.head[1].bias.data[3] -= 0.5",
+  "model.head[1].bias.data[3] -= 0.7",
+  "model.head[1].bias.data[3] -= 1.0",
+  "model.head[1].bias.data[3] -= 1.0"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 68.02213254278075,
+ "start_test_mds": 19.124423042133305,
+ "final_test_mds": 33.97479227178727,
+ "final_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 1,
+  "module": "stages.0.0.c2.0",
+  "detail": "output channels permuted [1, 8, 6, 3, 4, 11, 2, 9, 10, 0, 7, 5]"
+ }
+}

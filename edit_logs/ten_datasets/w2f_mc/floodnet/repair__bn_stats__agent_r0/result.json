@@ -1,0 +1,73 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "The damage was in one place: the BatchNorm running statistics of s5.1.expand.1. After repair the model scores 57.81 mDS, against 57.92 as delivered and 55.72 damaged.\n\n**What I found:** I compared every BatchNorm layer. Only this one was far out of line.\n- Its running_mean was about +3.0 on every channel (spread 0.05), where every other layer sits near 0.\n- Its running_var averaged about 176, where neighbouring expand layers sit at about 1.4\u20134.4 (for example, s5.2.expand averages 2.6).\n- The relative spread of the variances across channels looked normal. That suggests the damage was a constant shift added to every mean and one scale factor applied to every variance, rather than random noise.\n- The convolution weights, the other BN layers and the head all looked normal.\n\n**What I changed:**\n1. Subtracted 3.0 from running_mean, which brings the channel means to about 0.\n2. Rescaled running_var by one shared factor, so the per-channel ratios are unchanged. On sample images, the convolution feeding this layer has an overall output variance of about 1.7. I tested several target averages:\n\n| Average running_var | mDS |\n|---|---|\n| 2.58 | 57.10 |\n| 2.0 | 57.66 |\n| 1.7 | 57.81 (best) |\n| 1.45 | 56.71 (mIoU 53.19, slightly higher) |\n\nVersion 3 (average variance 1.7) is the one I'm submitting. Its mIoU is 52.97.\n\n**What's left:** About 0.1 mDS of the gap remains. The exact original variance per channel can't be recovered without data statistics, so some small error is probably left in this layer.",
+ "val_mds": 57.81052018337599,
+ "val_miou": 52.96666879616999,
+ "per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 63.05,
+  "building-non-flooded": 67.99,
+  "road-flooded": 21.28,
+  "road-non-flooded": 79.07,
+  "water": 41.66,
+  "tree": 76.21,
+  "vehicle": 46.2,
+  "pool": 48.53,
+  "grass": 85.68
+ },
+ "efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "evaluations_used": 5,
+ "replay_note": null,
+ "llm_cost_usd": 0.4947996,
+ "tokens": {
+  "input": 22,
+  "output": 3950,
+  "cache_write": 66377,
+  "cache_read": 419133
+ },
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "repair",
+ "fault": {
+  "type": "bn_stats",
+  "seed": 0,
+  "module": "s5.1.expand.1",
+  "detail": "running_var x100, running_mean +3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 57.91985876073748,
+ "start_val_mds": 55.721772925595005,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.8,
+ "healthy_val_miou": 52.91203660276802,
+ "start_val_miou": 49.45733758489407,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": "flood damage in aerial drone images (FloodNet)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 4.0
+}

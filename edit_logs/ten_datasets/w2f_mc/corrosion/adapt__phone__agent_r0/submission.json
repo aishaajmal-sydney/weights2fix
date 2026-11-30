@@ -1,0 +1,15 @@
+{
+ "version": 8,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nb = model.head[1].bias.data; b[1] += 0.5; b[3] -= 0.5\nprint(model.d1.proj[0].weight.shape, model.d2.proj[0].weight.shape)\nW = model.d1.proj[0].weight.data\nprint(W[:, :32].flatten(1).norm(dim=1).mean(), W[:, 32:].flatten(1).norm(dim=1).mean())\nW2 = model.d2.proj[0].weight.data\nprint(W2[:, :64].flatten(1).norm(dim=1).mean(), W2[:, 64:].flatten(1).norm(dim=1).mean())\n",
+  "\nb = model.head[1].bias.data; b[3] -= 1.5\nprint(b)\n",
+  "\nb = model.head[1].bias.data; b[3] -= 2.5\nprint(b)\n",
+  "\nw = model.s1[0][0].weight.data\nbn = model.s1[0][1]\nn2 = (w.flatten(1)**2).sum(1)\ns=0.15\nbn.running_var += s*s*n2\nprint(bn.running_var)\n",
+  "\nw = model.s1[0][0].weight.data\nbn = model.s1[0][1]\nn2 = (w.flatten(1)**2).sum(1)\nbn.running_var += (0.3**2-0.15**2)*n2\nprint(bn.running_var)\n",
+  "\nw = model.s1[0][0].weight.data\nbn = model.s1[0][1]\nn2 = (w.flatten(1)**2).sum(1)\nbn.running_var += (0.5**2-0.3**2)*n2\nprint(bn.running_var)\n",
+  "\nw = model.s1[0][0].weight.data\nbn = model.s1[0][1]\nn2 = (w.flatten(1)**2).sum(1)\nbn.running_var += (0.7**2-0.5**2)*n2\n",
+  "\nw = model.s1[0][0].weight.data\nbn = model.s1[0][1]\nn2 = (w.flatten(1)**2).sum(1)\nbn.running_var += (0.9**2-0.7**2)*n2\n"
+ ],
+ "auto": true
+}

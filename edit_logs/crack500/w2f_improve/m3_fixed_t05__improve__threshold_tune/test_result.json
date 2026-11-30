@@ -1,0 +1,13 @@
+{
+ "healthy_test_mds": 68.537498783162,
+ "start_test_mds": 68.537498783162,
+ "final_test_mds": 68.537498783162,
+ "final_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "method": "baseline:threshold_tune",
+ "task": "improve",
+ "fault": null,
+ "threshold": 0.5
+}

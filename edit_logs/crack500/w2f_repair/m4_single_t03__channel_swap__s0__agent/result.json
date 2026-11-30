@@ -1,0 +1,48 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 73.54037636195322,
+ "val_miou": 60.82514519654683,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 5,
+ "llm_cost_usd": 1.2108334,
+ "tokens": {
+  "input": 60,
+  "output": 19009,
+  "cache_write": 87398,
+  "cache_read": 1967117
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 17.1292600060308,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 4.9,
+ "seconds_per_evaluation": 191.2,
+ "fault_module_named": false,
+ "recovered": true,
+ "wall_minutes": 27.4,
+ "auto_fix_applied": true
+}

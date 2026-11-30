@@ -1,0 +1,61 @@
+{
+ "method": "baseline:none",
+ "info": {
+  "applied": false,
+  "reason": "no change"
+ },
+ "val_mds": 4.780896221470653,
+ "val_miou": 3.511278047651531,
+ "per_class_iou": {
+  "background": 14.65,
+  "water": 6.62,
+  "building-no-damage": 2.56,
+  "building-minor-damage": 2.91,
+  "building-major-damage": 0.04,
+  "building-total-destruction": 0.0,
+  "vehicle": 6.33,
+  "road-clear": 0.65,
+  "road-blocked": 0.0,
+  "tree": 4.86,
+  "pool": 0.0
+ },
+ "efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "run_dir": "results/w2f_base/rescuenet_long",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 49.372265244663616,
+ "start_val_mds": 4.780896221470653,
+ "start_efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 3,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "none",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 20.7,
+ "healthy_val_miou": 43.55580571555146,
+ "start_val_miou": 3.511278047651531,
+ "exp": "results/w2f_base/rescuenet_long/experiment.yaml",
+ "dataset": "rescuenet",
+ "val_limit": 100,
+ "dataset_desc": "hurricane damage in aerial drone images (RescueNet)",
+ "threshold": 0.5,
+ "recovered": false,
+ "wall_minutes": 1.2
+}

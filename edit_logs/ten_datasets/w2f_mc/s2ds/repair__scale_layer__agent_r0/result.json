@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I found one damaged layer: the BatchNorm scale (gamma) of the decoder's depthwise conv, d2.dw.1. Its weights averaged about 49.9 and ranged from 43.8 to 57.0. Every other BatchNorm gamma in the network sits near 1. The second highest is head.0.1.1 at about 2, which is normal for a layer next to the output. All 32 channels of d2.dw.1 were about 50 times too large, which blew up that layer's output and wrecked the decoder's features from there on.\n\nFix: I divided d2.dw.1.weight by 50, which brings its mean to 0.997, in line with the other layers. Nothing else was changed.\n\nResult: validation mDS went from 22.17 to 64.77 and mIoU to 66.12. That matches the delivered score exactly, so this was the only damage that mattered. Per-class IoU: background 96.4, crack 46.3, spalling 53.1, corrosion 70.2, efflorescence 55.9, vegetation 64.1, control_point 76.8. This used 1 of the 50 evaluations.\n\nI also checked a pattern that looked suspicious: in the directional blocks, the three parallel depthwise branches have exactly identical BatchNorm biases. That pattern is the same in every such block and doesn't look like damage. Since the score is already fully back, I left it alone.",
+ "val_mds": 64.76889221447529,
+ "val_miou": 66.11800675176207,
+ "per_class_iou": {
+  "background": 96.42,
+  "crack": 46.31,
+  "spalling": 53.07,
+  "corrosion": 70.15,
+  "efflorescence": 55.9,
+  "vegetation": 64.14,
+  "control_point": 76.83
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.3092418,
+ "tokens": {
+  "input": 18,
+  "output": 2885,
+  "cache_write": 40939,
+  "cache_read": 233874
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x50"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 22.173266030383363,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.1,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 24.90620398528612,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 4.8
+}

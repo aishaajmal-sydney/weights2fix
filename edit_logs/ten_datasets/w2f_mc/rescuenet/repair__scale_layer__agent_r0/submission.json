@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Scanned all conv/BN parameters for statistical outliers. The BatchNorm gamma of decoder layer d2.dw.1 (depthwise 3x3 conv BN in decoder block d2) had mean \u224849 (range 40-54), whereas every other BN gamma in the network is \u22481. This ~50x scaling blew up that branch's activations. Dividing the gamma by 50 (new mean 0.98) restored validation mDS from 24.24 to 49.37 (mIoU 43.56), matching the delivered model.",
+ "edits": [
+  "model.d2.dw[1].weight.data /= 50.0\nprint(model.d2.dw[1].weight.mean())"
+ ]
+}

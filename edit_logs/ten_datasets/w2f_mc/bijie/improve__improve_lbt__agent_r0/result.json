@@ -1,0 +1,69 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "I raised the landslide output bias from -1.181 to -0.581 (+0.6 logit, version 2). Validation mDS went from 96.47 to 96.68, mIoU from 84.38 to 85.30 and landslide recall from 86.3 to 87.7, with precision dropping slightly from 96.6 to 96.0. The gain is small: it equals about one image's worth of Dice change spread over the 50 images.\n\n**What I found:** Weights and activations look healthy, with no dead channels, NaNs or BatchNorm problems. Missed landslide pixels made up 85% of the errors: on images with landslides, the predicted areas were too small and stopped short of the true edges. Despite the earlier automatic tuning, the landslide bias was still set too low.\n\n**Why +0.6 and not more:** The limit is images with no landslide. A few extra predicted pixels there turn a Dice of 100 into about 50. Results by bias shift:\n\n| Bias shift | mDS | Note |\n|---|---|---|\n| 0 (as given) | 96.47 | |\n| +0.5 | 96.65 | |\n| +0.6 | 96.68 | submitted |\n| +0.68 | 96.71 | |\n| +0.75 | 95.73 | new small false alarm on landslide-free image fyb909 |\n| +1.0 | 94.80 | same false alarm |\n\nI chose +0.6 over +0.68 to keep some distance from the point where the fyb909 false alarm appears. The 0.03 difference is noise, and these values were picked on the same 50 images used to score them, so the real gain on new images may be smaller.\n\n**Tried and dropped:** I swapped the final 1\u00d71 layer for a version that also blurs the class scores (5\u00d75 and 9\u00d79). At +1.0 bias the 5\u00d75 blur partly made up the loss (95.78 vs 94.80) but didn't remove the fyb909 false alarm; the 9\u00d79 at +1.0 gave 95.75. At +0.5 the 5\u00d75 blur scored 96.63 against 96.65 without it, so it didn't help and isn't in the submitted model.\n\n**Remaining error:** The biggest single loss is image zb3dzj002, which is landslide-free and scores Dice about 49. The model predicts two blobs along the edge between the imagery and a black no-data area. The bias can't fix this because those blobs are already predicted at the original setting; fixing it would need a no-data mask, which a weight edit alone can't easily build.",
+ "val_mds": 96.25848591018905,
+ "val_miou": 82.97441511059898,
+ "per_class_iou": {
+  "background": 99.06,
+  "landslide": 66.89
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 13,
+ "replay_note": null,
+ "llm_cost_usd": 0.6288324,
+ "tokens": {
+  "input": 32,
+  "output": 6257,
+  "cache_write": 69727,
+  "cache_read": 774647
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 95.94266243669296,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": 8.3,
+ "seconds_per_evaluation": 401.9,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 81.2437452820229,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "start_logit_bias": [
+  0.8054952621459961,
+  -0.8054952621459961
+ ],
+ "start_from": "logit_bias_tune",
+ "recal_tool": false,
+ "start_val_search_mds": 96.46761879196872,
+ "start_val_check_mds": 95.41770608141721,
+ "val_search_mds": 96.68292915134714,
+ "val_check_mds": 95.83404266903099,
+ "recovered": false,
+ "wall_minutes": 16.7
+}

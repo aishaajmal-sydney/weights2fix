@@ -1,0 +1,60 @@
+{
+ "method": "agent",
+ "submitted_version": 16,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 92.10657030744142,
+ "val_miou": 71.09820541613118,
+ "per_class_iou": {
+  "background": 98.42,
+  "landslide": 43.78
+ },
+ "efficiency": {
+  "params_m": 0.846586,
+  "gflops": 2.186518528
+ },
+ "evaluations_used": 20,
+ "replay_note": null,
+ "llm_cost_usd": 2.7628915999999997,
+ "tokens": {
+  "input": 120,
+  "output": 54687,
+  "cache_write": 180998,
+  "cache_read": 3818408
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 30,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 95.08279697029224,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": 2.237,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 5.9,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 84.61055977649187,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 17.3
+}

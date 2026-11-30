@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: for each conv sitting between two BatchNorms, I estimated each output channel's mean from the weights alone (E[ReLU(N(beta, gamma^2))] of the previous BN multiplied by the conv weights) and compared it with the next BN's stored running_mean. Every layer correlated at about +0.94 to +0.999, except s2.0.dw.0 (the depthwise 3x3 conv in the first stage-2 block), which came out at -0.999. That means the sign of the entire weight tensor had been flipped. It also fits the activations: from that BN onward, outputs had a standard deviation of about 1.5 instead of about 1. Fix: I negated s2.0.dw.0.weight (version 1). Validation mDS went from 62.74 back to 95.08, the delivered score (mIoU 84.61, landslide IoU 70.08). Nothing else was changed.",
+ "edits": [
+  "dict(model.named_modules())['s2.0.dw.0'].weight.data.neg_()"
+ ]
+}

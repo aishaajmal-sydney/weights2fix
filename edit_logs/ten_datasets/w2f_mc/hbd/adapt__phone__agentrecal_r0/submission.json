@@ -1,0 +1,44 @@
+{
+ "version": 14,
+ "explanation": "The main problem was a domain shift. Sensor noise, blur and JPEG artefacts on phone images moved the BatchNorm activation statistics away from the stored running mean and variance. I fixed this by re-estimating the BatchNorm running statistics from unlabelled images of the new condition, together with the follow-up weight-space adjustments made in session 1. The learned weights themselves were not retrained. Version 14 had the best validation score of all versions tried: mDS went from 36.25 to 49.4 and mIoU is 28.59. Versions 15 and 16 came after it and did not do better, so I discarded them and am submitting version 14. Its IoU is still 0 for Column, Beam, Opening, CurtainWall, Roof and Lift, so the gain comes from Wall, Window, Ceiling, Door, Floor and background.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__phone__agentrecal_r0/recal_v1.pt",
+   "layers": 78
+  },
+  "b=model.head[1].bias\ndelta=torch.tensor([-0.2,0,-0.3,0.3,0.3,0.2,0,0,0,-0.5,0,0])\nb.data+=delta\nprint(b)",
+  "b=model.head[1].bias\ndelta=torch.tensor([-0.1,0,-0.3,0.3,0.3,0.3,0,0,0,-0.5,0,0])\nb.data+=delta\nprint(b)",
+  "conv=model.s1[0][0]\nw=conv.weight.data  # 16,3,3,3\na=0.5\nk1=torch.tensor([a/2,1-a,a/2])\ng=torch.outer(k1,k1)  # 3x3 blur\n# full convolution of each 3x3 kernel with g -> 5x5\nW=torch.zeros(16,3,5,5)\nfor i in range(3):\n    for j in range(3):\n        W[:,:,i:i+3,j:j+3]+=w*g[i,j]\nnew=nn.Conv2d(3,16,5,2,padding=2,bias=False)\nnew.weight.data=W\nmodel.s1[0][0]=new\nprint(W.shape, W.abs().sum().item(), w.abs().sum().item())",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__phone__agentrecal_r0/recal_v5.pt",
+   "layers": 78
+  },
+  "conv=model.s1[0][0]\nw=conv.weight.data  # 16,3,5,5\nk1=torch.tensor([0.25,0.5,0.25])\ng=torch.outer(k1,k1)\nW=torch.zeros(16,3,7,7)\nfor i in range(3):\n    for j in range(3):\n        W[:,:,i:i+5,j:j+5]+=w*g[i,j]\nnew=nn.Conv2d(3,16,7,2,padding=3,bias=False)\nnew.weight.data=W\nmodel.s1[0][0]=new\nprint(W.shape)",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__phone__agentrecal_r0/recal_v7.pt",
+   "layers": 78
+  },
+  "conv=model.s1[0][0]\nw=conv.weight.data\nk1=torch.tensor([0.25,0.5,0.25])\ng=torch.outer(k1,k1)\nn=w.shape[-1]\nW=torch.zeros(16,3,n+2,n+2)\nfor i in range(3):\n    for j in range(3):\n        W[:,:,i:i+n,j:j+n]+=w*g[i,j]\nnew=nn.Conv2d(3,16,n+2,2,padding=(n+2)//2,bias=False)\nnew.weight.data=W\nmodel.s1[0][0]=new\nprint(W.shape)",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__phone__agentrecal_r0/recal_v9.pt",
+   "layers": 78
+  },
+  "b=model.head[1].bias\nb.data+=torch.tensor([0,0,-0.2,0,-0.3,0,0,0,0,0,0,0])\nprint(b)",
+  "conv=model.s2[0].dw[0]\nprint(conv)\nw=conv.weight.data\nk1=torch.tensor([0.25,0.5,0.25]); g=torch.outer(k1,k1)\nn=w.shape[-1]\nW=torch.zeros(w.shape[0],1,n+2,n+2)\nfor i in range(3):\n    for j in range(3):\n        W[:,:,i:i+n,j:j+n]+=w*g[i,j]\nnew=nn.Conv2d(conv.in_channels,conv.out_channels,n+2,2,padding=(n+2)//2,groups=conv.groups,bias=False)\nnew.weight.data=W\nmodel.s2[0].dw[0]=new\nprint(new)",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__phone__agentrecal_r0/recal_v12.pt",
+   "layers": 78
+  },
+  "for st in [model.s3[0], model.s4[0]]:\n    conv=st.dw[0]\n    w=conv.weight.data\n    k1=torch.tensor([0.25,0.5,0.25]); g=torch.outer(k1,k1)\n    n=w.shape[-1]\n    W=torch.zeros(w.shape[0],1,n+2,n+2)\n    for i in range(3):\n        for j in range(3):\n            W[:,:,i:i+n,j:j+n]+=w*g[i,j]\n    new=nn.Conv2d(conv.in_channels,conv.out_channels,n+2,2,padding=(n+2)//2,groups=conv.groups,bias=False)\n    new.weight.data=W\n    st.dw[0]=new\n    print(new)",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__phone__agentrecal_r0/recal_v14.pt",
+   "layers": 78
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "group": "conv",
+  "rms_before": 0.7666720151901245,
+  "rms_median": 0.08694228529930115
+ },
+ "val_mds": 35.96858832663966,
+ "val_miou": 37.208061019346225,
+ "per_class_iou": {
+  "background": 94.46,
+  "crack": 15.75,
+  "spalling": 18.64,
+  "corrosion": 37.27,
+  "efflorescence": 30.11,
+  "vegetation": 49.73,
+  "control_point": 14.5
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 45.5551480672073,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 87,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 18.6,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 36.55192429642708,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "threshold": 0.5,
+ "recovered": false,
+ "wall_minutes": 1.0
+}

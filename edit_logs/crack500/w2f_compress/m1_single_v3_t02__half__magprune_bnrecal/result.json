@@ -1,0 +1,52 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.05,
+  "step": 0.05,
+  "gflops_before": 0.24528416,
+  "gflops_after": 0.112108672,
+  "params_m_after": 0.093065,
+  "errors": [],
+  "bn_recal": {
+   "applied": false,
+   "reason": "no BatchNorm layers"
+  }
+ },
+ "val_mds": 3.3976405564231524,
+ "val_miou": 1.8735208061880706,
+ "efficiency": {
+  "params_m": 0.093065,
+  "gflops": 0.112108672
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 74.96260218046456,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": 0.123,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 2.1,
+ "seconds_per_evaluation": 5.9,
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 0.4
+}

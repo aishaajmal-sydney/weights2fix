@@ -1,0 +1,35 @@
+{
+ "healthy_test_mds": 57.611328149782025,
+ "start_test_mds": 56.856592660126594,
+ "final_test_mds": 57.345459041148274,
+ "healthy_test_miou": 50.6802124760893,
+ "start_test_miou": 50.32709755230426,
+ "final_test_miou": 50.37947240330286,
+ "final_per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 47.93,
+  "building-non-flooded": 55.6,
+  "road-flooded": 33.66,
+  "road-non-flooded": 70.67,
+  "water": 57.88,
+  "tree": 74.46,
+  "vehicle": 40.03,
+  "pool": 41.86,
+  "grass": 81.7
+ },
+ "test_images": 2688,
+ "final_efficiency": {
+  "params_m": 1.866522,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "baseline:random_search",
+ "task": "repair",
+ "fault": {
+  "type": "noise",
+  "seed": 0,
+  "module": "s4.1.dw.0",
+  "detail": "Conv2d weights + Gaussian noise (0.5 x weight std)"
+ },
+ "threshold": 0.5
+}

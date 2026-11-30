@@ -1,0 +1,26 @@
+{
+ "healthy_test_mds": 92.28818128847679,
+ "start_test_mds": 84.80629846524269,
+ "final_test_mds": 92.33670123207189,
+ "healthy_test_miou": 80.9079381783422,
+ "start_test_miou": 48.61418090798405,
+ "final_test_miou": 81.06681460320786,
+ "final_per_class_iou": {
+  "background": 98.82,
+  "landslide": 63.31
+ },
+ "test_images": 277,
+ "final_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights set to 0"
+ },
+ "threshold": 0.5
+}

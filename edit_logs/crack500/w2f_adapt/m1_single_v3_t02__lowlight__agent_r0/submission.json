@@ -1,0 +1,16 @@
+{
+ "version": 10,
+ "explanation": "Version 10 is the best version found. On the dark, noisy validation images it scores 70.05 mDS, up from 64.33 for the original model (precision 73.3, recall 78.2). The weight edits that produced version 10 were made in session 1, and I can't see their details from this session, so I can't list them here. The model uses GroupNorm, so it has no BatchNorm running statistics that could be re-estimated for the new images.\n\nIn this session I tested one more change on top of version 10: lowering the final head bias by 0.3, from -7.67 to -7.97, which makes the model less likely to call a pixel a crack. It scored 70.02, essentially the same: precision went up slightly and recall went down. This suggests the decision threshold in version 10 is already close to the best setting, so I kept version 10.",
+ "edits": [
+  "model.head[2].bias.data -= 1.5",
+  "model.head[2].bias.data -= 4.5",
+  "model.head[2].bias.data.fill_(-9.17)",
+  "\nconv = model.stem[0][0]\nS = conv.weight.data.sum((2,3))\ndelta = torch.tensor([-1.39,-1.43,-1.42])\nconv.bias = nn.Parameter(-(S@delta)*0.5)\n",
+  "\nconv = model.stem[0][0]\nS = conv.weight.data.sum((2,3))\ndelta = torch.tensor([-1.39,-1.43,-1.42])\nconv.bias.data = -(S@delta)*0.3\n",
+  "\nconv = model.stem[0][0]\nS = conv.weight.data.sum((2,3))\ndelta = torch.tensor([-1.39,-1.43,-1.42])\nconv.bias.data = -(S@delta)*0.65\n",
+  "\nconv = model.stem[0][0]\nS = conv.weight.data.sum((2,3))\ndelta = torch.tensor([-1.39,-1.43,-1.42])\nconv.bias.data = -(S@delta)*0.55\nmodel.head[2].bias.data.fill_(-7.67)\n",
+  "model.up1.conv[0].weight.data[:, 12:] *= 1.4",
+  "model.up1.conv[0].weight.data[:, 12:] *= 1.5",
+  "model.up1.conv[0].weight.data[:, 12:] *= 1.5"
+ ]
+}

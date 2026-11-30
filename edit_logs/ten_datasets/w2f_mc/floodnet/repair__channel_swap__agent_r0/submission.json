@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "import math\nmods=dict(model.named_modules())\ndef corr(a,b):\n    a=a-a.mean(); b=b-b.mean(); return ((a*b).sum()/(a.norm()*b.norm()+1e-12)).item()\ndef relu_mean(bnm):\n    g,b=bnm.weight.detach(),bnm.bias.detach(); z=b/g\n    return g*(z*0.5*(1+torch.erf(z/math.sqrt(2)))+torch.exp(-z**2/2)/math.sqrt(2*math.pi))\nmu_dw=relu_mean(mods['s2.0.dw.1']); P=mods['s2.0.proj.0'].weight.detach().flatten(1)\nprint('proj consistency', corr(P@mu_dw, mods['s2.0.proj.1'].running_mean))\nmu=relu_mean(mods['s2.0.expand.1']); conv=mods['s2.0.dw.0']; W=conv.weight.detach().clone(); s=W.flatten(1).sum(1); rm=mods['s2.0.dw.1'].running_mean\nt=rm/mu\nit=torch.argsort(t); isr=torch.argsort(s)\nperm=torch.empty(64,dtype=torch.long); perm[it]=isr\nconv.weight.data=W[perm].clone()\ns2=conv.weight.flatten(1).sum(1)\nprint('new corr', corr(s2*mu, rm))\nprint('rv corr', corr(conv.weight.flatten(1).norm(dim=1)**2*mods['s2.0.expand.1'].weight**2, mods['s2.0.dw.1'].running_var))"
+ ],
+ "auto": true
+}

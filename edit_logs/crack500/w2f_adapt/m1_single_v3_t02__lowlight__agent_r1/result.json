@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 10,
+ "auto_submitted": false,
+ "explanation": "Version 10 is the best version I found: validation mDS 69.21 on the dark, low-contrast, noisy images, up from 64.33 for the model as given (precision 71.1, recall 80.1). It came from edits made in the previous session. I can't see the details of those edits from this session, so I'm not describing them here.\n\nIn this session I only checked whether moving the decision threshold would help further. Precision was lower than recall, so I lowered the output layer's bias, which is currently -8. Lowering it by 0.3 left mDS at 69.21; precision and recall moved slightly in opposite directions. Lowering it by 1.5 dropped mDS to 68.98. So version 10's threshold already looks about right, and I'm submitting version 10 unchanged.",
+ "val_mds": 69.16086511938647,
+ "val_miou": 55.89496032452465,
+ "efficiency": {
+  "params_m": 0.157123,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 29,
+ "replay_note": null,
+ "llm_cost_usd": 0.7692521999999999,
+ "tokens": {
+  "input": 72,
+  "output": 13800,
+  "cache_write": 53196,
+  "cache_read": 1134921
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.70632267215262,
+ "start_val_mds": 64.70632267215262,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 74.96260218046456,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 16.0,
+ "seconds_per_evaluation": 70.0,
+ "start_val_search_mds": 64.33099892715305,
+ "start_val_check_mds": 65.08164641715217,
+ "val_search_mds": 69.20611297123364,
+ "val_check_mds": 69.1156172675393,
+ "recovered": false,
+ "wall_minutes": 38.0
+}

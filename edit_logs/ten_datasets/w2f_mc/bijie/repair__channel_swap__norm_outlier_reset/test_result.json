@@ -1,0 +1,26 @@
+{
+ "healthy_test_mds": 92.28818128847679,
+ "start_test_mds": 78.35395873795406,
+ "final_test_mds": 82.64528469452415,
+ "healthy_test_miou": 80.9079381783422,
+ "start_test_miou": 63.81338778347405,
+ "final_test_miou": 58.25121556980305,
+ "final_per_class_iou": {
+  "background": 97.57,
+  "landslide": 18.93
+ },
+ "test_images": 277,
+ "final_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "threshold": 0.5
+}

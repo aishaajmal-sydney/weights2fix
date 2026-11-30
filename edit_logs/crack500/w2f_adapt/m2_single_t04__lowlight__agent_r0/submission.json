@@ -1,0 +1,9 @@
+{
+ "version": 3,
+ "explanation": "Version 3 scores 73.13 mDS on the dark, noisy images, up from 63.37 for the original model. Nearly all of that gain comes from the session-1 edit, which I can no longer see in detail. When I reverted to that best model, the tool reported it as version 1, and it re-scored 73.07 (precision 75.3, recall 82.6).\n\nIn this session my only change was lowering the output-layer bias by 1.0 in total (from -4.96 to about -5.96). That makes the model slightly stricter about calling a pixel a crack. The effect was within noise: precision went to 76.2, recall to 81.6, and mDS moved from 73.07 to 73.13.\n\nThe first layer's GroupNorm normalises each image, so overall brightness and contrast largely cancel out there. That leaves sensor noise as the most likely remaining problem, but I didn't test this.\n\nThe error profile shows where it still fails: only 48.7% of thin-crack pixels are found, 16.7% of the 366 cracks are missed entirely, and 3 images still score Dice 0. I stopped at 31 of 50 evaluations because the threshold change made little difference.",
+ "edits": [
+  "\ns=1.3; r=2; hb=-4.5\nw=model.stem[0][0].weight.data.clone()\nk=2*r+1\nx=torch.arange(-r,r+1).float(); g=torch.exp(-x**2/(2*s*s)); g=g/g.sum(); g2=g[:,None]*g[None,:]\nK=3+k-1\nnw=torch.zeros(6,3,K,K)\nfor i in range(3):\n  for j in range(3):\n    nw[:,:,i:i+k,j:j+k]+=w[:,:,i:i+1,j:j+1]*g2\nnewc=nn.Conv2d(3,6,K,2,(K-1)//2,bias=True)\nnewc.weight.data=nw\nnewc.bias.data=(w.sum((2,3))*1.4).sum(1)\nmodel.stem[0][0]=newc\nmodel.head.bias.data+=hb\n",
+  "print(model.head.bias.data); model.head.bias.data -= 0.2",
+  "model.head.bias.data -= 0.8"
+ ]
+}

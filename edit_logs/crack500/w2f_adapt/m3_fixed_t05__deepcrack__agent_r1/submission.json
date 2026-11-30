@@ -1,0 +1,14 @@
+{
+ "version": 8,
+ "explanation": "The model I submitted (version 8) scores 70.87 mDS on the DeepCrack validation images, up from 65.76. Precision went from 57.0 to 72.4 and recall from 91.0 to 80.7. Most of the edits I tried only moved the decision threshold, so mDS levelled off at about 70.9.\n\n**What was wrong.** On the new images the model draws cracks too wide. Precision was 57% against 91% recall, more than half of all errors were within 2 px of a crack edge, and the DeepCrack labels are very thin. The activation stats explained why my first fix failed: the final logits are on the order of hundreds (mean about \u2212414, std about 207 on 4 images). A \u22121 change to the head bias did almost nothing (65.84).\n\n**Changes, in order of effect:**\n1. **Head bias.** Moving it from \u22120.24 to \u221280.24 shifts the threshold and gave 68.84. Shifts of \u221250 and \u2212120 were worse (68.61 and 66.85).\n2. **High-resolution skip in the last decoder stage (`u1.proj.0`).** The upsampled decoder features have a std of about 5.6, while the 1/2-resolution skip features (`d1.act`) have a std of about 0.56. So the coarse path dominates and blurs the edges. Multiplying the skip-input weight columns (input channels 32\u201347) by 4 and re-tuning the head bias to \u221230.24 gave 70.39. Doubling them gave 69.87 and multiplying by 8 was worse.\n3. **Same change one stage earlier (`u2.proj.0`).** Doubling the 1/4-resolution skip columns (input channels 64\u201395) gave 70.87. Factors of 1.5 and 4 were both worse (69.94 and 68.47).\n\n**Tried and dropped:**\n- Scaling the last two decoder residual scalars (`r1`/`r2` alpha) and lowering the context-gate bias: these acted mostly as threshold shifts and did not beat version 8.\n- Re-tuning the head bias around version 8: \u221215, \u221225 and \u221245 gave 70.27, 70.83 and 69.80, so the curve is flat near \u221230.\n\n**Remaining failures.** These look like recognition errors that weight edits can't fix:\n- Two images with a large cement bag in the frame score Dice 0. The bag is marked as crack and the faint real crack is missed.\n- Wide expansion joints and stains are detected as cracks.\n- Many faint thin cracks are still missed (34.9% of cracks missed, as of the bias-only step).\n\nAll the numbers above come from the same 150 labelled validation images used for every tuning step. The final score is therefore likely a bit optimistic for new DeepCrack images.",
+ "edits": [
+  "model.head.bias.data -= 1.0",
+  "model.head.bias.data[:] = -0.24 - 50",
+  "model.head.bias.data[:] = -0.24 - 120",
+  "model.head.bias.data[:] = -0.24 - 80",
+  "model.u1.proj[0].weight.data[:,32:] *= 2.0",
+  "model.head.bias.data[:] = -50.24",
+  "model.u1.proj[0].weight.data[:,32:] *= 2.0\nmodel.head.bias.data[:] = -30.24",
+  "model.u2.proj[0].weight.data[:,64:] *= 2.0"
+ ]
+}

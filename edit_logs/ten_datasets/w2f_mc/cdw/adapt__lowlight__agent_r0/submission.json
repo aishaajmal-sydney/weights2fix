@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nmu = torch.tensor([0.485,0.456,0.406]); sd = torch.tensor([0.229,0.224,0.225])\ndark_norm = torch.tensor([-1.5356,-1.4843,-1.3075])\nmd = dark_norm*sd+mu\nprint(md)\ns = 2.0; mt = md*(0.35/md.mean())\nprint(mt)\nt = (s*(mu-md) + mt - mu)/sd\nconv = model.s1[0][0]; bn = model.s1[0][1]\nW = conv.weight.data\noff = (W.sum(dim=(2,3)) * t[None,:]).sum(1)\nconv.weight.data.mul_(s)\nbn.running_mean.data.sub_(off)\n"
+ ],
+ "auto": true
+}

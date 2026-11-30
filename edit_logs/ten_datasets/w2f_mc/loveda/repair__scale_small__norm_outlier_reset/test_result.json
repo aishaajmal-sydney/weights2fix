@@ -1,0 +1,32 @@
+{
+ "healthy_test_mds": 36.267039358414834,
+ "start_test_mds": 31.494962655411367,
+ "final_test_mds": 30.762719592562686,
+ "healthy_test_miou": 42.31708708848764,
+ "start_test_miou": 38.473088650516345,
+ "final_test_miou": 36.37981635546191,
+ "final_per_class_iou": {
+  "background": 46.15,
+  "building": 35.56,
+  "road": 32.93,
+  "water": 52.7,
+  "barren": 12.5,
+  "forest": 31.19,
+  "agriculture": 43.63
+ },
+ "test_images": 1669,
+ "final_efficiency": {
+  "params_m": 1.866471,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "threshold": 0.5
+}

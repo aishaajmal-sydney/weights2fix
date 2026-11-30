@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every layer's statistics and found one clear outlier: the BatchNorm running statistics in s5.1.expand.1. Every channel's running_mean sat at about 3.0 (spread only \u00b10.05), and running_var averaged about 110. In every other expand BN in the network the running_mean is close to 0 and the running_var is about 1\u20133. The conv weights feeding this BN looked normal, so the corruption was in these stored statistics: a constant +3 added to the mean and the variance blown up by roughly 100\u00d7.\n\nFix (version 1): subtract 3.0 from running_mean and divide running_var by 100. That brings the variance to about 1.1, in line with similar layers (s4.1.expand gets the same kind of input and has a variance of about 1.07). The \u00d7100 factor is my estimate; I didn't try other values because this one already matched the target.\n\nResult: validation mDS is 64.77 and mIoU is 66.12, exactly the delivered score (it was 63.20 when damaged). Only one evaluation was used.\n\nThe final head BN (head.0.1.1) has weights around 2, about twice most other BNs. I left it alone because a final layer can plausibly train to that scale, and the score came back fully without changing it.",
+ "edits": [
+  "bn=model.s5[1].expand[1]\nbn.running_mean -= 3.0\nbn.running_var /= 100.0\nprint(bn.running_mean.mean(), bn.running_var.mean())"
+ ]
+}

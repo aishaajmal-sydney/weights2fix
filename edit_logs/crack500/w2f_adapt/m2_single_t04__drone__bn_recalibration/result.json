@@ -1,0 +1,46 @@
+{
+ "method": "baseline:bn_recalibration",
+ "info": {
+  "applied": false,
+  "reason": "no BatchNorm layers"
+ },
+ "val_mds": 73.73763187841985,
+ "val_miou": 60.68695026336115,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 73.73763187841985,
+ "start_val_mds": 73.73763187841985,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": "bn_recalibration",
+ "shift": "drone",
+ "data_config": null,
+ "source_val_mds": 75.64151452150537,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 18.0,
+ "seconds_per_evaluation": 76.1,
+ "start_val_search_mds": 73.80317442226045,
+ "start_val_check_mds": 73.67208933457923,
+ "threshold": 0.5,
+ "val_search_mds": 73.80317442226045,
+ "val_check_mds": 73.67208933457923,
+ "recovered": false,
+ "wall_minutes": 12.9
+}

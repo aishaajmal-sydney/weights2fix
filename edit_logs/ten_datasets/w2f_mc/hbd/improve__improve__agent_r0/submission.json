@@ -1,0 +1,18 @@
+{
+ "version": 12,
+ "explanation": "I raised validation mDS from 53.29 to 56.11 (+2.8). mIoU went from 30.5 to 31.68. All changes are in the last layer (the 16\u219212 classifier, head.1); the backbone and decoder are untouched.\n\n**What I found:** I saw nothing broken. Every BatchNorm output had roughly unit variance, there were no NaNs or dead channels, and the logits looked normal. The losses came from the metric. mDS averages Dice over every class that appears in an image's label *or* its prediction, so each class predicted in an image where it doesn't belong adds a Dice of 0. The error profile showed many of these false alarms: Door in 13 images, Window in 9, Ceiling and Floor in 5 each, and CurtainWall in 3 (which was also almost never right: recall 3%). Six rare classes (Column, Beam, Opening, Roof, Lift, and largely CurtainWall) were never or almost never predicted. Raising Column's bias by +1 just added false alarms and cut mDS to 50.45, so I didn't push any of them.\n\n**Changes:**\n1. **Class biases, tuned one at a time with evaluations.**\n   - Door \u22121.4: false-alarm images fell from 13 to 8, and Door IoU rose from 61.6 to 67.5.\n   - Window \u22120.5\n   - Ceiling \u22120.5\n   - Floor \u22121.0: Floor IoU rose from 77.9 to 83.9.\n   - CurtainWall \u22121.0: removes its almost entirely wrong predictions.\n   - Background +0.3: a small gain.\n   - I tested Wall at both \u22120.3 and +0.3, and further cuts to Floor, Ceiling, Window and Door. All were worse, so I kept the values above. Together the bias changes took mDS to 55.80.\n2. **Smoothing the class scores.** I replaced the 1\u00d71 classifier with a 5\u00d75 convolution that applies the same weights averaged over a 5\u00d75 window, with edge-replicating padding. This removes small speckles of wrong classes. It added +0.31 mDS. Larger windows (7\u00d77, and a wider 9\u00d79 dilated version) were worse. The cost is about 4k more parameters and about 0.7 more GFLOPs.\n\n**Caveats:**\n- All these settings were chosen on the same 50 validation images the score is reported on, so some of the gain is probably fitted to this set and may not fully carry over to new images. The smoothing step is the most exposed to this: its +0.31 is small, and the 7\u00d77 version scored only slightly lower.\n- Most of the improvement comes from predicting fewer classes where they don't belong. It does not come from better recognition: the six rare classes are still never predicted, and fixing that would need retraining.",
+ "edits": [
+  "model.head[1].bias.data[0]+=0.3",
+  "model.head[1].bias.data[5]+=1.0",
+  "model.head[1].bias.data[5]-=1.0\nmodel.head[1].bias.data[9]-=1.0",
+  "model.head[1].bias.data[4]-=0.4",
+  "model.head[1].bias.data[4]-=0.4",
+  "model.head[1].bias.data[4]-=0.6",
+  "model.head[1].bias.data[2]-=0.5",
+  "model.head[1].bias.data[3]-=0.5",
+  "model.head[1].bias.data[6]-=0.5",
+  "model.head[1].bias.data[6]-=0.5",
+  "old=model.head[1]\nk=5;d=1\nnew=nn.Conv2d(16,12,k,padding=d*(k//2),dilation=d,padding_mode='replicate')\nnew.weight.data=(old.weight.data/(k*k)).repeat(1,1,k,k)\nnew.bias.data=old.bias.data.clone()\nnew.bias.data[4]+=0.3\nmodel.head[1]=new",
+  "model.head[1].bias.data[4]-=0.3\nprint(model.head[1].bias.data)"
+ ]
+}

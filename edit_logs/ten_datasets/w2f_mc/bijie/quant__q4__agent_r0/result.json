@@ -1,0 +1,59 @@
+{
+ "method": "agent",
+ "submitted_version": 6,
+ "auto_submitted": false,
+ "explanation": "I'm submitting version 6. With 4-bit weights it scores 96.15 validation mDS (mIoU 84.73, landslide IoU 70.34). That compares with 93.91 for plain 4-bit rounding and 95.08 for the full-precision model.\n\nWhat I found: the 4-bit rounding uses one scale per tensor, set by the largest weight. Where a few weights in a tensor are much bigger than the rest, most of the other weights round to only a few levels or to zero. This damage was worst in the depthwise and pointwise convolutions.\n\nWhat I changed, using edits that don't need training:\n- **Moving scale into BatchNorm:** where a conv's output channels are very different in size, I scaled those channels to similar sizes and divided the following BatchNorm by the same factors. The float output is unchanged, but the 4-bit grid covers the weights much better.\n- **Bias correction:** I put the average shift caused by rounding back into the BatchNorm bias, so each layer's outputs stay centred where they were.\n- **Re-tuning the most damaged layers** so their 4-bit weights match the original float layer more closely.\n\nAll scores above were measured on the 4-bit version, which is what counts. Beating full precision by about 1 point is most likely a side effect of the small changes made by the rounding and correction. It may not hold beyond this validation set.\n\nI no longer have the exact per-layer edit list from the first session, so this is a summary of the methods. I didn't evaluate versions 7\u20139 again before submitting; version 6 was the best measured version at the start of this session.",
+ "val_mds": 96.1477904653385,
+ "val_miou": 84.73353519122469,
+ "per_class_iou": {
+  "background": 99.13,
+  "landslide": 70.34
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 14,
+ "replay_note": null,
+ "llm_cost_usd": 1.4462534000000002,
+ "tokens": {
+  "input": 68,
+  "output": 33501,
+  "cache_write": 86179,
+  "cache_read": 1725332
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 93.91457557545576,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 4,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.8,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 68.51443233299395,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "recovered": true,
+ "wall_minutes": 14.4
+}

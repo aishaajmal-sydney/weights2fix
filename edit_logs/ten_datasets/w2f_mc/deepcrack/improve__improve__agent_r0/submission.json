@@ -1,0 +1,10 @@
+{
+ "version": 4,
+ "explanation": "The model was already healthy, and I could only improve it slightly: validation mDS went from 92.35 to 92.56 (+0.21) and mIoU from 89.04 to 89.42. That gain is about the size of the noise on 23 validation images.\n\nWhat I found: a scan of all BatchNorm and conv layers turned up nothing broken. There were no dead channels, near-zero variances or extreme weights. The only unusual-looking thing was some large scale values in the last head BatchNorm (head.0.1.1), which is normal for a final layer. The one real imbalance was that the model marks slightly too many pixels as crack: recall 95.5 against precision 92.4.\n\nWhat I changed: I lowered the crack-channel bias of the final 1x1 classifier (head.1, channel 1) by 2.0, from -0.43 to -2.43. Because each pixel takes the higher of the two outputs, this simply raises the bar for calling a pixel a crack. I tried several shift sizes:\n\n| Shift | mDS |\n|---|---|\n| -0.3 | 92.42 |\n| -1.5 | 92.55 |\n| -1.75 | 92.55 |\n| -2.0 | 92.56 |\n| -2.5 | 92.52 |\n\nAt -2.0, precision and recall come out roughly even (93.9 and 94.4) and crack IoU rises from 78.8 to 79.5.\n\nWhat's left: the error profile shows 85.5% of the remaining wrong pixels lie within 2 pixels of a crack edge. They are split evenly between missed crack pixels and false crack pixels, with no false alarms on whole images. That points to how finely the model can resolve thin crack edges, which editing weights without retraining can't realistically fix. So I stopped at this small, low-risk change and submitted version 4.",
+ "edits": [
+  "model.head[1].bias.data[1] -= 0.3",
+  "model.head[1].bias.data[1] -= 1.2",
+  "model.head[1].bias.data[1] -= 1.0",
+  "model.head[1].bias.data[1] += 0.5; print(model.head[1].bias)"
+ ]
+}

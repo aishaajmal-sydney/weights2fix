@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The GroupNorm affine weight (gamma) of dec.0.1 had been multiplied by about 3: all 32 channels sat between 2.88 and 3.20, while every comparable norm layer is around 1.0. I divided it by 3.0, which brings its mean to 1.014. Validation mDS goes back to 75.64, the delivered score. dec.3.1 also has large gammas, but they are uneven, with one channel near 1, so they look like trained values and I left them unchanged.",
+ "val_mds": 75.64151452150537,
+ "val_miou": 63.26795366131562,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.10189480000000001,
+ "tokens": {
+  "input": 12,
+  "output": 1319,
+  "cache_write": 13465,
+  "cache_read": 40709
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "dec.0.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 74.18614762182617,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.9,
+ "seconds_per_evaluation": 23.9,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.1
+}

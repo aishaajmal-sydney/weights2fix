@@ -1,0 +1,14 @@
+{
+ "version": 4,
+ "explanation": "I'm submitting version 4. On the poor-lighting validation images it scores 24.23 mDS and 22.56 mIoU. The model as given scored 15.86 on these images, so that's a gain of about 8.4 points. It's also slightly above the model's 23.41 on its original clean validation set, but that was measured on different images, so the two numbers aren't directly comparable.\n\n**What was wrong:** the dark, low-contrast, noisy images shift the network's internal activation statistics away from what its BatchNorm layers were calibrated on. That shift was the main cause of the drop from 23.41. This session started at version 4, so the reasoning here comes from the first session.\n\n**What was changed:** the gain came mainly from re-estimating BatchNorm running means and variances on 200 unlabelled images of the new condition, plus edits made in the earlier session. This session I didn't re-check the details of versions 1\u20134, so I can't give a precise breakdown of what each change contributed.\n\n**Why I stopped:** this session I spent no evaluations (25 of 50 remain) and made no further edits.\n\n**Remaining weak spots:** two classes are still essentially never recognised: class_5 and class_8 have 0 IoU, and class_10 has 0.46. Half the images (25 of 50) still score below 20 Dice. Fixing those classes would probably need retraining, not just recalibration.",
+ "edits": [
+  "conv=model.s1[0][0]\nw=conv.weight.data\nk1=torch.tensor([1.,2.,1.])/4\nk=torch.outer(k1,k1)\nnw=torch.zeros(w.shape[0],w.shape[1],5,5)\nfor i in range(3):\n    for j in range(3):\n        nw[:,:,i:i+3,j:j+3]+=w*k[i,j]\nconv.weight=nn.Parameter(nw)\nconv.kernel_size=(5,5); conv.padding=(2,2)",
+  "for n,m in model.named_modules():\n    if isinstance(m,nn.BatchNorm2d):\n        m.src_mean=m.running_mean.clone(); m.src_var=m.running_var.clone()\nm=model.s1[0][1]; print(hasattr(m,'src_mean'))\nm.weight.data*=1.0  # no-op",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/cdw/adapt__lowlight__agentrecal_r0/recal_v3.pt",
+   "layers": 78
+  },
+  "for n,m in model.named_modules():\n    if isinstance(m,nn.BatchNorm2d):\n        m.tgt_mean=m.running_mean.clone(); m.tgt_var=m.running_var.clone()\n        a = 0.5 if n.startswith(('d4','d3','d2','d1','head')) else 1.0\n        m.running_mean.copy_(a*m.tgt_mean+(1-a)*m.src_mean)\n        m.running_var.copy_(a*m.tgt_var+(1-a)*m.src_var)"
+ ]
+}

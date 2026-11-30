@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 4,
+ "auto_submitted": false,
+ "explanation": "I submitted version 4. It scores 76.06 mDS against 76.03 for the original. That +0.03 is within noise, so in practice the model is essentially unchanged and I didn't find a real improvement.\n\nThe only change in version 4 is in decoder block r2: I scaled its residual scalar alpha by 0.6 (0.0717 \u2192 0.043). Precision rose from 80.2 to 80.56 and recall fell from 81.49 to 81.13.\n\nWhat I tried this session, all on the validation set:\n- **Output threshold:** I moved the head bias by +0.3, +3.0 and \u22123.0. Scores were 76.01\u201376.03. The logits are so far from the cutoff that the threshold has almost no effect.\n- **Decoder scalars:**\n  - r1 alpha \u00d71.25 changed nothing; setting it to 0 dropped the score to 74.57.\n  - r2 alpha: \u00d71.5 gave 75.85, \u00d70.6 gave 76.06, \u00d70.3 gave 75.74.\n- **Encoder scalars:** e2 alphas \u00d71.5 gave 75.48 and \u00d70.7 gave 75.71. Scaling the e3 residual GroupNorm gammas \u00d71.2 gave 75.88 and \u00d70.85 gave 76.03.\n- **Context gate:** shifting the strip-pool output bias by +0.5 (on top of version 4) gave 76.04.\n\nThe error profile shows where the remaining errors are:\n- Missed cracks: 14.8% of cracks are missed entirely, and recall on thin cracks is 57.5%.\n- Boundary errors: 42.3% of wrong pixels lie within 2 px of a crack edge.\n\nNone of the scalar edits recover these misses. The trained weights sit at or very near a local optimum along every axis I tested, so I don't expect meaningful further gains from hand-editing weights without retraining.",
+ "val_mds": 75.56387449728643,
+ "val_miou": 62.92812270458845,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 39,
+ "llm_cost_usd": 1.0843178,
+ "tokens": {
+  "input": 102,
+  "output": 21062,
+  "cache_write": 76262,
+  "cache_read": 1406799
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 75.5689334699217,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 7.8,
+ "seconds_per_evaluation": 132.9,
+ "start_val_search_mds": 76.02778335416896,
+ "start_val_check_mds": 75.11008358567445,
+ "val_search_mds": 76.0625884353217,
+ "val_check_mds": 75.06516055925117,
+ "recovered": false,
+ "wall_minutes": 52.8
+}

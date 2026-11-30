@@ -1,0 +1,135 @@
+# ---------------------------------------------------------------
+# 'No GPU limit' variant (Elyas, 4 Nov): identical to experiment.yaml except the search budget is
+# raised 4x (96 GPU-h, 120 runs, 120M tokens, 320 model checks, 240 sessions) as a SAFETY CEILING.
+# The agents may stop earlier (finish_search / no progress). Use with --out results/trials_nolimit.
+# ---------------------------------------------------------------
+# ---------------------------------------------------------------
+# Experiment configuration. The SAME file is used for every
+# condition (optuna, random, single, fixed, meta).
+# Protocol follows Chen et al. (PoolingCrack / VM-UNet papers):
+# only the MODEL may differ between approaches.
+# ---------------------------------------------------------------
+
+data:
+  dataset: crack500
+  data_root: data/CRACK500   # folder containing train.txt etc.
+  train_list: train.txt       # "image mask" per line, paths relative to data_root
+  val_list: val.txt           # used by agents to compare designs (not used for training)
+  test_list: test.txt         # HIDDEN: only eval_hidden/ reads this
+
+# Fixed training protocol (identical for every model, as in the paper)
+protocol:
+  image_size: 448
+  loss: dice
+  optimizer: adam
+  lr: 5.0e-5
+  batch_size: 2
+  epochs: 80                  # full training (final evaluation). Agents may use fewer during search.
+  augment: [color_jitter, hflip]
+  threshold: 0.5              # sigmoid threshold for mDS / mIoU
+  amp: true                   # mixed precision (implementation detail; report it)
+  final_checkpoint: last      # "last" epoch or "best_val"
+
+# Reference results to beat (Chen et al. 2024, Table 2 / Fig. 6, RTX 3090 Ti).
+# Replace efficiency numbers with values re-measured on YOUR GPU once PoolingCrack is re-run.
+reference:
+  name: PoolingCrack
+  mds: 70.6
+  miou: 56.4
+  params_m: 32
+  gflops: 27
+  latency_ms: 20
+  others:
+    VM-UNet:      {mds: 70.3, miou: 56.0, params_m: 27, gflops: 16, latency_ms: 16}
+    SegFormer-B5: {mds: 70.7, miou: 56.5, params_m: 85, gflops: 82, latency_ms: 36}
+    UNet-EB7:     {mds: 69.9, miou: 55.7, params_m: 67, gflops: 30, latency_ms: 32}
+
+budget:
+  gpu_hours: 96.0              # search budget per trial (1 trial per approach per dataset)
+  max_runs: 120                 # max training runs per trial
+  per_run_max_hours: 3.0
+  min_run_minutes: 5
+  wall_hours: null             # wall-clock limit per trial, e.g. 6 ("return the model in a few hours"); null = none
+  llm_token_cap: 120000000      # total tokens per trial (null = no cap)
+  max_profile_calls: 320        # check_model calls per trial (cheap, not charged as runs)
+  max_literature_calls: 20     # search_literature calls per trial (web search, costs tokens)
+
+llm:
+  model: claude-opus-5-5
+  max_tokens: 16000
+  thinking: adaptive
+  max_retries: 5
+  price_per_mtok: {input: 4.0, output: 20.0, cache_write: 5.0, cache_read: 0.20}
+  credit_wait_hours: 48         # if the API credit runs out, agents wait (checking every 10 min) instead of crashing
+  cache_conversation: true     # cache each agent's growing conversation (cost only; added for v3 and later
+                               # runs; earlier single/fixed v1/v2 searches were run without it)
+
+agents:
+  allow_custom_models: true    # agents may write their own PyTorch model code
+  require_custom_models: true  # every agent run must train an agent-written architecture
+                               # (design -> test -> improve). Optuna is unaffected.
+  custom_model_policy: own_architecture   # own_architecture | pretrained_backbones | any
+                               # own_architecture: built from basic PyTorch layers only, no ready-made
+                               # architecture libraries (smp, timm, torchvision.models), trained from scratch
+  allow_literature: true       # literature search via the Claude API web-search tool
+  max_turns_per_invocation: 30
+  max_invocations: 240
+  max_rounds: 40
+  stagnation_rounds: 2
+
+# Final-selection rule (fixed team v3 and single agent v3): from the frozen briefs.
+selection:
+  tie_band_mds: {edge: 1.0, gpu: 0.3}      # allowed accuracy trade-off, judged against the BEST eligible candidate
+  tie_band_mds_default: 0.5
+  hard_limits:
+    edge: {params_m: 5.0, gflops: 8.0, latency_ms: 10.0}
+    gpu: {}
+
+# Fixed team v3 (eight agents, Elyas's design)
+team_v3:
+  critique: true               # one critique round after each independent drafting round
+  max_repair_rounds: 2         # verifier failure -> author repairs -> re-verify (at most this many repairs)
+  critique_turns: 6
+  verifier_turns: 10
+  analyst_turns: 10            # automatic analyst report after every run
+
+meta:
+  max_agents: 8
+  reviewer: true               # meta-level reviewer checks each team design and audits work at checkpoints
+  max_review_rounds: 1         # times the meta-agent must answer reviewer feedback per design
+  require_literature_reviewer: true   # every meta-designed team must include a literature reviewer
+  redesign_checkpoints: [0.4, 0.7]
+  max_spec_attempts: 3
+  archive_path: null
+
+training:
+  num_workers: 4
+
+# Where training runs. On Gadi the agents run in a PERSISTENT SESSION (it has internet for the
+# Claude API) and every training run is submitted as a PBS GPU job (GPU nodes have no internet).
+# Use "local" on a machine that has both a GPU and internet.
+execution:
+  backend: pbs                 # local | pbs
+  pbs:
+    project: sn11
+    queue: gpuvolta
+    ngpus: 1
+    ncpus: 12
+    mem: 48GB
+    storage: scratch/sn11
+    poll_seconds: 30
+    max_queue_hours: 24        # cancel a run (not charged, not counted) if it waits longer than this
+    setup:
+      - module load python3/3.11.7
+      - source venv/bin/activate
+      - export TORCH_HOME=cache/torch HF_HOME=cache/hf HF_HUB_OFFLINE=1
+
+evaluation:
+  final_seeds: [0, 1, 2]
+
+smoke:
+  limit_train: 16
+  limit_val: 8
+  epochs: 1
+  gpu_hours: 0.3
+  max_runs: 3

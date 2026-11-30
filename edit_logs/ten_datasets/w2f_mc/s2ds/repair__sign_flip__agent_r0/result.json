@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The damage was a sign flip of the depthwise 3x3 kernel in s2.0.dw.0. I negated it back, and validation mDS went from 27.38 to 64.77, the same score the model had when delivered (mIoU 66.12).\n\nHow I found it: every weight and activation statistic looked normal, and two first guesses failed. Swapping the input channels from RGB to BGR didn't help, and neither did halving head.0.1.1. The useful check was a consistency test between neighbouring layers, worked out from the weights alone. For each depthwise conv, I estimated the mean of its input from the previous BatchNorm, assuming a normal distribution passed through the ReLU (mean = bias, spread = |gamma|). Multiplying by the sum of each channel's kernel gives a predicted value for each channel's stored running_mean. For every depthwise conv in the network, the predicted and stored values correlated at about +0.96 to +1.00. The one exception was s2.0.dw, where the correlation was -0.999, a clear sign that its kernel had been negated.\n\nThis fits what the damaged model did: it still outlined defect regions in roughly the right places but gave them the wrong classes, mostly background or efflorescence. That is what you would expect if one early feature map is inverted relative to its BatchNorm statistics. After the fix, per-class IoU is background 96.4, crack 46.3, spalling 53.1, corrosion 70.2, efflorescence 55.9, vegetation 64.1 and control_point 76.8.",
+ "val_mds": 64.76889221447529,
+ "val_miou": 66.11800675176207,
+ "per_class_iou": {
+  "background": 96.42,
+  "crack": 46.31,
+  "spalling": 53.07,
+  "corrosion": 70.15,
+  "efflorescence": 55.9,
+  "vegetation": 64.14,
+  "control_point": 76.83
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 7,
+ "replay_note": null,
+ "llm_cost_usd": 0.7873443999999999,
+ "tokens": {
+  "input": 38,
+  "output": 8859,
+  "cache_write": 80631,
+  "cache_read": 1034287
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 27.379802890918253,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.8,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 15.609763786227596,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 9.3
+}

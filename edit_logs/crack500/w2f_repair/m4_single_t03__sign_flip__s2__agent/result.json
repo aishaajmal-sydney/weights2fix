@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: the activation stats showed BatchNorm outputs much larger than they should be starting right after the stem, and the final logits were very negative (mean about -20), so the model predicted almost no crack pixels. Weight statistics alone looked normal: init-like scales, no NaNs, no clipping, sensible BN parameters. So I checked each BatchNorm's stored running_mean against weights only. For each conv layer, I took the output of the previous BN (assumed Gaussian with mean = its bias and spread = its weight) and estimated the mean after ReLU. Passing that through the conv weights gives a predicted mean per channel, which should match the next BN's stored running_mean. Every layer agreed (correlation 0.85\u20131.0) except s2.0.expand, where the correlation was exactly -1.000. That means the weights of the 1x1 conv s2.0.expand.0 had been sign-flipped: they no longer matched the BN statistics they were trained with. The other ReLU-free conv\u2192BN layers (all other expand convs, SE-gated projections, the decoder 1x1 projections and the head's final conv) weren't covered by this check, so the final test is the evaluation. Fix: I negated s2.0.expand.0.weight, a single change. Result: validation mDS 74.51, exactly the delivered score (mIoU 61.76, precision 77.63, recall 81.11).",
+ "val_mds": 74.51147808095955,
+ "val_miou": 61.76297636363412,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 2,
+ "llm_cost_usd": 0.7501196,
+ "tokens": {
+  "input": 28,
+  "output": 9563,
+  "cache_write": 83416,
+  "cache_read": 708338
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 2,
+  "module": "s2.0.expand.0",
+  "detail": "weights negated"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 0.04750605625440094,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 7.0,
+ "seconds_per_evaluation": 192.0,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 15.9
+}

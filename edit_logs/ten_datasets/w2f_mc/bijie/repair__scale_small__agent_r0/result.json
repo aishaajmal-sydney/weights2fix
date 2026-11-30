@@ -1,0 +1,65 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Scanned every layer. Only one stood out: the BatchNorm affine weight (gamma) of the decoder's depthwise conv d2.dw.1. All 32 of its channels were about 3.0 (range 2.68\u20133.28), while every other BN gamma in the network sits near 1.0 (std about 0.02). That uniform tripling amplified the d2 depthwise branch and wrecked the decoder output. I divided d2.dw[1].weight by 3, leaving bias and running stats alone. Validation mDS went from 45.55 to 95.08, the delivered score (mIoU 84.61, landslide IoU 70.08).",
+ "val_mds": 95.08279697029224,
+ "val_miou": 84.61055977649187,
+ "per_class_iou": {
+  "background": 99.14,
+  "landslide": 70.08
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.266991,
+ "tokens": {
+  "input": 14,
+  "output": 1650,
+  "cache_write": 40465,
+  "cache_read": 158050
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 45.55336953357986,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.7,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 40.23526131279214,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.6
+}

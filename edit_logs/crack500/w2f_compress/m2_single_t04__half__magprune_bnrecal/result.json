@@ -1,0 +1,52 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.1,
+  "step": 0.05,
+  "gflops_before": 0.224694464,
+  "gflops_after": 0.11032944,
+  "params_m_after": 0.124649,
+  "errors": [],
+  "bn_recal": {
+   "applied": false,
+   "reason": "no BatchNorm layers"
+  }
+ },
+ "val_mds": 3.221768708328071,
+ "val_miou": 1.6537559227208325,
+ "efficiency": {
+  "params_m": 0.124649,
+  "gflops": 0.11032944
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 75.64151452150537,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": 0.112,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 2.2,
+ "seconds_per_evaluation": 5.2,
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 0.3
+}

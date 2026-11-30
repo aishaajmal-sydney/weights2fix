@@ -1,0 +1,11 @@
+{
+ "version": 4,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nmodel.head[1].bias.data[9] -= 3.0\n",
+  "\nmodel.s1[0][1].running_var.mul_(1.18)\nmodel.s2[0].proj[1].running_var.mul_(1.4)\n",
+  "\nmodel.head[1].bias.data[0] += 0.4\n",
+  "\nmodel.head[1].bias.data[0] += 0.4\n"
+ ],
+ "auto": true
+}

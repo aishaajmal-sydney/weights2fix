@@ -1,0 +1,32 @@
+{
+ "healthy_test_mds": 71.20381942570842,
+ "start_test_mds": 48.14059881576583,
+ "final_test_mds": 52.23773767333515,
+ "healthy_test_miou": 74.43962353447368,
+ "start_test_miou": 39.55026282802289,
+ "final_test_miou": 36.712957744414666,
+ "final_per_class_iou": {
+  "background": 92.4,
+  "crack": 34.2,
+  "spalling": 16.27,
+  "corrosion": 38.09,
+  "efflorescence": 32.17,
+  "vegetation": 28.81,
+  "control_point": 15.05
+ },
+ "test_images": 93,
+ "final_efficiency": {
+  "params_m": 1.866471,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "baseline:random_search",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 0,
+  "module": "s2.0.dw.0",
+  "detail": "output channels permuted [27, 50, 53, 55, 36, 14, 56, 35, 61, 29, 47, 1, 21, 63, 23, 24]..."
+ },
+ "threshold": 0.5
+}

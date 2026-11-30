@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Damage found: the stored running statistics of one BatchNorm, s5.1.expand.1, had been corrupted. Every channel's running_mean was about 3.0 (std across channels only 0.064), and running_var was about 90 (range 48\u2013312). Comparable BN layers have means near 0 and variances around 1\u20133. activation_stats confirmed this: the conv feeding that BN outputs values with mean \u22480 and std \u22480.89. With the bad stats, the BN output was pushed negative, ReLU zeroed 99.9% of it, and the whole s5.1 inverted-residual branch stopped contributing.\n\nDiagnosis: the stored running_mean correlates almost perfectly (r = 0.99996) with the value predicted from the weights (expand conv weights \u00d7 the previous BN's bias), offset by exactly +3. So the original mean is the stored value minus 3. The variance looks multiplied by a constant: its spread across channels (max/mean \u22483.4, mean/min \u22481.9) matches the neighbouring s5.2.expand.1 layer, and the measured activation variance (~0.8) puts the factor at about 100.\n\nFix: running_mean -= 3 and running_var /= 100 in s5.1.expand.1. No other weights were changed. Validation mDS went from 51.32 back to 52.47, the delivered score (mIoU 49.2).",
+ "edits": [
+  "bn=model.s5[1].expand[1]\nbn.running_mean -= 3.0\nbn.running_var /= 100.0\nprint(bn.running_mean.mean().item(), bn.running_var.mean().item())"
+ ]
+}

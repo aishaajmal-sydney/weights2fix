@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "c=model.e3[3].c3; c.weight.data.neg_(); c.bias.data.neg_()\nprint((c.weight.mean(dim=(1,2,3))>0).float().mean())",
+  "model.head.bias.data -= 30"
+ ],
+ "auto": true
+}

@@ -1,0 +1,54 @@
+{
+ "method": "baseline:quant_mse_clip",
+ "info": {
+  "applied": true,
+  "bits": 3,
+  "clip_ratio_median": 0.68,
+  "tensors": 87
+ },
+ "val_mds": 93.53660020272635,
+ "val_miou": 81.81054979136508,
+ "per_class_iou": {
+  "background": 98.95,
+  "landslide": 64.67
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 59.35579056189619,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 3,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "quant_mse_clip",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 20.6,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 67.31195128491714,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "threshold": 0.5,
+ "recovered": false,
+ "wall_minutes": 1.1
+}

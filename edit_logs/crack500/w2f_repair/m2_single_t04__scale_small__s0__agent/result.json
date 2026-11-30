@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The scale (gamma) weights of the GroupNorm layer enc.0.0.c2.1 had all been multiplied by about 3 (mean 3.01, while every other GroupNorm in the encoder sits near 1.0). This made the residual branch of the first encoder block about 3 times too strong compared with its shortcut. I divided those weights by 3, and the validation mDS went from 70.39 back to 75.64, the score as delivered.",
+ "val_mds": 75.6415015651968,
+ "val_miou": 63.267939312153445,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.0981716,
+ "tokens": {
+  "input": 12,
+  "output": 1239,
+  "cache_write": 13069,
+  "cache_read": 39993
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "enc.0.0.c2.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 70.3947931284411,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.9,
+ "seconds_per_evaluation": 24.2,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.2
+}

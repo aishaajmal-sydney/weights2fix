@@ -1,0 +1,64 @@
+{
+ "method": "baseline:logit_bias_tune",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "biases": [
+   13.778593063354492,
+   5.905111312866211
+  ],
+  "images": 50,
+  "approx_mds_before": 75.35,
+  "approx_mds_after": 85.85,
+  "logit_spread": 7.8735
+ },
+ "val_mds": 85.24824348768328,
+ "val_miou": 49.58224509991223,
+ "per_class_iou": {
+  "background": 97.39,
+  "landslide": 1.78
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 73.33700938095171,
+ "start_val_mds": 73.33700938095171,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "logit_bias_tune",
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 95.08279697029224,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 4.3,
+ "seconds_per_evaluation": 23.6,
+ "healthy_val_miou": 60.410289435259145,
+ "start_val_miou": 60.410289435259145,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "start_val_search_mds": 75.34618933038801,
+ "start_val_check_mds": 71.32782943151543,
+ "threshold": 0.5,
+ "val_search_mds": 84.85743797179664,
+ "val_check_mds": 85.63904900356994,
+ "recovered": false,
+ "wall_minutes": 2.8
+}

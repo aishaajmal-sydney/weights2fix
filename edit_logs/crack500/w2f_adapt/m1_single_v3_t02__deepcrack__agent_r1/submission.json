@@ -1,0 +1,17 @@
+{
+ "version": 11,
+ "explanation": "Version 11 is the best of the versions evaluated: 71.7 mDS on the deepcrack validation images, up from 64.21 for the original model (precision 74.0, recall 79.8). It comes from weight edits made in session 1; I have no record of exactly what those edits were. In this session I tested whether the decision threshold was off by lowering the head bias by 0.4, which left mDS at 71.7, so the threshold is already about right. The error profile shows that about two-thirds of the remaining errors are within 2 px of crack edges, that thin cracks are often missed (56.9% recall versus 80.8% for thick ones), and that 4 images are near-total failures. None of these points to a simple weight edit, so I kept version 11.",
+ "edits": [
+  "model.head[2].bias.data -= 1.0",
+  "model.head[2].bias.data -= 4.0",
+  "model.head[2].bias.data -= 5.0",
+  "model.head[2].bias.data += 4.0; print(model.stem[0][0].stride)",
+  "w=model.stem[0][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nk=1.5\nmodel.stem[0][0].weight.data = m + k*(w-m)\nprint(w.shape, m.abs().mean(), (w-m).abs().mean())",
+  "w=model.stem[0][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nmodel.stem[0][0].weight.data = m + (2.0/1.5)*(w-m)\nmodel.head[2].bias.data -= 2.5",
+  "w=model.stem[0][0].weight.data\nm=w.mean(dim=(2,3),keepdim=True)\nmodel.stem[0][0].weight.data = m + (3.0/2.0)*(w-m)",
+  "w=model.up1.conv[0].weight.data; print(w.shape)\nw[:,12:]*=1.3",
+  "w=model.up1.conv[0].weight.data\nw[:,12:]*=1.6/1.3",
+  "w=model.up1.conv[0].weight.data\nw[:,12:]*=2.2/1.6",
+  "w=model.up1.conv[0].weight.data\nw[:,12:]*=3.0/2.2"
+ ]
+}

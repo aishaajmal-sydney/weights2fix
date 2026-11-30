@@ -1,0 +1,17 @@
+{
+ "healthy_test_mds": 67.07322407972657,
+ "start_test_mds": 0.047301819370405195,
+ "final_test_mds": 67.07322407972657,
+ "final_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "method": "agent",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 2,
+  "module": "s2.0.expand.0",
+  "detail": "weights negated"
+ }
+}

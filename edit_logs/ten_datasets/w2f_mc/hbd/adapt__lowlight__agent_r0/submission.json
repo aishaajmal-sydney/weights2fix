@@ -1,0 +1,12 @@
+{
+ "version": 5,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nW=model.s1[0][0].weight.data\nbn=model.s1[0][1]\nS=W.sum(dim=(2,3))\nmu=torch.tensor([0.485,0.456,0.406]);sd=torch.tensor([0.229,0.224,0.225])\nSd=(S*(mu/sd)).sum(1)\nnW=(W**2).sum(dim=(1,2,3))\nrm=bn.running_mean.clone(); rv=bn.running_var.clone()\nk=0.25;a=0.25;sn2=0.12\nbn.running_mean.copy_(a*rm-(1-k)*Sd)\nbn.running_var.copy_(a*a*rv+sn2*nW)\nprint(bn.running_var)\n",
+  "\nconv=model.s1[0][0]\nbn=model.s1[0][1]\nW=conv.weight.data.clone()\ng1=torch.tensor([0.25,0.5,0.25])\ng=torch.outer(g1,g1)\n# full convolution of each 3x3 kernel with g -> 5x5\nW5=torch.zeros(16,3,5,5)\nfor i in range(3):\n    for j in range(3):\n        W5[:,:,i:i+3,j:j+3]+=W[:,:,i:i+1,j:j+1]*g\nnew=nn.Conv2d(3,16,5,2,2,bias=False)\nnew.weight.data.copy_(W5)\nmodel.s1[0][0]=new\nmu=torch.tensor([0.485,0.456,0.406]);sd=torch.tensor([0.229,0.224,0.225])\nSd=(W5.sum(dim=(2,3))*(mu/sd)).sum(1)\nnW5=(W5**2).sum(dim=(1,2,3))\nnW=(W**2).sum(dim=(1,2,3))\nprint(nW5/nW)\nrm0=torch.tensor([ 0.0150,  0.0061,  0.0644, -0.0052,  0.0770, -0.0267, -0.0334,  0.0337, 0.0035, -0.0002, -0.0154, -0.0331, -0.0089,  0.0374,  0.0284, -0.0255])\nrv0=torch.tensor([0.0287, 0.0344, 0.5612, 0.0288, 0.6624, 0.0577, 0.0657, 0.1943, 0.0161, 0.0356, 0.0567, 0.2233, 0.0917, 0.1508, 0.1398, 0.0969])\nk=0.25;a=0.25;sn2=0.12\nbn.running_mean.copy_(a*rm0-(1-k)*Sd)\nbn.running_var.copy_(a*a*rv0*0.9+sn2*nW5)\nprint(model.s1)\n",
+  "\nbn=model.s1[0][1]\nbn.running_var.mul_(2.4)\nprint(bn.running_var)\n",
+  "\nconv=model.s1[0][0]\nW5=conv.weight.data.clone()\ng1=torch.tensor([0.25,0.5,0.25])\ng=torch.outer(g1,g1)\nW7=torch.zeros(16,3,7,7)\nfor i in range(5):\n    for j in range(5):\n        W7[:,:,i:i+3,j:j+3]+=W5[:,:,i:i+1,j:j+1]*g\nnew=nn.Conv2d(3,16,7,2,3,bias=False)\nnew.weight.data.copy_(W7)\nmodel.s1[0][0]=new\nmodel.s1[0][1].running_var.mul_(0.85)\nprint((W7**2).sum(dim=(1,2,3))/(W5**2).sum(dim=(1,2,3)))\n",
+  "\nc={'d4.dw.1':.92,'d4.pw.1':1.06,'d3.proj.1':.89,'d3.dw.1':1.03,'d2.proj.1':.87,'d2.dw.1':.85,'d1.dw.1':1.32,'d1.pw.1':.83,'head.0.0.1':1.15}\nmods=dict(model.named_modules())\nfor k,v in c.items():\n    m=mods[k]\n    m.running_var.mul_(v*v); m.running_mean.mul_(v)\n"
+ ],
+ "auto": true
+}

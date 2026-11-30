@@ -1,0 +1,18 @@
+{
+ "version": 4,
+ "explanation": "I raised validation mDS on the dark, noisy images from 21.13 to 36.08 (mIoU from 19.97 to 39.84). Training-domain performance was 50.95, so a large gap remains. Most of the gain came from re-estimating the BatchNorm statistics; smaller weight edits to filter noise added about 4 points.\n\n1. **BatchNorm statistics were the main problem.** Darkness, low contrast and noise shifted every layer's activation statistics far from the stored training values, so every normalisation layer was miscalibrated. Re-estimating all of them on 200 unlabelled images of the new condition took mDS from 21.13 to 31.78 and mIoU from 20 to 36.7.\n\n2. **Filtering noise in the first layers.** Sensor noise is high-frequency, and the stride-2 3x3 first convolution turned it into noisy features. I moved each kernel 75% of the way towards its spatial mean, which weakens its response to fine detail and works like a blur on the input. After re-estimating the statistics again, mDS rose to about 34.7.\n   - Halving the colour-difference part of the first kernels (keeping the brightness part) raised it to 35.5. Colour noise is reduced more than signal.\n   - Applying the same smoothing at 50% to the next downsampling depthwise convolution (s2.0.dw) raised it to 35.9.\n\n   Stronger versions of each change made things worse: blurring the first layer further dropped mDS to 33.9, removing more colour difference to 34.3, and smoothing s2.1.dw too to 34.6. A Gaussian blur of the first kernels did worse than moving them towards their mean. Smoothing the head's 3x3 convolution or down-weighting the f1 skip connection made no difference.\n\n3. **Where the statistics are re-estimated.** Re-estimating only the encoder (64 layers, including both context modules) and keeping the decoder and head statistics from training gave 35.88, against 35.75 for all layers. That is within noise. Re-estimating only s1 to s3 was worse (35.16).\n\n4. **Class bias tweak.** The barren class raised false alarms on 18 tiles at 28% precision, so I lowered its output bias by 0.7. This took mDS to 36.08, but barren IoU fell from 17.1 to 15.5 and mIoU dipped slightly (39.98 to 39.84). The +0.2 is within noise, and the bias was tuned on these same validation images, so treat it as optional. Lowering the background bias or raising the water bias helped mIoU but lowered mDS, because absent classes started appearing in more images.\n\n**Submitted model (version 4):**\n- First convolution: spatial detail at 25% of its original strength, colour-difference part at 50%.\n- s2.0 depthwise convolution: spatial detail halved.\n- Encoder BatchNorm statistics re-estimated on the new condition; decoder and head statistics left as trained.\n- Barren output bias lowered by 0.7.\n\n**What still fails:** water is mostly missed (about 21% IoU; 9 of the 34 tiles containing water were missed entirely). The main errors are other classes being labelled background.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/loveda/adapt__lowlight__agentrecal_r0/recal_v1.pt",
+   "layers": 78
+  },
+  "mod=model.s1[0][0]\nw=mod.weight.data; m=w.mean(dim=(2,3),keepdim=True)\nw=m+(w-m)*0.25\nlum=w.mean(dim=1,keepdim=True)\nmod.weight.data=(lum+(w-lum)*0.5).contiguous()\nmod=model.s2[0].dw[0]\nw=mod.weight.data; m=w.mean(dim=(2,3),keepdim=True)\nmod.weight.data=m+(w-m)*0.5",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/loveda/adapt__lowlight__agentrecal_r0/recal_v3.pt",
+   "layers": 64
+  },
+  "model.head[1].bias.data[4] -= 0.7"
+ ]
+}

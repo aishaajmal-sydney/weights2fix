@@ -1,0 +1,61 @@
+{
+ "method": "baseline:none",
+ "info": {
+  "applied": false,
+  "reason": "no change"
+ },
+ "val_mds": 60.19486295955312,
+ "val_miou": 58.79587871992867,
+ "per_class_iou": {
+  "background": 95.78,
+  "crack": 24.03,
+  "spalling": 35.34,
+  "corrosion": 64.81,
+  "efflorescence": 53.02,
+  "vegetation": 62.1,
+  "control_point": 76.49
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 60.19486295955312,
+ "start_val_mds": 60.19486295955312,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 44,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "none",
+ "shift": "drone",
+ "data_config": null,
+ "source_val_mds": 64.76889221447529,
+ "torch_threads": 48,
+ "val_images": 87,
+ "cache_seconds": 1.4,
+ "seconds_per_evaluation": 20.9,
+ "healthy_val_miou": 58.79587871992867,
+ "start_val_miou": 58.79587871992867,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "start_val_search_mds": 59.48956623546117,
+ "start_val_check_mds": 60.91656193304256,
+ "threshold": 0.5,
+ "val_search_mds": 59.48956623546117,
+ "val_check_mds": 60.91656193304256,
+ "recovered": false,
+ "wall_minutes": 2.2
+}

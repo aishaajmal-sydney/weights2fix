@@ -1,0 +1,13 @@
+{
+ "folder": "m3_fixed_t05__deepcrack__agent_r1",
+ "run_dir": "run_018",
+ "data": "configs/data_deepcrack.yaml",
+ "shift": null,
+ "bn_layers": 0,
+ "bn_using_batch_stats": 0,
+ "paper_final_test_mds": 75.80901098498033,
+ "rescored_batched": 75.81,
+ "final_test_mds_b1": 75.81,
+ "start_test_mds_b1": 72.91,
+ "test_images": 237
+}

@@ -1,0 +1,48 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 71.51297851582899,
+ "val_miou": 58.104577067209284,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 18,
+ "llm_cost_usd": 1.558564,
+ "tokens": {
+  "input": 112,
+  "output": 30466,
+  "cache_write": 115005,
+  "cache_read": 1868855
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "channel_swap",
+  "seed": 1,
+  "module": "enc.3.0.c1.0",
+  "detail": "output channels permuted [12, 18, 2, 25, 19, 38, 39, 11, 40, 15, 8, 7, 21, 29, 4, 6]..."
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 68.12927111838344,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.0,
+ "seconds_per_evaluation": 21.9,
+ "fault_module_named": false,
+ "recovered": false,
+ "wall_minutes": 13.3,
+ "auto_fix_applied": true
+}

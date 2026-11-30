@@ -1,0 +1,10 @@
+{
+ "version": 3,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "import torch, torch.nn as nn\nw0=model.s1[0][0].weight.data.clone()\ndef gauss(sig,n):\n    r=torch.arange(n).float()-n//2\n    g=torch.exp(-(r**2)/(2*sig**2)); g=g/g.sum()\n    return g[:,None]*g[None,:]\nsig=2.0;k=3.0;n=9\nd=torch.zeros(n,n);d[n//2,n//2]=1\nS=d+k*(d-gauss(sig,n))\nks=n+2\nK=torch.zeros(16,3,ks,ks)\nfor i in range(3):\n    for j in range(3):\n        K[:,:,i:i+n,j:j+n]+=w0[:,:,i:i+1,j:j+1]*S\nconv=nn.Conv2d(3,16,ks,2,padding=ks//2,bias=False)\nconv.weight.data=K.clone()\nmodel.s1[0][0]=conv",
+  "import torch.nn as nn\nmodel.s1[0][2]=nn.Hardtanh(0.0,4.0)\nmodel.head[1].bias.data[0]+=0.0",
+  "model.head[1].bias.data[4]-=0.7"
+ ],
+ "auto": true
+}

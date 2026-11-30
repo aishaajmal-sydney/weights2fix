@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "b=model.head[1].bias.data; b[5]-=0.7; b[3]-=0.7"
+ ],
+ "auto": true
+}

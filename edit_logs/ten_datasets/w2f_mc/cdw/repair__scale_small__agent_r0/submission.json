@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I checked the weight statistics of every layer. One layer stood out: the BatchNorm scale (gamma) after the 3x3 depthwise conv in decoder block d2 (d2.dw.1.weight). Its 32 channels averaged 2.97 with a std of 0.24, all between about 2.4 and 3.5. Every other BatchNorm in the network averages about 1 (0.89\u20131.10). The only other high one, the final head BatchNorm at about 2.07, looked like a normal trained value, so I left it alone. The relative spread in d2.dw.1 was normal, which pointed to the whole tensor having been multiplied by 3. That overscales the d2 residual branch and distorts the decoder features. I divided d2.dw.1.weight by 3 and changed nothing else. Validation mDS went from 19.61 to 23.41, which equals the delivered score (mIoU 29.27).",
+ "edits": [
+  "model.d2.dw[1].weight.data/=3.0"
+ ]
+}

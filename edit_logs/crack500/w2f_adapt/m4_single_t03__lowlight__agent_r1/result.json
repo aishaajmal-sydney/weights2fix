@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 71.27597499808904,
+ "val_miou": 58.07857959966337,
+ "efficiency": {
+  "params_m": 1.867137,
+  "gflops": 1.56091904
+ },
+ "evaluations_used": 13,
+ "replay_note": null,
+ "llm_cost_usd": 1.4346180000000002,
+ "tokens": {
+  "input": 38,
+  "output": 11931,
+  "cache_write": 166129,
+  "cache_read": 1826005
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 32.060664720591895,
+ "start_val_mds": 32.060664720591895,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": "lowlight",
+ "data_config": null,
+ "source_val_mds": 74.51147808095955,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 12.9,
+ "seconds_per_evaluation": 376.1,
+ "start_val_search_mds": 32.431364352623,
+ "start_val_check_mds": 31.68996508856079,
+ "val_search_mds": 71.35272818925435,
+ "val_check_mds": 71.19922180692375,
+ "recovered": false,
+ "wall_minutes": 64.8
+}

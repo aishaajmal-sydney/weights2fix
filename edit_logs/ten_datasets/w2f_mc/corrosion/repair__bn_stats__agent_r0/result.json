@@ -1,0 +1,67 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Damage found: the stored running statistics of one BatchNorm, s5.1.expand.1, had been corrupted. Every channel's running_mean was about 3.0 (std across channels only 0.064), and running_var was about 90 (range 48\u2013312). Comparable BN layers have means near 0 and variances around 1\u20133. activation_stats confirmed this: the conv feeding that BN outputs values with mean \u22480 and std \u22480.89. With the bad stats, the BN output was pushed negative, ReLU zeroed 99.9% of it, and the whole s5.1 inverted-residual branch stopped contributing.\n\nDiagnosis: the stored running_mean correlates almost perfectly (r = 0.99996) with the value predicted from the weights (expand conv weights \u00d7 the previous BN's bias), offset by exactly +3. So the original mean is the stored value minus 3. The variance looks multiplied by a constant: its spread across channels (max/mean \u22483.4, mean/min \u22481.9) matches the neighbouring s5.2.expand.1 layer, and the measured activation variance (~0.8) puts the factor at about 100.\n\nFix: running_mean -= 3 and running_var /= 100 in s5.1.expand.1. No other weights were changed. Validation mDS went from 51.32 back to 52.47, the delivered score (mIoU 49.2).",
+ "val_mds": 52.47159771060059,
+ "val_miou": 49.20429416439537,
+ "per_class_iou": {
+  "background": 86.64,
+  "fair": 36.33,
+  "poor": 45.69,
+  "severe": 28.16
+ },
+ "efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "evaluations_used": 2,
+ "replay_note": null,
+ "llm_cost_usd": 0.5021992,
+ "tokens": {
+  "input": 20,
+  "output": 4696,
+  "cache_write": 67419,
+  "cache_read": 355521
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "repair",
+ "fault": {
+  "type": "bn_stats",
+  "seed": 0,
+  "module": "s5.1.expand.1",
+  "detail": "running_var x100, running_mean +3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 52.47159635380485,
+ "start_val_mds": 51.31976444504557,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 4.2,
+ "healthy_val_miou": 49.20429120003178,
+ "start_val_miou": 45.3529845396383,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 4.6
+}

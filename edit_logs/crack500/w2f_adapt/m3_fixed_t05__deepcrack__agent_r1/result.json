@@ -1,0 +1,53 @@
+{
+ "method": "agent",
+ "submitted_version": 8,
+ "auto_submitted": false,
+ "explanation": "The model I submitted (version 8) scores 70.87 mDS on the DeepCrack validation images, up from 65.76. Precision went from 57.0 to 72.4 and recall from 91.0 to 80.7. Most of the edits I tried only moved the decision threshold, so mDS levelled off at about 70.9.\n\n**What was wrong.** On the new images the model draws cracks too wide. Precision was 57% against 91% recall, more than half of all errors were within 2 px of a crack edge, and the DeepCrack labels are very thin. The activation stats explained why my first fix failed: the final logits are on the order of hundreds (mean about \u2212414, std about 207 on 4 images). A \u22121 change to the head bias did almost nothing (65.84).\n\n**Changes, in order of effect:**\n1. **Head bias.** Moving it from \u22120.24 to \u221280.24 shifts the threshold and gave 68.84. Shifts of \u221250 and \u2212120 were worse (68.61 and 66.85).\n2. **High-resolution skip in the last decoder stage (`u1.proj.0`).** The upsampled decoder features have a std of about 5.6, while the 1/2-resolution skip features (`d1.act`) have a std of about 0.56. So the coarse path dominates and blurs the edges. Multiplying the skip-input weight columns (input channels 32\u201347) by 4 and re-tuning the head bias to \u221230.24 gave 70.39. Doubling them gave 69.87 and multiplying by 8 was worse.\n3. **Same change one stage earlier (`u2.proj.0`).** Doubling the 1/4-resolution skip columns (input channels 64\u201395) gave 70.87. Factors of 1.5 and 4 were both worse (69.94 and 68.47).\n\n**Tried and dropped:**\n- Scaling the last two decoder residual scalars (`r1`/`r2` alpha) and lowering the context-gate bias: these acted mostly as threshold shifts and did not beat version 8.\n- Re-tuning the head bias around version 8: \u221215, \u221225 and \u221245 gave 70.27, 70.83 and 69.80, so the curve is flat near \u221230.\n\n**Remaining failures.** These look like recognition errors that weight edits can't fix:\n- Two images with a large cement bag in the frame score Dice 0. The bag is marked as crack and the faint real crack is missed.\n- Wide expansion joints and stains are detected as cracks.\n- Many faint thin cracks are still missed (34.9% of cracks missed, as of the bias-only step).\n\nAll the numbers above come from the same 150 labelled validation images used for every tuning step. The final score is therefore likely a bit optimistic for new DeepCrack images.",
+ "val_mds": 69.94101928037524,
+ "val_miou": 57.102877834608776,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 26,
+ "replay_note": null,
+ "llm_cost_usd": 0.4698631999999999,
+ "tokens": {
+  "input": 62,
+  "output": 7854,
+  "cache_write": 34817,
+  "cache_read": 692251
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.86624914283243,
+ "start_val_mds": 64.86624914283243,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 150,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": "configs/data_deepcrack.yaml",
+ "source_val_mds": 75.5689334699217,
+ "torch_threads": 2,
+ "val_images": 300,
+ "cache_seconds": 66.9,
+ "seconds_per_evaluation": 231.0,
+ "start_val_search_mds": 65.75650960793428,
+ "start_val_check_mds": 63.9759886777306,
+ "val_search_mds": 70.86900891494058,
+ "val_check_mds": 69.01302964580991,
+ "recovered": false,
+ "wall_minutes": 69.2
+}

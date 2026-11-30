@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Scanned every Conv/BN layer's statistics. One stood out: the BatchNorm weights (gamma) of decoder d2.dw.1 averaged about 49.5 (range 42.7\u201357.4). Every other BN gamma in the network sits around 1. This looks like the whole tensor was multiplied by about 50, which blows up the activations in the d2 decoder block. I divided d2.dw.1.weight by 50, which brought the values back to about 0.85\u20131.15. Validation mDS went from 21.02 to 57.92, the same as the delivered model (mIoU 52.91).",
+ "edits": [
+  "\nm=model.d2.dw[1]; m.weight.data/=50.0\nprint(m.weight.data)\n"
+ ]
+}

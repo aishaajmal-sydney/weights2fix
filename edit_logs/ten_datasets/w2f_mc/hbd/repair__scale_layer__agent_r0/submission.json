@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Inspection of all layers showed one clear anomaly: the BatchNorm scale (gamma) of decoder layer d2.dw.1 had values of 43-58 (mean ~49), while every other BN gamma in the network is ~1; its bias and running stats were normal. This is a ~50x scaling corruption that blows up the d2 residual branch and destroys the decoder output. I divided d2.dw.1.weight by 50 (giving values ~0.86-1.17). Validation mDS returned to 52.85 (mIoU 31.24), exactly the delivered score, so no other repair was needed.",
+ "edits": [
+  "\nw=model.d2.dw[1].weight\nprint(w.data)\nw.data/=50.0\n"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "healthy_test_mds": 44.60417813767975,
+ "start_test_mds": 25.96135555070578,
+ "final_test_mds": 40.35180568215556,
+ "healthy_test_miou": 41.31826672087833,
+ "start_test_miou": 29.033288662965777,
+ "final_test_miou": 38.12692226495542,
+ "final_per_class_iou": {
+  "background": 71.6,
+  "water": 61.3,
+  "building-no-damage": 48.17,
+  "building-minor-damage": 29.58,
+  "building-major-damage": 11.19,
+  "building-total-destruction": 30.44,
+  "vehicle": 36.81,
+  "road-clear": 60.63,
+  "road-blocked": 0.09,
+  "tree": 69.59,
+  "pool": 0.0
+ },
+ "test_images": 2700,
+ "final_efficiency": {
+  "params_m": 1.866539,
+  "gflops": 4.495578112
+ },
+ "method": "agent",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

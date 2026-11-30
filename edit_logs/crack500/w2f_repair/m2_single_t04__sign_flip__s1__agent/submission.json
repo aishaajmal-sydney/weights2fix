@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "f=model.enc[3][3].fuse[1]\nf.weight.data.zero_(); f.bias.data.zero_()",
+  "model.head.bias.data += 3.0"
+ ],
+ "auto": true
+}

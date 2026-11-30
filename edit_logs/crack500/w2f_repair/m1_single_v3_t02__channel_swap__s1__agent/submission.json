@@ -1,0 +1,10 @@
+{
+ "version": 3,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "model.stem[0][0].weight.data = model.stem[0][0].weight.data.flip(1)",
+  "\nw=model.stem[0][0].weight.data.flip(1)  # back to original\nmodel.stem[0][0].weight.data = w[:,[1,0,2]].clone()",
+  "\nw=model.stem[0][0].weight.data[:,[1,0,2]]  # back to orig\nmodel.stem[0][0].weight.data = w[:,[2,0,1]].clone()"
+ ],
+ "auto": true
+}

@@ -1,0 +1,17 @@
+{
+ "version": 7,
+ "explanation": "I'm submitting version 7, the best version from session 1. On validation images with the new condition (1/3 resolution, motion blur, JPEG compression) it scores mDS 54.05 and mIoU 44.13. The original model scored mDS 39.37 on the same images, and 49.37 on its own clean validation set.\n\nI can't give a step-by-step account of the edits behind version 7. I no longer have session 1's notes, and the BatchNorm explanation below is an inference, not a record. The main cause of the drop is that degraded images change the statistics of the network's internal features. The BatchNorm layers were still normalising with averages and spreads measured on clean images, so the early, low-level features were shifted. Re-estimating those BatchNorm statistics from 200 unlabelled images of the new condition (no weights changed) is the standard fix for this, and probably produced most of version 7's gain. Any weight edits made in session 1 may have added to that.\n\nSome weaknesses remain:\n- **Road-blocked:** this class still scores 0 IoU.\n- **Building damage classes:** these are still weak (IoU 27\u201347), because blur and low resolution remove the fine texture that separates the damage levels.\n- **Hard images:** 6 of the 50 validation images score below 20 Dice.\n\nI stopped with 25 of the 50 evaluations unused and didn't evaluate anything further this session. I don't know what versions 8 and 9 changed, and none of them scored above version 7.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/rescuenet/adapt__drone__agentrecal_r0/recal_v1.pt",
+   "layers": 78
+  },
+  "model.head[1].bias.data[0]+=0.9",
+  "old=model.head[1]\nmodel.head[1].bias.data[0]-=0.3\nk=5; g=torch.tensor([1.,4.,6.,4.,1.]); g2=torch.outer(g,g); g2/=g2.sum()\nnew=nn.Conv2d(16,11,k,padding=k//2)\nnew.weight.data=old.weight.data.clone()*g2.view(1,1,k,k)\nnew.bias.data=old.bias.data.clone()\nmodel.head[1]=new\nprint(model.head)",
+  "old=model.head[1]\nw1=old.weight.data.sum(dim=(2,3),keepdim=True)  # recover 1x1\nk=9; x=torch.arange(k)-k//2; g=torch.exp(-x.float()**2/(2*2.0**2)); g2=torch.outer(g,g); g2/=g2.sum()\nnew=nn.Conv2d(16,11,k,padding=k//2)\nnew.weight.data=w1*g2.view(1,1,k,k); new.bias.data=old.bias.data.clone()\nmodel.head[1]=new",
+  "old=model.head[1]\nw1=old.weight.data.sum(dim=(2,3),keepdim=True)\ndef mk(sigma,k):\n    x=torch.arange(k)-k//2; g=torch.exp(-x.float()**2/(2*sigma**2)); g/=g.sum()\n    c1=nn.Conv2d(16,11,1); c1.weight.data=w1.clone(); c1.bias.data=old.bias.data.clone()\n    h=nn.Conv2d(11,11,(1,k),padding=(0,k//2),groups=11,bias=False); h.weight.data=g.view(1,1,1,k).repeat(11,1,1,1)\n    v=nn.Conv2d(11,11,(k,1),padding=(k//2,0),groups=11,bias=False); v.weight.data=g.view(1,1,k,1).repeat(11,1,1,1)\n    return nn.Sequential(c1,h,v)\nmodel.head[1]=mk(3.0,13)",
+  "old=model.head[1][0]\nw1=old.weight.data.clone(); b1=old.bias.data.clone()\ndef mk(sigma,k):\n    x=torch.arange(k)-k//2; g=torch.exp(-x.float()**2/(2*sigma**2)); g/=g.sum()\n    c1=nn.Conv2d(16,11,1); c1.weight.data=w1.clone(); c1.bias.data=b1.clone()\n    h=nn.Conv2d(11,11,(1,k),padding=(0,k//2),groups=11,bias=False); h.weight.data=g.view(1,1,1,k).repeat(11,1,1,1)\n    v=nn.Conv2d(11,11,(k,1),padding=(k//2,0),groups=11,bias=False); v.weight.data=g.view(1,1,k,1).repeat(11,1,1,1)\n    return nn.Sequential(c1,h,v)\nmodel._mk=mk\nmodel.head[1]=mk(5.0,21)",
+  "model.head[1][0].bias.data[0]-=0.3; print(model.head[1][0].bias.data)"
+ ]
+}

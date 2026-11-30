@@ -1,0 +1,26 @@
+{
+ "healthy_test_mds": 36.267039358414834,
+ "start_test_mds": 10.7503411934192,
+ "final_test_mds": 16.206821108196536,
+ "healthy_test_miou": 42.31708708848764,
+ "start_test_miou": 8.522132868713296,
+ "final_test_miou": 14.494371872982741,
+ "final_per_class_iou": {
+  "background": 27.97,
+  "building": 0.36,
+  "road": 16.33,
+  "water": 29.65,
+  "barren": 1.13,
+  "forest": 13.84,
+  "agriculture": 12.18
+ },
+ "test_images": 1669,
+ "final_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "method": "baseline:quant_mse_clip",
+ "task": "quantize",
+ "fault": null,
+ "threshold": 0.5
+}

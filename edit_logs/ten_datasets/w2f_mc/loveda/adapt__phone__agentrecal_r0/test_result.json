@@ -1,0 +1,27 @@
+{
+ "healthy_test_mds": 19.27975819258287,
+ "start_test_mds": 19.27975819258287,
+ "final_test_mds": 23.375514086690675,
+ "healthy_test_miou": 17.530640423125643,
+ "start_test_miou": 17.530640423125643,
+ "final_test_miou": 24.33903808668324,
+ "final_per_class_iou": {
+  "background": 39.27,
+  "building": 30.56,
+  "road": 34.93,
+  "water": 3.8,
+  "barren": 15.81,
+  "forest": 19.15,
+  "agriculture": 26.85
+ },
+ "test_images": 1669,
+ "final_efficiency": {
+  "params_m": 1.866471,
+  "gflops": null,
+  "flops_error": "Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same or input should be a MKLDNN tensor and weight is a dense tensor"
+ },
+ "method": "agent",
+ "task": "adapt",
+ "fault": null,
+ "threshold": 0.5
+}

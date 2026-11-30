@@ -1,0 +1,413 @@
+{
+ "method": "baseline:random_search",
+ "info": {
+  "evaluations": 50,
+  "accepted": 22,
+  "start_search_mds": 73.64241699801123,
+  "best_search_mds": 74.26741667202164,
+  "seed": 1,
+  "sigma": 0.35,
+  "trace": [
+   {
+    "step": 1,
+    "tensor": "stages.3.0.c2.1.weight",
+    "move": "clip",
+    "score": 73.642,
+    "kept": false
+   },
+   {
+    "step": 2,
+    "tensor": "up1.conv.0.weight",
+    "move": "scale",
+    "score": 73.642,
+    "kept": false
+   },
+   {
+    "step": 3,
+    "tensor": "stages.1.0.c2.0.weight",
+    "move": "scale",
+    "score": 73.642,
+    "kept": false
+   },
+   {
+    "step": 4,
+    "tensor": "stages.2.0.sv.1.weight",
+    "move": "scale",
+    "score": 73.561,
+    "kept": false
+   },
+   {
+    "step": 5,
+    "tensor": "up3.conv.1.bias",
+    "move": "clip",
+    "score": 73.642,
+    "kept": false
+   },
+   {
+    "step": 6,
+    "tensor": "stages.0.0.c2.1.bias",
+    "move": "scale",
+    "score": 73.642,
+    "kept": false
+   },
+   {
+    "step": 7,
+    "tensor": "up3.sh.0.weight",
+    "move": "clip",
+    "score": 73.642,
+    "kept": false
+   },
+   {
+    "step": 8,
+    "tensor": "stages.2.0.short.1.weight",
+    "move": "clip",
+    "score": 73.643,
+    "kept": true
+   },
+   {
+    "step": 9,
+    "tensor": "stages.1.0.c1.1.weight",
+    "move": "scale",
+    "score": 73.638,
+    "kept": false
+   },
+   {
+    "step": 10,
+    "tensor": "head.0.0.weight",
+    "move": "scale",
+    "score": 73.643,
+    "kept": true
+   },
+   {
+    "step": 11,
+    "tensor": "up2.sh.0.weight",
+    "move": "scale",
+    "score": 73.643,
+    "kept": true
+   },
+   {
+    "step": 12,
+    "tensor": "stem.0.1.bias",
+    "move": "shift",
+    "score": 73.653,
+    "kept": true
+   },
+   {
+    "step": 13,
+    "tensor": "stages.3.0.sh.1.bias",
+    "move": "clip",
+    "score": 73.654,
+    "kept": true
+   },
+   {
+    "step": 14,
+    "tensor": "head.0.1.weight",
+    "move": "shift",
+    "score": 73.704,
+    "kept": true
+   },
+   {
+    "step": 15,
+    "tensor": "up1.conv.1.weight",
+    "move": "scale",
+    "score": 73.697,
+    "kept": false
+   },
+   {
+    "step": 16,
+    "tensor": "stages.3.0.short.1.weight",
+    "move": "shift",
+    "score": 73.705,
+    "kept": true
+   },
+   {
+    "step": 17,
+    "tensor": "stages.1.0.sh.0.weight",
+    "move": "scale",
+    "score": 73.705,
+    "kept": false
+   },
+   {
+    "step": 18,
+    "tensor": "stages.1.0.c1.0.weight",
+    "move": "clip",
+    "score": 73.705,
+    "kept": false
+   },
+   {
+    "step": 19,
+    "tensor": "stages.2.1.c1.1.bias",
+    "move": "clip",
+    "score": 73.705,
+    "kept": false
+   },
+   {
+    "step": 20,
+    "tensor": "up2.sh.1.bias",
+    "move": "clip",
+    "score": 73.711,
+    "kept": true
+   },
+   {
+    "step": 21,
+    "tensor": "ctx.g.bias",
+    "move": "clip",
+    "score": 73.711,
+    "kept": false
+   },
+   {
+    "step": 22,
+    "tensor": "stages.3.0.c2.0.weight",
+    "move": "clip",
+    "score": 73.736,
+    "kept": true
+   },
+   {
+    "step": 23,
+    "tensor": "stages.3.0.c1.1.bias",
+    "move": "clip",
+    "score": 73.736,
+    "kept": false
+   },
+   {
+    "step": 24,
+    "tensor": "up3.sh.1.bias",
+    "move": "scale",
+    "score": 73.736,
+    "kept": true
+   },
+   {
+    "step": 25,
+    "tensor": "stages.3.1.c2.1.bias",
+    "move": "clip",
+    "score": 73.736,
+    "kept": false
+   },
+   {
+    "step": 26,
+    "tensor": "stages.3.1.c2.1.weight",
+    "move": "clip",
+    "score": 73.736,
+    "kept": true
+   },
+   {
+    "step": 27,
+    "tensor": "stages.3.0.sv.0.weight",
+    "move": "shift",
+    "score": 73.759,
+    "kept": true
+   },
+   {
+    "step": 28,
+    "tensor": "up4.conv.1.weight",
+    "move": "clip",
+    "score": 73.759,
+    "kept": false
+   },
+   {
+    "step": 29,
+    "tensor": "stages.0.0.c2.0.weight",
+    "move": "shift",
+    "score": 73.966,
+    "kept": true
+   },
+   {
+    "step": 30,
+    "tensor": "up3.sv.1.bias",
+    "move": "scale",
+    "score": 73.948,
+    "kept": false
+   },
+   {
+    "step": 31,
+    "tensor": "stages.2.1.c1.1.weight",
+    "move": "scale",
+    "score": 73.965,
+    "kept": false
+   },
+   {
+    "step": 32,
+    "tensor": "stages.1.0.short.1.weight",
+    "move": "shift",
+    "score": 73.97,
+    "kept": true
+   },
+   {
+    "step": 33,
+    "tensor": "up3.sh.1.weight",
+    "move": "shift",
+    "score": 73.98,
+    "kept": true
+   },
+   {
+    "step": 34,
+    "tensor": "stages.3.1.sh.1.bias",
+    "move": "scale",
+    "score": 73.98,
+    "kept": false
+   },
+   {
+    "step": 35,
+    "tensor": "up3.sh.0.weight",
+    "move": "clip",
+    "score": 73.981,
+    "kept": true
+   },
+   {
+    "step": 36,
+    "tensor": "ctx.g.bias",
+    "move": "clip",
+    "score": 73.981,
+    "kept": false
+   },
+   {
+    "step": 37,
+    "tensor": "head.2.weight",
+    "move": "scale",
+    "score": 73.95,
+    "kept": false
+   },
+   {
+    "step": 38,
+    "tensor": "ctx.v.0.weight",
+    "move": "clip",
+    "score": 73.981,
+    "kept": false
+   },
+   {
+    "step": 39,
+    "tensor": "up4.sv.1.bias",
+    "move": "shift",
+    "score": 73.978,
+    "kept": false
+   },
+   {
+    "step": 40,
+    "tensor": "up1.conv.1.bias",
+    "move": "scale",
+    "score": 73.996,
+    "kept": true
+   },
+   {
+    "step": 41,
+    "tensor": "stages.3.0.sh.0.weight",
+    "move": "shift",
+    "score": 73.242,
+    "kept": false
+   },
+   {
+    "step": 42,
+    "tensor": "stages.2.1.sv.1.weight",
+    "move": "shift",
+    "score": 73.998,
+    "kept": true
+   },
+   {
+    "step": 43,
+    "tensor": "stem.1.0.weight",
+    "move": "clip",
+    "score": 73.998,
+    "kept": false
+   },
+   {
+    "step": 44,
+    "tensor": "up1.conv.0.weight",
+    "move": "shift",
+    "score": 74.071,
+    "kept": true
+   },
+   {
+    "step": 45,
+    "tensor": "stages.0.0.c2.0.weight",
+    "move": "clip",
+    "score": 74.045,
+    "kept": false
+   },
+   {
+    "step": 46,
+    "tensor": "stages.2.0.c1.1.bias",
+    "move": "shift",
+    "score": 74.07,
+    "kept": false
+   },
+   {
+    "step": 47,
+    "tensor": "up4.sh.0.weight",
+    "move": "shift",
+    "score": 73.985,
+    "kept": false
+   },
+   {
+    "step": 48,
+    "tensor": "up3.conv.1.bias",
+    "move": "shift",
+    "score": 74.074,
+    "kept": true
+   },
+   {
+    "step": 49,
+    "tensor": "up3.conv.1.bias",
+    "move": "scale",
+    "score": 74.076,
+    "kept": true
+   },
+   {
+    "step": 50,
+    "tensor": "stages.2.1.c2.1.weight",
+    "move": "scale",
+    "score": 74.267,
+    "kept": true
+   }
+  ]
+ },
+ "val_mds": 74.2674541132157,
+ "val_miou": 61.37595362737579,
+ "per_class_iou": null,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 1,
+  "module": "stages.3.0.sh.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.9626245489169,
+ "start_val_mds": 73.64236878263397,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": "random_search",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 12,
+ "val_images": 348,
+ "cache_seconds": 1.3,
+ "seconds_per_evaluation": 2.9,
+ "healthy_val_miou": 62.261114323374144,
+ "start_val_miou": 60.66504863831792,
+ "exp": "configs/experiment.yaml",
+ "dataset": "crack500",
+ "val_limit": null,
+ "dataset_desc": null,
+ "start_logit_bias": null,
+ "start_from": null,
+ "recal_tool": false,
+ "threshold": 0.5,
+ "recovered": true,
+ "wall_minutes": 1.7
+}

@@ -1,0 +1,68 @@
+{
+ "method": "baseline:magprune_bnrecal",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.35,
+  "step": 0.05,
+  "gflops_before": 4.486140928,
+  "gflops_after": 1.961124549,
+  "params_m_after": 0.816375,
+  "errors": [],
+  "bn_recal": {
+   "applied": true,
+   "bn_layers": 78,
+   "images": 200
+  }
+ },
+ "val_mds": 13.146777270906195,
+ "val_miou": 12.375603555452289,
+ "per_class_iou": {
+  "background": 19.34,
+  "building": 4.41,
+  "road": 16.57,
+  "water": 9.6,
+  "barren": 3.45,
+  "forest": 15.09,
+  "agriculture": 18.16
+ },
+ "efficiency": {
+  "params_m": 0.816375,
+  "gflops": 1.961124549
+ },
+ "run_dir": "results/w2f_base/loveda_long",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 50.94639389880585,
+ "start_val_mds": 50.94639389880585,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": 2.243,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "magprune_bnrecal",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 23.0,
+ "healthy_val_miou": 56.95243525316086,
+ "start_val_miou": 56.95243525316086,
+ "exp": "results/w2f_base/loveda_long/experiment.yaml",
+ "dataset": "loveda",
+ "val_limit": 100,
+ "dataset_desc": "land cover in high-resolution satellite images (LoveDA)",
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 2.5
+}

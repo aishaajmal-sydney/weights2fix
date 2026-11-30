@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Fault: in the final classifier (head.1, a 1x1 conv with 12 outputs), the bias for channel 1 (Wall) had been set to 16.5. The other 11 class biases are all between -0.46 and 0.30. That one huge value pushes almost every pixel to Wall, which is why the score fell to 16.69. I checked the statistics of every other conv and BatchNorm layer and found nothing else out of the ordinary. Repair: set the Wall bias to 0.3, in line with the other classes. Result: validation mDS 53.07 (delivered model: 52.85) and mIoU 31.18. Setting it to 0.0 instead gave 53.03, so the exact value makes little difference.",
+ "edits": [
+  "model.head[1].bias.data[1]=0.3"
+ ]
+}

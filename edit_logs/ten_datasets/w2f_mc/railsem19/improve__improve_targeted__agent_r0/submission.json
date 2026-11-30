@@ -1,0 +1,10 @@
+{
+ "version": 4,
+ "explanation": "All edits are to the final classifier biases (head.1). I checked the weights and no layer is broken. The recurring failure is small classes predicted in images where they don't occur, which mDS punishes heavily.\n\nRound 1, human (ch 11): recall 4%, precision 9%, false alarms in 5 images. Bias lowered by 2.0: mDS 48.82 -> 49.09. A shift of 1.0 gave only 49.02. Trade-off: human is now never predicted (IoU 2.9 -> 0).\n\nRound 2, on-rails (ch 16): false alarms in 13 images, as small blobs. Bias lowered by 1.0: mDS 49.09 -> 49.28. A shift of 0.5 gave 49.18. Trade-off: on-rails IoU 73.4 -> 69.3.\n\nRound 3, car (ch 13): overpredicted (precision 36.6%, recall 74.7%, false alarms in 8 images). Bias lowered by 1.5: mDS 49.28 -> 49.55, car IoU 32.6 -> 44.0, mIoU 51.02 -> 51.57.\n\nFinal result: mDS 48.82 -> 49.55 (+0.73), mIoU 51.47 -> 51.57. These figures come from the same 50 validation images used to tune the shifts, so the gain may be slightly smaller on new images.",
+ "edits": [
+  "model.head[1].bias.data[11] -= 2.0",
+  "model.head[1].bias.data[16] -= 1.0",
+  "model.head[1].bias.data[13] -= 1.0",
+  "model.head[1].bias.data[13] -= 0.5"
+ ]
+}

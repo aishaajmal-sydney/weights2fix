@@ -1,0 +1,21 @@
+{
+ "healthy_test_mds": 92.28818128847679,
+ "start_test_mds": 92.28818128847679,
+ "final_test_mds": 85.34579475270695,
+ "healthy_test_miou": 80.9079381783422,
+ "start_test_miou": 80.9079381783422,
+ "final_test_miou": 48.612812346738835,
+ "final_per_class_iou": {
+  "background": 97.23,
+  "landslide": 0.0
+ },
+ "test_images": 277,
+ "final_efficiency": {
+  "params_m": 0.81632,
+  "gflops": 1.953751749
+ },
+ "method": "baseline:magprune_bnrecal",
+ "task": "compress",
+ "fault": null,
+ "threshold": 0.5
+}

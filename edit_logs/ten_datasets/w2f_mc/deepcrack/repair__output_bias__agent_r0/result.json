@@ -1,0 +1,66 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I compared statistics across every layer. One value stood out: the final classifier conv (head.1) had a bias of [41.47, -0.43]. That +41 on the background logit swamps the crack logit, so almost no pixel could be labelled crack. Everything else, including all BatchNorm running statistics, looked consistent across the network. I set the background bias to 0.4324, the mirror of the crack bias, since a trained two-class head usually ends up with roughly opposite biases. This was a guess, not a recovered original value. With that one change, validation mDS went from 49.20 to 92.23 (delivered score: 92.19); mIoU is 88.83 and crack IoU is 78.47. No other weights were changed.",
+ "val_mds": 92.23118963218936,
+ "val_miou": 88.83389707194347,
+ "per_class_iou": {
+  "background": 99.2,
+  "crack": 78.47
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.31678660000000003,
+ "tokens": {
+  "input": 16,
+  "output": 2223,
+  "cache_write": 45873,
+  "cache_read": 214488
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "repair",
+ "fault": {
+  "type": "output_bias",
+  "seed": 0,
+  "module": "head.1",
+  "detail": "bias of class 0 +41.3",
+  "class": 0
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 92.18512815215432,
+ "start_val_mds": 49.201791183774866,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 45,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.1,
+ "healthy_val_miou": 88.75540991333469,
+ "start_val_miou": 48.438954294463734,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 1.9
+}

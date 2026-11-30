@@ -1,0 +1,10 @@
+{
+ "version": 4,
+ "explanation": "I checked the statistics of every layer, and only one stood out: the BatchNorm right after the expand conv in block s5.1 (s5.1.expand.1). Its running_mean averaged 3.00 with a very small spread (std 0.012). Every other expand-layer BatchNorm averages about 0. Its running_var averaged about 72, against about 0.7\u20132.9 for the other expand layers. That looks like the stored statistics were shifted by +3 and multiplied by a constant. The weights, BN gamma/beta and all the other BatchNorm statistics looked normal.\n\nThe fix: I subtracted 3.0 from running_mean, then divided running_var by a scale factor that I tuned by evaluating each candidate:\n- divide by 49: mDS 74.03\n- divide by 36: 73.84\n- divide by 64: 74.24\n- divide by 100: 74.51\n\nThe last one matches the delivered score exactly, so the damage was most likely mean + 3 and variance \u00d7 100. Version 4 has running_mean \u2248 0 and running_var \u2248 0.72 on average, which is in line with the neighbouring expand layers. It scores mDS 74.51, the same as the delivered model, up from 69.21 damaged. I used 4 of the 50 evaluations.",
+ "edits": [
+  "bn=model.s5[1].expand[1]\nbn.running_mean-=3.0\nbn.running_var/=49.0\nprint(bn.running_mean.mean(), bn.running_var.mean())",
+  "model.s5[1].expand[1].running_var*=49/36.",
+  "model.s5[1].expand[1].running_var*=36/64.",
+  "model.s5[1].expand[1].running_var*=64/100."
+ ]
+}

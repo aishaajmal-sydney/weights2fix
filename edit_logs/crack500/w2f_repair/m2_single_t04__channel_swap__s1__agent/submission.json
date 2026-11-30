@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "model.dec[1][0].weight.data[[7,12,13,15]]*=-1"
+ ],
+ "auto": true
+}

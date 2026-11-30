@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "explanation": "(no explicit submission: best evaluated version, rebuilt from the log after the auto-submission fix)",
+ "edits": [
+  "model.up2.conv[0].weight.data.neg_()"
+ ],
+ "auto": true
+}

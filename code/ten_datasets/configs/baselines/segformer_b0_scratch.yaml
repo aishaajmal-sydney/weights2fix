@@ -1,0 +1,1 @@
+model: {type: smp, arch: segformer, encoder: mit_b0, pretrained: false}

@@ -1,0 +1,45 @@
+{
+ "method": "agent",
+ "submitted_version": 5,
+ "auto_submitted": false,
+ "explanation": "Result: the quantised network scores 74.82 mDS, up from 62.54 with naive 3-bit quantisation. Full precision is 74.96, so 0.14 of the 12.4-point loss remains. I used 12 of the 50 evaluations.\n\nWhat I found: every normalisation layer in the model is GroupNorm (2 to 8 groups), not BatchNorm. The weights have no large outliers. The damage came from two things: one scale per tensor for groups whose ranges differ, and plain round-to-nearest on a grid of only 7 levels. The decoder convs were hit hardest, with relative weight error of 0.36\u20130.46.\n\nWhat I changed (all exact rewrites of the float network, or choices of rounding):\n1. **One grid step per GroupNorm group.** GroupNorm gives the same output if all channels in a group are scaled by the same positive factor. So for every conv followed by GroupNorm, I picked a step size for each group separately, including how much to clip its largest weights. I then rescaled each group so they all share the tensor's single step. In effect this gives per-group quantisation inside the per-tensor scheme. On its own this raised the score to 72.78.\n2. **Rounding that preserves weight sums.** Instead of rounding each weight to the nearest level, each weight goes to the level just below or just above it. A greedy search per output channel makes the choice, minimising squared error plus penalties on the error of each 3x3 (or 1x9) kernel's sum and of the channel's total sum. The idea is that feature maps are smooth in space and positive after ReLU, so a sum error turns directly into an output shift. I searched the clip/step choice for each group jointly with this rounding, ignoring overall scale because GroupNorm removes it. Before the joint search this step alone gave about 74.1\u201374.5; the joint search reached 74.81.\n3. **Final 1x1 conv (6 to 1 channels).** I moved each input channel's scale into the preceding GroupNorm's per-channel weight and bias. ReLU passes positive scaling through unchanged, so this is exact. All six weights now have magnitude 1.98, which sits exactly on the grid, so this layer has no quantisation error.\n4. **StripContext 1x1 convs (`ctx.g` and `ctx.fuse`).** I balanced their ranges across channels by moving scale between them (also absorbed exactly by the GroupNorm weights before them), then chose clipping and rounding the same way. This made no measurable difference.\n5. **Final bias.** It is kept in float, so I lowered it from -1.67 to -6.67 to trade a little recall for precision. Scores were flat (74.81\u201374.82) across a 2-point range of this bias. Earlier, before the joint search, moving it to -5.67 gave about +0.2.\n\nThe weight values I submitted already sit on the 3-bit grid, so quantising them leaves them unchanged.",
+ "val_mds": 74.82495971367909,
+ "val_miou": 62.04200924861188,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 12,
+ "llm_cost_usd": 1.0730624,
+ "tokens": {
+  "input": 56,
+  "output": 27077,
+  "cache_write": 60310,
+  "cache_read": 1148742
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 62.537556414777825,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 3,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 8.2,
+ "seconds_per_evaluation": 40.2,
+ "recovered": true,
+ "wall_minutes": 27.2
+}

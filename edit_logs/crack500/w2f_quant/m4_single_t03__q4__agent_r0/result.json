@@ -1,0 +1,45 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": false,
+ "explanation": "Version 2 brings the 4-bit quantised network from 72.05 to 74.23 mDS. Full precision is 74.51, so this recovers about 90% of the loss. I used 7 of the 50 evaluations.\n\n**What was wrong:** None of the weight tensors had extreme outliers. The damage came from using one quantisation scale for the whole tensor. Some output channels have a maximum weight only 30\u201360% of the tensor's maximum, so they get just a few of the 15 available levels. Before the fix, the relative rounding error per tensor was 8\u201317%, and it was worst in the 1x1 projection layers and the SE fc1 layers.\n\n**What I changed (in version 2):**\n1. **Per-channel equalisation, folded into BatchNorm (73.68).** In every conv followed by a BatchNorm (78 layers), I scaled each output channel by s = (tensor max) / (channel max). To undo this, the BN's running_mean is multiplied by s and its running_var is set to s\u00b2\u00b7(var+eps) \u2212 eps. The float network computes exactly the same thing, but every channel now uses the whole 4-bit grid, so per-tensor quantisation acts like per-channel quantisation. For the SE blocks, I scaled the fc1 rows and bias and divided the matching fc2 input columns, which is safe because a ReLU sits between them.\n2. **Per-channel clipping (74.23).** For each output channel I searched for the clipping threshold, between 0.5 and 1.0 of its maximum, that gives the lowest rounding error. I then snapped the weights to that grid and rescaled them so the channel's maximum again equals the tensor maximum, with the same BN or fc2 compensation as in step 1. The float weights therefore sit exactly on the grid the device quantiser will use.\n3. **Final 1x1 head (16 weights).** I moved each weight's size into the preceding BatchNorm's scale and shift (allowed because a ReLU follows that BN), so all 16 weights become \u00b1max and quantise with no error. This made no measurable difference to the score.\n\n**Tried and dropped:**\n- **Bias correction** (shifting BN running means to cancel the expected quantisation error, using input means estimated from the previous BN's parameters): 74.03 on all applicable layers and 74.13 on depthwise layers only, both below 74.23.\n- **Two-way (rows and columns) equalisation** of the projection and decoder 1x1 weights: it reduced the measured weight error but lowered the score to 73.54.\n- **Moving the output bias by \u22120.15:** the score stayed at 74.23, so the result isn't sensitive to the decision threshold.\n\n**Not fixed:** the g_conv layers in the two context modules and the SE fc2 layers have no exact way to compensate a rescaling, so they are still quantised with one scale per tensor.",
+ "val_mds": 74.23377251887459,
+ "val_miou": 61.59234577992431,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 8,
+ "llm_cost_usd": 0.9864448,
+ "tokens": {
+  "input": 48,
+  "output": 20951,
+  "cache_write": 68440,
+  "cache_read": 1125164
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "quantize",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 72.04798288369042,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": 4,
+ "val_split": "all",
+ "search_images": 348,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 285.3,
+ "recovered": true,
+ "wall_minutes": 52.8
+}

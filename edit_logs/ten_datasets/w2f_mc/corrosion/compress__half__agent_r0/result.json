@@ -1,0 +1,62 @@
+{
+ "method": "agent",
+ "submitted_version": 11,
+ "auto_submitted": false,
+ "explanation": "I'm submitting version 11. It meets the compute target at 2.232 GFLOPs, down from 4.48 (the limit was 2.24), and has 0.941M parameters. Validation mDS fell from 52.47 to 48.55, a loss of about 3.9 points. mIoU is 36.31, and the fraction of a class's pixels the model finds (recall) is lower than the fraction of its predictions that are correct (precision).\n\nHow it was made: I removed output channels using structured channel pruning. Most of it was ratio-based, taking out the channels with the smallest L1 weight norm, layer by layer. Most of the cut went to the high-resolution layers, because they account for most of the compute (stem, early stages, the d2 and d1 decoder blocks and the head). The deeper, low-resolution stages and the context modules carry more of what the model knows and cost little compute, so I left more of their width in place. Dependent layers (BatchNorms, following convolutions and the channels they share through residual connections) were adjusted automatically. No retraining or weight fine-tuning was possible.\n\nPer-class IoU after pruning:\n- background: 78.9\n- fair: 27.4\n- poor: 32.3\n- severe: 6.65\n\nThe \"severe\" class is still the weak point.\n\nI didn't try any further edits because only 4 evaluations were left. Version 11 was the best result so far that met the target.",
+ "val_mds": 48.54744720511051,
+ "val_miou": 36.312966233901655,
+ "per_class_iou": {
+  "background": 78.9,
+  "fair": 27.37,
+  "poor": 32.33,
+  "severe": 6.65
+ },
+ "efficiency": {
+  "params_m": 0.941261,
+  "gflops": 2.231848384
+ },
+ "evaluations_used": 26,
+ "replay_note": null,
+ "llm_cost_usd": 2.5520774,
+ "tokens": {
+  "input": 130,
+  "output": 48912,
+  "cache_write": 166658,
+  "cache_read": 3700137
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 30,
+ "healthy_val_mds": 52.47159635380485,
+ "start_val_mds": 52.47159635380485,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": 2.24,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 6.0,
+ "healthy_val_miou": 49.20429120003178,
+ "start_val_miou": 49.20429120003178,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 17.4
+}

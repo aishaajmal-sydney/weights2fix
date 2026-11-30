@@ -1,0 +1,18 @@
+{
+ "version": 4,
+ "explanation": "I raised validation mDS on the dark, noisy images from 35.66 to 46.94 (mIoU 19.2 \u2192 26.4). The clean-image score was 52.85, so a gap remains.\n\n1. **BatchNorm statistics (the main problem).** The network was trained on clean images, so the running mean and variance stored in its 78 BatchNorm layers didn't fit the darker, lower-contrast inputs, and the error built up layer by layer. Re-estimating those statistics from 200 unlabelled images of the new condition raised mDS from 35.66 to 44.70 (mIoU 19.2 \u2192 27.2). This was the biggest gain.\n\n2. **Noise filter in the first layer.** To reduce the effect of sensor noise, I combined a 3x3 blur ([1,2,1]\u2297[1,2,1]/4) with the first convolution's weights, turning it into an equivalent 5x5 convolution (same stride, padding 2). The image is smoothed before the learned filters are applied, and no learned weights are thrown away. I then re-estimated the BatchNorm statistics again. Result: mDS 46.05, though mIoU fell slightly (26.6). I also tried a weaker blur (half the full blur, mixed with the unblurred image), which scored 45.50, and a stronger 5x5 blur, which scored 45.09. So the 3x3 blur was the best of the three, but the differences are small and may partly be noise.\n\n3. **Small output adjustment.** Most wrong pixels involved Wall being confused with background, Door, Window and Ceiling. Lowering the Wall output bias (-0.4) made things worse (42.75) because more classes that aren't in an image got predicted. Raising it slightly (+0.3) gave 46.94, the submitted version. This gain is small and was tuned on the same validation images it is scored on, so it may not fully carry over to new images.\n\n**Version 5 not submitted:** it also lowered the CurtainWall bias by 0.5 and scored 47.31. But that gain came from switching CurtainWall off completely (IoU 0), so I kept the simpler version 4.\n\n**Remaining weakness:** Column, Beam, Opening, Roof and Lift are still never predicted on these images.",
+ "edits": [
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__lowlight__agentrecal_r0/recal_v1.pt",
+   "layers": 78
+  },
+  "\nconv = model.s1[0][0]\nW = conv.weight.data.clone()\nb1 = torch.tensor([1.,2.,1.])/4\nB = torch.outer(b1,b1)\nW5 = torch.zeros(16,3,5,5)\nfor i in range(3):\n    for j in range(3):\n        W5[:,:,i:i+3,j:j+3] += W[:,:,i:i+1,j:j+1]*B\nnew = nn.Conv2d(3,16,5,2,padding=2,bias=False)\nnew.weight.data = W5\nmodel.s1[0][0] = new\nh = model.head[1]\nprint(h)\nprint(h.bias.data)\nprint(h.weight.data.view(h.weight.shape[0],-1).norm(dim=1))\n",
+  {
+   "op": "load_buffers",
+   "file": "results/w2f_mc/hbd/adapt__lowlight__agentrecal_r0/recal_v3.pt",
+   "layers": 78
+  },
+  "\nmodel.head[1].bias.data[1] += 0.3\n"
+ ]
+}

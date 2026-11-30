@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: I checked whether each layer's weights agree with the BatchNorm running statistics stored after it. For every depthwise and pointwise conv whose input is ReLU(BN(\u00b7)), I estimated each input channel's mean from the earlier BN's gamma and beta (mean of a ReLU'd Gaussian). Pushing those means through the conv weights should reproduce the next BN's running_mean. Almost every layer matched with correlation above 0.95 and a positive slope. The exception was s2.0.dw.0, the depthwise 3x3 conv in the first block of stage 2: correlation -0.997, slope -0.94, which means a sign flip. The activations backed this up: the BN output after this conv had an unusually large spread (std 1.47, max 24) because the stored statistics no longer fit the conv's output.\n\nRepair: I multiplied the s2.0.dw.0 weights by -1. Nothing else was changed.\n\nResult: validation mDS went from 31.87 to 52.85, exactly the delivered score; mIoU went from 13.71 to 31.24. Window recovered from 0.09 to 52.6 IoU and background from 8.6 to 42.8.\n\nOther things I checked and left alone: the dw, dwh and dwv BN biases are identical within each directional block. That is expected rather than damage: the three branches are summed, so their biases always get the same gradient and stay equal. No other layer showed mismatched statistics.",
+ "edits": [
+  "\nmods=dict(model.named_modules())\nmods['s2.0.dw.0'].weight.data.mul_(-1)\n"
+ ]
+}

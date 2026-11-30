@@ -1,0 +1,8 @@
+{
+ "version": 2,
+ "explanation": "Weight inspection found one clearly corrupted tensor: the BatchNorm gamma of decoder block d2's depthwise conv (d2.dw.1.weight) had mean 48.7 (range 34\u201360), while every other BN gamma in the network sits around 1. This blew up the d2 activations by ~50x, saturating the downstream pw/BN/residual path and the head. Other suspicious-looking stats (shared BN biases in the directional dw/dwh/dwv branches, head BN gamma ~1.9) are consistent across the network/plausible and were left untouched. Repair: divided d2.dw.1.weight by 50 (assumed integer corruption factor; first try normalising to mean 1 gave 48.09, the exact /50 gave 48.22). Result: mDS 22.02 -> 48.22, matching the delivered score; mIoU 51.6.",
+ "edits": [
+  "w=model.d2.dw[1].weight.data\nw/= w.mean()\nprint(w.mean(), w.std())",
+  "w=model.d2.dw[1].weight.data\nw*= 48.6606/50\nprint(w.mean())"
+ ]
+}

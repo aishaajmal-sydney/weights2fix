@@ -1,0 +1,70 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Checking the weight statistics showed one clear outlier. The BatchNorm scale (gamma) of the decoder's depthwise conv, d2.dw.1.weight, averaged 2.99 per channel (range 2.6 to 3.4). Every comparable BN gamma in the network sits around 1.0. This is the signature of a \u00d73 multiplication, which inflates the d2 decoder features and wrecks the class logits. I divided d2.dw.1.weight by 3 and left everything else unchanged. Validation mDS went from 29.86 to 64.77, exactly the delivered score (mIoU 66.12). The head's pointwise BN gamma (about 2) also looked high, but restoring d2.dw alone fully recovered performance, so that value appears to be genuine.",
+ "val_mds": 64.76889221447529,
+ "val_miou": 66.11800675176207,
+ "per_class_iou": {
+  "background": 96.42,
+  "crack": 46.31,
+  "spalling": 53.07,
+  "corrosion": 70.15,
+  "efflorescence": 55.9,
+  "vegetation": 64.14,
+  "control_point": 76.83
+ },
+ "efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.2595822,
+ "tokens": {
+  "input": 12,
+  "output": 1670,
+  "cache_write": 40458,
+  "cache_read": 119221
+ },
+ "run_dir": "results/w2f_base/s2ds_long",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 64.76889221447529,
+ "start_val_mds": 29.85857728927044,
+ "start_efficiency": {
+  "params_m": 1.866471,
+  "gflops": 4.486140928
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 87,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 87,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.8,
+ "healthy_val_miou": 66.11800675176207,
+ "start_val_miou": 42.81092231925682,
+ "exp": "results/w2f_base/s2ds_long/experiment.yaml",
+ "dataset": "s2ds",
+ "val_limit": 100,
+ "dataset_desc": "structural defects on concrete surfaces (S2DS)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 3.5
+}

@@ -1,0 +1,63 @@
+{
+ "method": "agent",
+ "submitted_version": 3,
+ "auto_submitted": false,
+ "explanation": "I raised validation mDS on the phone-camera images from 92.01 to 92.20 (mIoU 88.78 \u2192 89.20). The only change is to the decision threshold: I lowered the crack logit bias in the final 1x1 conv (head.1.bias[1]) by 1.8, from -0.43 to -2.23. With 23 validation images this gain is small and close to the noise level, though it matches the 92.19 the model scored on clean images.\n\nWhat I found:\n- **No large internal shift.** On the degraded images, the BatchNorm outputs throughout the network stay near the normalised range (std about 0.8\u20131.0, means near 0), so the noise, blur and JPEG damage don't knock the features far off.\n- **The model over-predicts cracks.** At the start, recall (95.6) was well above precision (92.0), and most wrong pixels (62%) were background labelled as crack. That fits blur and noise making cracks look thicker.\n- **Most errors are at crack edges.** 86.5% of the wrong pixels lie within 2 px of a crack boundary, so there was little else a weight edit could fix.\n\nWhat I tried:\n- **Shifting the crack bias** (all values are the total change from the original):\n  - \u22121.0 gave 92.15\n  - \u22123.0 gave 92.03 (too far: recall falls faster than precision rises)\n  - \u22121.5 gave 92.19\n  - \u22121.8 gave 92.20 (precision 93.3, recall 94.7, crack IoU 79.1)\n- **Smoothing the first conv layer's 3x3 filters (s1.0.0) to filter out noise:** mIoU rose slightly but mDS fell (92.14 against 92.19 without it), so I reverted it. One likely reason is that I didn't adjust that layer's BatchNorm statistics to match the smaller filter weights.\n\nThe submitted version is the original model plus this one bias change.",
+ "val_mds": 91.17073941847885,
+ "val_miou": 87.26942516244445,
+ "per_class_iou": {
+  "background": 99.12,
+  "crack": 75.42
+ },
+ "efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "evaluations_used": 9,
+ "replay_note": null,
+ "llm_cost_usd": 0.539763,
+ "tokens": {
+  "input": 26,
+  "output": 4889,
+  "cache_write": 64831,
+  "cache_read": 588620
+ },
+ "run_dir": "results/w2f_base/deepcrack",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 91.22462301680119,
+ "start_val_mds": 91.22462301680119,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 23,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": "phone",
+ "data_config": null,
+ "source_val_mds": 92.18512815215432,
+ "torch_threads": 2,
+ "val_images": 45,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 2.0,
+ "healthy_val_miou": 87.24976427261686,
+ "start_val_miou": 87.24976427261686,
+ "exp": "results/w2f_base/deepcrack/experiment.yaml",
+ "dataset": "deepcrack",
+ "val_limit": 100,
+ "dataset_desc": "cracks in pavement and concrete surfaces (DeepCrack)",
+ "start_val_search_mds": 92.01001830680762,
+ "start_val_check_mds": 90.40352794088537,
+ "val_search_mds": 92.19561048644178,
+ "val_check_mds": 90.09928330197214,
+ "recovered": false,
+ "wall_minutes": 4.0
+}

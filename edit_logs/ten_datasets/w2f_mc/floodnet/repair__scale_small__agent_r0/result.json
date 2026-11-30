@@ -1,0 +1,73 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: I compared every layer's statistics. In decoder block d2, the BatchNorm gamma after the depthwise conv (d2.dw.1.weight) was about 3.0 on all 32 channels (range 2.56\u20133.44). Every other BN gamma in the network sits near 1. The conv weights did not explain it either: for each depthwise conv, I compared the kernel sums and squared norms against the BN running mean and variance, and they matched across the whole network, d2.dw included. So the conv weights and running statistics were intact, and only the gamma of that one BN had been multiplied by about 3. That makes the d2 refinement branch roughly 3\u00d7 too strong, which distorts the decoder features. Fix: I divided d2.dw.1.weight by 3. Result: validation mDS went from 32.25 to 57.92 and mIoU to 52.91. That matches the delivered score exactly, so no further edits were needed. Only 1 of the 50 evaluations was used. The fix only restores the original score; it doesn't improve on it. Per-class IoU still shows some weak classes, e.g. background at 0 and road-flooded at 21.3. One other layer looked unusual: head.0.1.1 has gammas around 1.8. I left it unchanged because the score already matched exactly without touching it.",
+ "val_mds": 57.91985876073748,
+ "val_miou": 52.91203687803101,
+ "per_class_iou": {
+  "background": 0.0,
+  "building-flooded": 63.06,
+  "building-non-flooded": 67.92,
+  "road-flooded": 21.3,
+  "road-non-flooded": 78.99,
+  "water": 41.71,
+  "tree": 76.11,
+  "vehicle": 45.91,
+  "pool": 48.48,
+  "grass": 85.64
+ },
+ "efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "evaluations_used": 1,
+ "replay_note": null,
+ "llm_cost_usd": 0.35015359999999995,
+ "tokens": {
+  "input": 20,
+  "output": 3295,
+  "cache_write": 45126,
+  "cache_read": 292718
+ },
+ "run_dir": "results/w2f_base/floodnet_long",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 57.91985876073748,
+ "start_val_mds": 32.252037893838285,
+ "start_efficiency": {
+  "params_m": 1.866522,
+  "gflops": 4.493218816
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 2,
+ "val_images": 100,
+ "cache_seconds": null,
+ "seconds_per_evaluation": 3.9,
+ "healthy_val_miou": 52.91203660276802,
+ "start_val_miou": 29.086296391071436,
+ "exp": "results/w2f_base/floodnet_long/experiment.yaml",
+ "dataset": "floodnet",
+ "val_limit": 100,
+ "dataset_desc": "flood damage in aerial drone images (FloodNet)",
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 5.3
+}

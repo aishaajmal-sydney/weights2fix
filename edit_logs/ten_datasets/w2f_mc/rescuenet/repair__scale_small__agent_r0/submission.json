@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "I scanned every BatchNorm layer's statistics and found one clear outlier. The scale weights (gamma) of the depthwise BatchNorm in decoder block d2 (d2.dw.1) averaged 2.95, with every value between 2.38 and 3.26. Nearly every other BatchNorm in the network has gamma close to 1 (the head layers differ somewhat, but not by a uniform factor like this). That looks like the whole parameter was multiplied by 3. I divided d2.dw.1.weight by 3 and changed nothing else. Validation mDS went from 25.09 to 49.37 and mIoU to 43.56, which matches the delivered score exactly. I submitted after this one evaluation.",
+ "edits": [
+  "model.d2.dw[1].weight.data/=3.0"
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 2,
+ "auto_submitted": true,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "val_mds": 71.42147250895206,
+ "val_miou": 58.10167521349056,
+ "efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "evaluations_used": 22,
+ "llm_cost_usd": 1.8156286000000001,
+ "tokens": {
+  "input": 124,
+  "output": 41926,
+  "cache_write": 119521,
+  "cache_read": 1895038
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 1,
+  "module": "enc.3.0.c1.0",
+  "detail": "weights negated"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 64.24099592650278,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.8,
+ "seconds_per_evaluation": 25.2,
+ "fault_module_named": false,
+ "recovered": false,
+ "wall_minutes": 16.5
+}

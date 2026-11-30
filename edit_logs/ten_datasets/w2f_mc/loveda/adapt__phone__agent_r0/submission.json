@@ -1,0 +1,10 @@
+{
+ "version": 3,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "model.head[1].bias.data[0] -= 1.0\nprint(model.head[1].bias.data)",
+  "w = model.s1[0][0].weight.data.clone()\ndef gk(s,r):\n    g = torch.tensor([math.exp(-(i*i)/(2*s*s)) for i in range(-r,r+1)])\n    g2=torch.outer(g,g); return g2/g2.sum()\ndef blur(w,s,r):\n    K=3+2*r; nw=torch.zeros(w.shape[0],w.shape[1],K,K); g2=gk(s,r)\n    for a in range(3):\n        for b in range(3):\n            nw[:,:,a:a+2*r+1,b:b+2*r+1]+=w[:,:,a:a+1,b:b+1]*g2\n    return nw\nlum = w.mean(1,keepdim=True).expand_as(w)\nchr_ = w - lum\nr=3\nnw = blur(lum,0.8,r) + blur(chr_,1.6,r)\nc=nn.Conv2d(3,16,3+2*r,2,padding=(3+2*r)//2,bias=False); c.weight.data.copy_(nw)\nmodel.s1[0][0]=c\nprint(lum.norm(), chr_.norm())",
+  "bn=model.s1[0][1]\nbn.bias.data -= 0.2*bn.weight.data"
+ ],
+ "auto": true
+}

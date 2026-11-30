@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Scanned every layer. Only one stood out: the BatchNorm affine weight (gamma) of the decoder's depthwise conv d2.dw.1. All 32 of its channels were about 3.0 (range 2.68\u20133.28), while every other BN gamma in the network sits near 1.0 (std about 0.02). That uniform tripling amplified the d2 depthwise branch and wrecked the decoder output. I divided d2.dw[1].weight by 3, leaving bias and running stats alone. Validation mDS went from 45.55 to 95.08, the delivered score (mIoU 84.61, landslide IoU 70.08).",
+ "edits": [
+  "model.d2.dw[1].weight.data /= 3.0"
+ ]
+}

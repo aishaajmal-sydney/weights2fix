@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: nothing is broken. The model runs in eval mode, the GroupNorm configuration matches the code, there are no dead or exploding activations and no NaNs. The final logits are very saturated (mean around -14, std around 6), so the decision threshold doesn't matter: moving the head bias by \u00b12 changed mDS by less than 0.1 (76.20 / 76.26 vs 76.29). Every other structured perturbation I tried also stayed within about \u00b10.1 or made things worse: decoder skip re-weighting, scaling the dilated blocks' residual branches, a dropout/GroupNorm variance-shift correction in both directions, blurring the head, and partial flip-symmetrisation of the 3x3 kernels (-1.4). So the network sits at a sharp local optimum. Most of the remaining error comes from a few hard or ambiguous images (5 below Dice 20: shadow edges, faint or partly labelled cracks), and changing weights without data can't fix those. Flip test-time augmentation was refused because it changes the forward pass, not the weights.\n\nWhat I submitted (version 1, 76.32 vs 76.29 mDS): (1) The 1x1 head became a 3x3 head whose kernel is the original head weights times a mild Laplacian sharpening kernel (centre 1.6, 4-neighbours -0.15). This slightly boosts thin, line-like responses at 224-pixel resolution, and recall went from 81.6 to 81.8. (2) The StripContext fuse branch is damped to 0.75\u00d7 by scaling its GroupNorm weight and bias. The gain of +0.03 mDS is about the same size as the variation between perturbations, so it doesn't show that the model really improved. In practice this is the original model with a tiny, harmless sharpening.",
+ "val_mds": 75.70541229067602,
+ "val_miou": 63.2933602202015,
+ "efficiency": {
+  "params_m": 0.180429,
+  "gflops": 0.227102912
+ },
+ "evaluations_used": 23,
+ "llm_cost_usd": 0.6249806,
+ "tokens": {
+  "input": 60,
+  "output": 13367,
+  "cache_write": 40810,
+  "cache_read": 766753
+ },
+ "run_dir": "results/trials/single_edge_t04/runs/run_027",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.64151452150537,
+ "start_val_mds": 75.64151452150537,
+ "start_efficiency": {
+  "params_m": 0.180381,
+  "gflops": 0.224694464
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "unetlite6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 8.8,
+ "seconds_per_evaluation": 37.1,
+ "start_val_search_mds": 76.28850900065824,
+ "start_val_check_mds": 74.9945200423525,
+ "val_search_mds": 76.32107539539852,
+ "val_check_mds": 75.08974918595356,
+ "recovered": false,
+ "wall_minutes": 15.7
+}

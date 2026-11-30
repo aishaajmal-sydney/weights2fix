@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The damage was in the decoder: the vertical strip conv in up2 (`up2.sv.0.weight`, 12\u00d71\u00d79\u00d71) had been set entirely to zero. I repaired it by rebuilding the kernel from the model's own initialisation. The repaired model scores 74.73 mDS, against 70.55 damaged and 74.96 as delivered.\n\n**How I found it:** `up2.sv.0.weight` was the only layer in the weight listing that was 100% zeros. The activation check confirmed it: that branch produced exactly zero, and its GroupNorm passed on only its bias. The damaged model was also over-predicting cracks (precision 69.6%, recall 85.9%). Nothing else looked abnormal.\n\n**What didn't work:**\n- Copying the matching horizontal strip kernel (`up2.sh`) into it dropped the score to 67.8.\n- A centre-only (pass-through) kernel dropped it to 32.3.\n- Shifting the output layer's bias down raised the score to 72.05. That was a workaround, not a fix, and I threw it away.\n\n**The fix:** All the trained strip kernels looked almost like a fresh random initialisation. I built new copies of the model with different random seeds and compared their starting weights to the trained ones. Seed 42 matched almost exactly. All 18 remaining strip and shortcut kernels I compared have cosine similarity 0.94\u20130.995 with their seed-42 starting values, and essentially the same overall size. So I copied the seed-42 starting value of `up2.sv.0.weight` into the damaged layer. No other weights were changed, and the output-bias shift was not kept.\n\n**Result (version 1):** mDS 74.73, precision 78.5%, recall 81.8%, mIoU 62.05. The remaining gap of about 0.2 points is most likely the drift this kernel had during training, which can't be recovered without training. Its neighbour `up2.sh` moved furthest from its starting value (cosine 0.944).",
+ "val_mds": 74.73414957988726,
+ "val_miou": 62.05461178341388,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 7,
+ "llm_cost_usd": 0.3653586,
+ "tokens": {
+  "input": 30,
+  "output": 6095,
+  "cache_write": 33995,
+  "cache_read": 366818
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 2,
+  "module": "up2.sv.0",
+  "detail": "weights set to 0"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 70.55036089129625,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.0,
+ "seconds_per_evaluation": 26.7,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 5.4
+}

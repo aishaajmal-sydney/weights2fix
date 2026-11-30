@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: the damaged model's predictions were \"inverted\". It marked big patches of background as crack and skipped the actual cracks: recall 0.55%, precision 0.09%, with crack pixels getting strongly negative logits. Basic weight statistics showed nothing unusual: no zeros, no NaNs, scale and spread normal for every layer, and the shared GroupNorm biases still matched across sibling branches, so no channels had been reordered. That pointed to a flipped sign somewhere. A GroupNorm right after a conv cancels any change of scale but not a change of sign, which then gets through the ReLU and acts like inverted features. I tested by negating individual layers. Each flip helped more the further back it was in the decoder: head.2 gave 17, head.0.0 gave 32, up1.conv gave 49. Negating only the up1 input channels that come from up2 worked as well as negating all of up1, which placed the flip at up2. Negating up2.conv.0 (the 3x3 conv in the decoder stage at 1/4 resolution) restored exactly 74.96 mDS (precision 76.4, recall 84.3). Repair: up2.conv.0.weight multiplied by -1. All other weights are unchanged from the damaged model.",
+ "val_mds": 74.96260218046456,
+ "val_miou": 62.261092904440495,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 10,
+ "llm_cost_usd": 0.5326658,
+ "tokens": {
+  "input": 40,
+  "output": 7294,
+  "cache_write": 49903,
+  "cache_read": 685554
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "sign_flip",
+  "seed": 0,
+  "module": "up2.conv.0",
+  "detail": "weights negated"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 0.1464640152461627,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.3,
+ "seconds_per_evaluation": 29.7,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 7.8
+}

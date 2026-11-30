@@ -1,0 +1,1 @@
+model: {type: smp, arch: unet, encoder: mobilenet_v2, pretrained: true}

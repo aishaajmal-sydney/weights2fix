@@ -1,0 +1,68 @@
+{
+ "method": "baseline:logit_bias_tune",
+ "info": {
+  "applied": true,
+  "module": "head.1",
+  "biases": [
+   0.0,
+   2.0682125091552734,
+   2.659130334854126,
+   -9.15922737121582
+  ],
+  "images": 50,
+  "approx_mds_before": 45.77,
+  "approx_mds_after": 53.7,
+  "logit_spread": 5.9092
+ },
+ "val_mds": 53.470395578998556,
+ "val_miou": 38.29655194222024,
+ "per_class_iou": {
+  "background": 82.23,
+  "fair": 30.73,
+  "poor": 39.51,
+  "severe": 0.72
+ },
+ "efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "run_dir": "results/w2f_base/corrosion_long",
+ "task": "adapt",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 46.29997219302967,
+ "start_val_mds": 46.29997219302967,
+ "start_efficiency": {
+  "params_m": 1.86642,
+  "gflops": 4.47906304
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 50,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "logit_bias_tune",
+ "shift": "phone",
+ "data_config": null,
+ "source_val_mds": 52.471591424369436,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 4.1,
+ "seconds_per_evaluation": 24.7,
+ "healthy_val_miou": 43.20831627569956,
+ "start_val_miou": 43.20831627569956,
+ "exp": "results/w2f_base/corrosion_long/experiment.yaml",
+ "dataset": "corrosion",
+ "val_limit": 100,
+ "dataset_desc": "corrosion condition states on steel structures",
+ "start_val_search_mds": 45.56924910694363,
+ "start_val_check_mds": 47.03069527911572,
+ "threshold": 0.5,
+ "val_search_mds": 53.680465911591504,
+ "val_check_mds": 53.26032524640559,
+ "recovered": false,
+ "wall_minutes": 2.9
+}

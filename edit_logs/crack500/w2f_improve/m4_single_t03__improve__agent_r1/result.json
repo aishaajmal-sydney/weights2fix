@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 7,
+ "auto_submitted": false,
+ "explanation": "Version 7 scores 75.20 mDS on validation, up from 74.96. That gain of 0.24 points is small, and since every setting was chosen on the same validation images, part of it may not carry over to new data.\n\nWhat I checked: the weights, the BatchNorm statistics and the activations on validation images all look normal. There are no NaNs, dead channels or broken statistics. Precision and recall were already balanced (79.8 and 80.5). Most of the failures are hard images: faint or noisy-labelled cracks on coarse asphalt, and thin cracks, where recall is only 51%.\n\nWhat I tried:\n1. **Shifting the decision threshold (the output bias) between \u22121 and +4.** This had almost no effect (at most +0.05), because the logits are very sharp (spread of about 6). The threshold isn't a useful lever here.\n2. **Boosting the finest skip connection by 1.3\u00d7** (the full-resolution encoder features fed into the last decoder block, d1). Recall rose but precision fell by the same amount. Kept, with the output bias moved to \u22121.31 to compensate, but the net gain was only about +0.08.\n3. **Sub-pixel alignment fix (the main change).** Stride-2 3\u00d73 convolutions with padding 1 and bilinear upsampling (align_corners=False) don't line up exactly, so the predicted mask can sit up to half a pixel off the label. I tested this by blending each kernel of the head's 3\u00d73 depthwise convolution (head.0.0.0) with a one-pixel-shifted copy of itself, which moves its output by a fraction of a pixel:\n   - shifting \u22120.25 px gave 75.17;\n   - shifting the opposite way (+0.25 px) gave 74.89;\n   - \u22120.5 px gave 75.14;\n   - shifting along a single axis gave 75.08 and 75.15.\n\n   The fact that the two directions moved the score in opposite ways supports a real small misalignment rather than chance. Applying the same \u22120.25 px shift to the d1 depthwise convolution brought the score to 75.20.\n\nNothing in the architecture was changed. The edits are only to existing weights: two depthwise kernels, the skip-input columns of d1.proj, and the output bias. The remaining errors come from hard or ambiguous images, which weight edits without retraining are unlikely to fix.",
+ "val_mds": 74.72374964488206,
+ "val_miou": 62.02240730174148,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 18,
+ "llm_cost_usd": 0.8479635999999999,
+ "tokens": {
+  "input": 60,
+  "output": 9304,
+  "cache_write": 71557,
+  "cache_read": 1519293
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 74.51147808095955,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.3,
+ "seconds_per_evaluation": 100.8,
+ "start_val_search_mds": 74.95805563873066,
+ "start_val_check_mds": 74.06490052318844,
+ "val_search_mds": 75.19828956334436,
+ "val_check_mds": 74.24920972641979,
+ "recovered": false,
+ "wall_minutes": 24.9
+}

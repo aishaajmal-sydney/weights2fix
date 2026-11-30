@@ -1,0 +1,21 @@
+{
+ "healthy_test_mds": 89.95889538043802,
+ "start_test_mds": 89.95889538043802,
+ "final_test_mds": 91.03204340226185,
+ "healthy_test_miou": 78.37204025452174,
+ "start_test_miou": 78.37204025452174,
+ "final_test_miou": 64.73910686007743,
+ "final_per_class_iou": {
+  "background": 98.03,
+  "landslide": 31.45
+ },
+ "test_images": 277,
+ "final_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "method": "baseline:logit_bias_tune",
+ "task": "adapt",
+ "fault": null,
+ "threshold": 0.5
+}

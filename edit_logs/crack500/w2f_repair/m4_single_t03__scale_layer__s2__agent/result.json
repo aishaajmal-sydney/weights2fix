@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "I found the damage by checking every conv layer's weight scale (std \u00d7 \u221afan-in). Almost all layers came out at about 0.57\u20130.70. One layer, s3.0.proj.0 (the 1\u00d71 projection conv in the first block of stage 3), came out at about 29.8. Its raw weight std was 2.64, where similar projections with the same 128-channel input have about 0.053. All 64 output channels were inflated by about the same amount (row stds 2.47\u20132.83), so it looked like the whole tensor had been multiplied by one factor of roughly 50.\n\nThe BatchNorm right after it (s3.0.proj.1) still had small running statistics (running_var mean 0.05), which fit the original weight scale. So that BN was getting inputs about 50\u00d7 larger than it was calibrated for, and the error carried through the rest of the network.\n\nThe fix: I rescaled s3.0.proj.0's weights so their std is back to 0.053, the same as comparable layers. Nothing else was changed. I estimated the scale from the other layers because the original weights weren't available, so the restored values may not match the originals exactly, but the score shows the model behaves as delivered. Validation mDS went from 0.41 back to 74.51, the delivered score (precision 77.63, recall 81.12, mIoU 61.76). I used 1 of the 50 evaluations.",
+ "val_mds": 74.51140511148292,
+ "val_miou": 61.7622873313843,
+ "efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.2659628,
+ "tokens": {
+  "input": 12,
+  "output": 2064,
+  "cache_write": 40210,
+  "cache_read": 117924
+ },
+ "run_dir": "results/trials/single_edge_t03/runs/run_020",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 2,
+  "module": "s3.0.proj.0",
+  "detail": "Conv2d weights x50"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 74.51147808095955,
+ "start_val_mds": 0.411641379301669,
+ "start_efficiency": {
+  "params_m": 1.866369,
+  "gflops": 1.522383872
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 17.6,
+ "seconds_per_evaluation": 213.3,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 13.3
+}

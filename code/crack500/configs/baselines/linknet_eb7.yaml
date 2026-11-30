@@ -1,0 +1,1 @@
+model: {type: smp, arch: linknet, encoder: efficientnet-b7, pretrained: true}

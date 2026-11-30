@@ -1,0 +1,9 @@
+{
+ "version": 2,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "\nsd=model.state_dict()\nfor k in sd: sd[k].copy_(torch._v1[k])\nprint(torch.equal(model.enc[3][3].h.weight, torch._v1['enc.3.3.h.weight']))\n",
+  "\ns=model.enc[3][3]\na=s.g.weight.clone(); s.g.weight.copy_(s.fuse[0].weight); s.fuse[0].weight.copy_(a)\n"
+ ],
+ "auto": true
+}

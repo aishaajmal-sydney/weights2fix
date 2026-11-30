@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The GroupNorm scale (gamma) of stages.3.1.c2.1 had been multiplied by about 50: its mean was 50.49 and its std 1.07, while every other norm layer's gamma is about 1.0 \u00b1 0.03. That blew up the residual branch in the deepest encoder block. Dividing it by 50 brings it to a mean of 1.010 and a std of 0.021, which matches the neighbouring layers. Validation mDS went from 70.08 back to 74.96, the delivered score, using 1 evaluation.",
+ "val_mds": 74.96260218046456,
+ "val_miou": 62.261092904440495,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.1209602,
+ "tokens": {
+  "input": 10,
+  "output": 1012,
+  "cache_write": 18524,
+  "cache_read": 40301
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 1,
+  "module": "stages.3.1.c2.1",
+  "detail": "GroupNorm weights x50"
+ },
+ "seed": 1,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 70.0765835339722,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 5.8,
+ "seconds_per_evaluation": 29.7,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.6
+}

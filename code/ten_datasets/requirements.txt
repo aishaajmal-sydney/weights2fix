@@ -1,0 +1,18 @@
+# Core
+anthropic>=1.0             # Claude API (Python 3.10+)
+torch>=2.2
+torchvision
+segmentation-models-pytorch>=0.4
+timm
+albumentations>=1.4
+opencv-python-headless
+numpy
+scipy
+pandas
+pyyaml
+matplotlib
+optuna>=3.6                # B1 search baseline
+
+# Optional: only needed if agents may choose YOLO instance segmentation.
+# NOTE: ultralytics is AGPL-3.0 licensed; check this is OK for your project.
+ultralytics>=8.3

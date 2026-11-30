@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The GroupNorm gain in stages.0.0.c2.1 had been multiplied by about 3. All 12 channels sat between 3.0 and 3.16, while every other norm gain in the network is close to 1. I divided that gain by 3, and validation mDS went back to 74.96, exactly the delivered score.",
+ "val_mds": 74.96260218046456,
+ "val_miou": 62.261092904440495,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.1205474,
+ "tokens": {
+  "input": 12,
+  "output": 815,
+  "cache_write": 18508,
+  "cache_read": 58297
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "stages.0.0.c2.1",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 72.95519390351532,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 28.6,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 2.6
+}

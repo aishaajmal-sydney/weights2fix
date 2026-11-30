@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: I compared the network's activation statistics against each BatchNorm's stored running statistics. Nothing was obviously broken: no NaNs and no exploding values, and the encoder matched well. So I ran a weights-only consistency check. For each depthwise and pointwise conv that follows ReLU(BN(\u00b7)), I estimated the mean of its input channels from the previous BN's gamma and beta (Gaussian ReLU mean). I pushed that through the conv weights to predict the next BN's running_mean, then correlated the prediction with the stored values. Every layer gave a correlation of about +0.96 to +1.0 except s2.0.dw.0, the stride-2 depthwise 3x3 conv in the first block of stage 2, which gave -0.999. That means its weights had been sign-flipped. The activation stats fit this: the output of s2.0.dw.1 had an inflated std (1.39 instead of about 1), because negated outputs are no longer centred by the stored running_mean.\n\nFix: I multiplied s2.0.dw.0.weight by -1 (version 1). Nothing else was changed.\n\nResult: validation mDS went from 7.64 to 23.41 (mIoU 29.27), exactly the delivered score.",
+ "edits": [
+  "M=dict(model.named_modules())\nM['s2.0.dw.0'].weight.mul_(-1)"
+ ]
+}

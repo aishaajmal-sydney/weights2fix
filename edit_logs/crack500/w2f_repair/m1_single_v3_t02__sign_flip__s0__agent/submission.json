@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "Diagnosis: the damaged model's predictions were \"inverted\". It marked big patches of background as crack and skipped the actual cracks: recall 0.55%, precision 0.09%, with crack pixels getting strongly negative logits. Basic weight statistics showed nothing unusual: no zeros, no NaNs, scale and spread normal for every layer, and the shared GroupNorm biases still matched across sibling branches, so no channels had been reordered. That pointed to a flipped sign somewhere. A GroupNorm right after a conv cancels any change of scale but not a change of sign, which then gets through the ReLU and acts like inverted features. I tested by negating individual layers. Each flip helped more the further back it was in the decoder: head.2 gave 17, head.0.0 gave 32, up1.conv gave 49. Negating only the up1 input channels that come from up2 worked as well as negating all of up1, which placed the flip at up2. Negating up2.conv.0 (the 3x3 conv in the decoder stage at 1/4 resolution) restored exactly 74.96 mDS (precision 76.4, recall 84.3). Repair: up2.conv.0.weight multiplied by -1. All other weights are unchanged from the damaged model.",
+ "edits": [
+  "model.up2.conv[0].weight.data.neg_()"
+ ]
+}

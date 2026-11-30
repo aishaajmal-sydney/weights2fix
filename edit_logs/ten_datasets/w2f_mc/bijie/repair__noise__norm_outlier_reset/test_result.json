@@ -1,0 +1,26 @@
+{
+ "healthy_test_mds": 92.28818128847679,
+ "start_test_mds": 83.63816963438985,
+ "final_test_mds": 84.47116458095353,
+ "healthy_test_miou": 80.9079381783422,
+ "start_test_miou": 72.56080423847241,
+ "final_test_miou": 50.16194337055545,
+ "final_per_class_iou": {
+  "background": 97.29,
+  "landslide": 3.03
+ },
+ "test_images": 277,
+ "final_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "method": "baseline:norm_outlier_reset",
+ "task": "repair",
+ "fault": {
+  "type": "noise",
+  "seed": 0,
+  "module": "d1.dw.0",
+  "detail": "Conv2d weights + Gaussian noise (0.5 x weight std)"
+ },
+ "threshold": 0.5
+}

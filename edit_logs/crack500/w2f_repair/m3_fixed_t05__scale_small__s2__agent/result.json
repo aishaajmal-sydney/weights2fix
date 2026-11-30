@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "The GroupNorm affine weight of d3.bn (the stride-8 Down block) had every channel near 3.0 (2.86\u20133.13). Every other norm gain in the network sits near 1.0, apart from the zero-gamma b2 layers, which are near 0. That pattern points to the whole tensor being multiplied by 3. The extra factor scaled every activation going into the s8 encoder stack, the context block and the skip path to u2. I divided d3.bn.weight by 3 and changed nothing else. Validation mDS went from 69.04 back to 75.57, exactly the delivered score (precision 79.42, recall 81.95).",
+ "val_mds": 75.5689334699217,
+ "val_miou": 62.940334512638344,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.14400739999999998,
+ "tokens": {
+  "input": 12,
+  "output": 1364,
+  "cache_write": 20768,
+  "cache_read": 64197
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 2,
+  "module": "d3.bn",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 2,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 69.04058907039813,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.1,
+ "seconds_per_evaluation": 60.2,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 5.5
+}

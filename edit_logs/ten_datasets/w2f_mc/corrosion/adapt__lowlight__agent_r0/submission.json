@@ -1,0 +1,10 @@
+{
+ "version": 3,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "w=model.s1[0][0].weight.data\nbn=model.s1[0][1]\ns=w.sum(dim=(1,2,3)); n2=(w**2).sum(dim=(1,2,3))\nk=-1.44; a=0.5; sig2=(0.061-a*a*0.0729)/0.2148\nbn.running_mean.mul_(a).add_(k*s)\nbn.running_var.copy_(a*a*bn.running_var + sig2*n2)",
+  "model.head[1].bias.data[0]-=1.0",
+  "model.head[1].bias.data[0]-=1.0"
+ ],
+ "auto": true
+}

@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 0,
+ "auto_submitted": false,
+ "explanation": "I'm submitting the original model unchanged (version 0, mDS 76.03). No edit beat it by more than noise.\n\nBaseline profile: precision 80.2 and recall 81.5 are balanced. Thin-crack recall is 57.5% against 81.5% for thick cracks, 14.8% of cracks are missed entirely, and there are 0.78 false-alarm blobs per image. The worst images have cracks at the top or left image border that get missed, and false blobs on coarse stones.\n\nKey finding: the logits are huge (mean -472, std 195), and about 95% of them come from the r1.0 residual branch (alpha 3.6, branch std about 50). So changing the head bias by 0.15, or alpha by \u00d70.7, has no effect on the output at all.\n\nRound 1 \u2013 missed thin cracks:\n- head.bias, shifted by +50 / +15 / -15: 75.16 / 75.92 / 75.92. This only trades precision for recall, and the original threshold is already the best one.\n- u1.proj.0, effective weight on the s2 skip \u00d72 (written exactly through the scaled-weight-standardisation reparameterisation, i.e. the gain was recomputed so only those weights changed): 75.81. Rejected.\n- r1.0.alpha \u00d70.7: 76.03, no change.\n\nRound 2 \u2013 false-alarm blobs on texture (stronger context):\n- u2.proj.0, context columns \u00d71.5: 75.88 (precision +0.2, recall -0.45).\n- e3.*.b2 GroupNorm gamma and beta: \u00d71.3 gave 75.81, \u00d71.1 gave 75.96, \u00d70.9 gave 76.05, \u00d70.75 gave 75.86.\n\nRound 3 \u2013 the strip-pool gate:\n- ctx.out.bias \u00b10.5: 75.87 (that run was accidentally applied on top of the \u00d70.75 version) and 76.00. Rejected.\n\nThe best variant, e3 \u00d70.9 (version 3), scored 76.05 (+0.02). Its error profile is essentially unchanged: thin-crack recall 57.8, 0.79 blobs per image. That difference is noise, so I'm not claiming it as an improvement.\n\nConclusion: every weight edit I tried just moved the model along the same precision\u2013recall curve, and the trained model already sits at the top of it. Fixing the thin-crack recall gap and the missed border cracks (likely caused by padding) would need retraining or architecture changes, not scalar weight edits.",
+ "val_mds": 75.5689334699217,
+ "val_miou": 62.940334512638344,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 18,
+ "llm_cost_usd": 0.6483156,
+ "tokens": {
+  "input": 48,
+  "output": 12449,
+  "cache_write": 48039,
+  "cache_read": 794743
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "improve_targeted",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 75.5689334699217,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.9,
+ "seconds_per_evaluation": 89.8,
+ "start_val_search_mds": 76.02778335416896,
+ "start_val_check_mds": 75.11008358567445,
+ "val_search_mds": 76.02778335416896,
+ "val_check_mds": 75.11008358567445,
+ "recovered": false,
+ "wall_minutes": 19.2
+}

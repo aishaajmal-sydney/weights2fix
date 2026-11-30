@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "The scale weights of dec.0.1 (the GroupNorm in the first decoder stage) had been multiplied by about 50: values 48\u201353, mean 50.72. Every other GroupNorm has scale weights near 1, except dec.3.1 (mean about 2.06), which looks learned. The inflated output was joined with the encoder skip features and swamped them. Dividing these weights by 50.72 brings their mean back to 1 and their spread to about 0.018, matching the healthy layers. Validation mDS is back from 71.53 to 75.64, the delivered score. Nothing else was changed. The identical shortcut and main-branch normalisation biases appear in all four downsampling residual blocks, so I treated them as a built-in quirk rather than damage.",
+ "edits": [
+  "model.get_submodule('dec.0.1').weight.data/=50.72"
+ ]
+}

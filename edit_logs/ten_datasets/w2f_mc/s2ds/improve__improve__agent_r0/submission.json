@@ -1,0 +1,15 @@
+{
+ "version": 9,
+ "explanation": "The metric averages Dice per image over every class that appears in either the label or the prediction. So if the model predicts a class that isn't in the image, even in a few pixels, that class scores Dice 0 for the image. On the original model (mDS 63.57), the error profile showed many such false alarms: crack in 15 images where it isn't present, efflorescence in 11, vegetation in 8 and spalling in 7. Precision (79%) was also higher than recall (73%).\n\nThe fix was to lower the output bias of the over-predicted classes in the final head 1x1 conv (head.1.bias), changing their per-class prior. I tested each class's shift separately and kept a shift only if it raised mDS:\n- crack: \u22124.0 (\u22120.72 \u2192 \u22124.72)\n- efflorescence: \u22122.0 (\u22120.06 \u2192 \u22122.06)\n- vegetation: \u22123.0 (+0.09 \u2192 \u22122.91)\n- spalling: \u22121.0 (+0.10 \u2192 \u22120.90)\n\nChanges I tried and rejected: raising control_point, lowering corrosion, a further efflorescence cut, and a larger crack cut (\u22126.7). The last kept mDS level (68.72) but dropped crack IoU from 45.3 to 40.9.\n\nResult for version 9: mDS went from 63.57 to 68.67 (+5.1), the 10th-percentile image score from 37.5 to 42.8, and precision from 79.3 to 83.4. mIoU stayed about the same (61.82 \u2192 61.98). Crack false-alarm images fell from 15 to 13 at the stage I checked (before the final crack cut), and vegetation false alarms fell from 8 to 3.\n\nI submitted version 9 rather than version 10, which lowered the vegetation bias by another 2. Version 10 scored 69.15 mDS, but mIoU fell to 61.65 (below the original 61.82) and vegetation IoU dropped by 2.2 points. With only 44 validation images, I chose the version that improves both metrics as the less overfit option.",
+ "edits": [
+  "model.head[1].bias.data[1] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[1] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[4] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[4] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[5] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[5] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[5] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[2] -= 1.0\nprint(model.head[1].bias.data)",
+  "model.head[1].bias.data[1] -= 2.0\nprint(model.head[1].bias.data)"
+ ]
+}

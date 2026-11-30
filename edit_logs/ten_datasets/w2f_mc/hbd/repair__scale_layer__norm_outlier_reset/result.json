@@ -1,0 +1,70 @@
+{
+ "method": "baseline:norm_outlier_reset",
+ "info": {
+  "applied": true,
+  "module": "d2.dw.1",
+  "group": "norm",
+  "rms_before": 49.33789825439453,
+  "rms_median": 0.9975895285606384
+ },
+ "val_mds": 52.62813059143029,
+ "val_miou": 31.230320855080357,
+ "per_class_iou": {
+  "background": 42.78,
+  "Wall": 70.25,
+  "Window": 52.58,
+  "Ceiling": 60.79,
+  "Door": 68.52,
+  "Column": 0.0,
+  "Floor": 78.29,
+  "Beam": 0.0,
+  "Opening": 0.0,
+  "CurtainWall": 1.55,
+  "Roof": 0.0,
+  "Lift": 0.0
+ },
+ "efficiency": {
+  "params_m": 1.866556,
+  "gflops": 4.497937408
+ },
+ "run_dir": "results/w2f_base/hbd_long",
+ "task": "repair",
+ "fault": {
+  "type": "scale_layer",
+  "seed": 0,
+  "module": "d2.dw.1",
+  "detail": "BatchNorm2d weights x50"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 52.8512140723406,
+ "start_val_mds": 7.231586502921729,
+ "start_efficiency": {
+  "params_m": 1.866556,
+  "gflops": 4.497937408
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "norm_outlier_reset",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 1.9,
+ "seconds_per_evaluation": 22.5,
+ "healthy_val_miou": 31.238275825864164,
+ "start_val_miou": 5.011520622074921,
+ "exp": "results/w2f_base/hbd_long/experiment.yaml",
+ "dataset": "hbd",
+ "val_limit": 100,
+ "dataset_desc": "building components in photos of buildings (HBD)",
+ "threshold": 0.5,
+ "recovered": true,
+ "wall_minutes": 1.3
+}

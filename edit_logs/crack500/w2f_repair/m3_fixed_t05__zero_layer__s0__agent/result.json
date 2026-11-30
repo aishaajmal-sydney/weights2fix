@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 5,
+ "auto_submitted": false,
+ "explanation": "What I found: every weight of d2.conv (the 3x3 stride-2 SWS conv in the second downsampling block, shape 16x16x3x3) had been set to exactly zero. Because this layer standardises its weights, an all-zero weight gives an all-zero output, so the 16 conv channels at stride 4 were just their tiny biases (about 0.006). The downstream layers instead expected features whose average after ReLU\u00d71.71 is positive. I checked all the other parameters (gains, residual alphas, fixup biases, GroupNorm affines, head) and found nothing else clearly damaged. The identical ch/cw GroupNorm biases in the strip-pool are expected: both receive the same gradient.\n\nThe original weights can't be recovered: there is no copy and no way to train, and I don't know the random initialisation. A random Kaiming re-initialisation made things worse (37.2 mDS) because the downstream layers expect specific features. So I replaced each lost channel with a constant close to its expected value (mean replacement):\n- Raising every d2.conv bias to about 0.45: 63.81 \u2192 70.77.\n- Tuning a few channels individually on the validation set (ch0 and ch3 set to 0.15): 71.62. Because this tuning used the validation images, about 0.9 points of the gain may be partly fitted to them.\n- Other per-channel and grouped changes, a head-bias shift and rescaling the r1.0 residual alpha all gave no real gain, so I left those as they were.\n\nFinal: version 5, mDS 71.62 (damaged 63.81, delivered 75.57). This does not reach the delivered score. The remaining ~4 points come from the information carried by the 16 lost feature maps, which can't be rebuilt without the original weights or retraining. Fine-tuning d2.conv on data, if that becomes possible, should close the gap.",
+ "val_mds": 71.62396188808275,
+ "val_miou": 58.36363367066022,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 20,
+ "llm_cost_usd": 0.6693395999999999,
+ "tokens": {
+  "input": 52,
+  "output": 11153,
+  "cache_write": 51014,
+  "cache_read": 955008
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "zero_layer",
+  "seed": 0,
+  "module": "d2.conv",
+  "detail": "weights set to 0"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 63.80914197077489,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 6.9,
+ "seconds_per_evaluation": 69.0,
+ "fault_module_named": true,
+ "recovered": false,
+ "wall_minutes": 33.2
+}

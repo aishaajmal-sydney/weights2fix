@@ -1,0 +1,47 @@
+{
+ "method": "agent",
+ "submitted_version": 1,
+ "auto_submitted": false,
+ "explanation": "Diagnosis: the GroupNorm gamma of the e3.1.b2 layer (the last norm in the residual branch of the second s8 NB1D block) was about 3.2x too large. Its mean |gamma| was 0.21 and its std 0.24. The sibling blocks e3.0, e3.2 and e3.3 have mean |gamma| of about 0.065 and std of about 0.07, because they were zero_gamma-initialised. The signs and the shape of the distribution looked normal, which points to a uniform rescale. The ctx.ch.1/ctx.cw.1 biases are identical, but that is expected: both are added to the same h+w sum, so they get identical gradients from a zero init. Fix: multiplied e3.1.b2.weight by 0.308, the ratio of the sibling blocks' mean |gamma| to this layer's. Validation mDS went from 73.32 to 75.57, matching the delivered score. One evaluation used.",
+ "val_mds": 75.5718502453248,
+ "val_miou": 62.948464969125965,
+ "efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "evaluations_used": 1,
+ "llm_cost_usd": 0.16578299999999999,
+ "tokens": {
+  "input": 14,
+  "output": 2000,
+  "cache_write": 21717,
+  "cache_read": 85710
+ },
+ "run_dir": "results/trials/fixed_edge_t05/runs/run_018",
+ "task": "repair",
+ "fault": {
+  "type": "scale_small",
+  "seed": 0,
+  "module": "e3.1.b2",
+  "detail": "GroupNorm weights x3"
+ },
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 75.5689334699217,
+ "start_val_mds": 73.31916074576341,
+ "start_efficiency": {
+  "params_m": 0.265494,
+  "gflops": 1.399602176
+ },
+ "target_gflops": null,
+ "probe": "val4",
+ "model_file": "erfnet_v4.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 3.7,
+ "seconds_per_evaluation": 48.0,
+ "fault_module_named": true,
+ "recovered": true,
+ "wall_minutes": 5.3
+}

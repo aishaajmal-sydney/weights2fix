@@ -1,0 +1,49 @@
+{
+ "method": "agent",
+ "submitted_version": 8,
+ "auto_submitted": false,
+ "explanation": "Baseline mDS was 75.03. Version 8 scores 75.67 on validation (+0.64), with precision at 79.25 and recall at 81.44. The weights showed no defects: no dead channels and no abnormal normalisation statistics (the model uses GroupNorm). So I treated this as fine-tuning in weight space and measured each change, keeping only the ones that helped.\n\nChanges kept (in version 8):\n1. **Output bias:** I lowered the final logit bias from -1.67 to -5.67, which raises the decision threshold. Recall (83.0) was higher than precision (77.5) to start with, but the logits are very sharp, so this gave only about +0.1 mDS.\n2. **Decoder strip branches:** I scaled the GroupNorm weight and bias of the 1x9 and 9x1 depthwise strip branches in up4, up3 and up2 by 0.65. This was the main gain. A 1.15 scale made results worse, and steps through 0.9, 0.8 and 0.65 raised the score to 75.55. Going down to 0.5 overshot (75.21), and changing the stages separately didn't beat the shared 0.65.\n3. **Encoder strip branches:** I scaled the strip-branch GroupNorm in encoder stages 1\u20133 by 0.85, which gave 75.67. A scale of 0.7 gave the same score, so I kept the milder change.\n\nChanges tried and dropped, all within \u00b10.1 of the current score:\n- making the context-attention fuse layer stronger\n- giving the skip connections in up1 and up2 more or less weight\n- making the encoder downsampling shortcuts stronger\n- shifting the output bias by \u00b11 after the other changes\n\nThe likely explanation is that the long strip filters spread crack evidence too far along rows and columns. Weakening them a bit gives cleaner masks and improved the weaker images (the 10th-percentile per-image score went from 56.4 to 60.1).\n\nCaveats:\n- All the tuning was done against this same validation set, and the steps behind the later gains were only 0.1\u20130.2 points. Changes that small are hard to tell from noise, so some of the gain may not carry over to new images.\n- The worst images are still failing: some with no labelled crack where the model flags pebbles or shadows, others with faint cracks it misses entirely. 5 images still score below 20, the same as at baseline, and simple rescaling of weights doesn't fix these.",
+ "val_mds": 75.3582519172193,
+ "val_miou": 62.66903614841848,
+ "efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "evaluations_used": 24,
+ "llm_cost_usd": 0.3834236,
+ "tokens": {
+  "input": 54,
+  "output": 6087,
+  "cache_write": 30549,
+  "cache_read": 543613
+ },
+ "run_dir": "results/trials/single_v3_edge_t02/runs/run_018",
+ "task": "improve",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 74.96260218046456,
+ "start_val_mds": 74.96260218046456,
+ "start_efficiency": {
+  "params_m": 0.157117,
+  "gflops": 0.24528416
+ },
+ "target_gflops": null,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "half",
+ "search_images": 174,
+ "probe": "val4",
+ "model_file": "litecrack3.py",
+ "baseline": null,
+ "torch_threads": 2,
+ "val_images": 348,
+ "cache_seconds": 9.3,
+ "seconds_per_evaluation": 39.9,
+ "start_val_search_mds": 75.0317408159227,
+ "start_val_check_mds": 74.89346354500638,
+ "val_search_mds": 75.66585435578705,
+ "val_check_mds": 75.05064947865155,
+ "recovered": false,
+ "wall_minutes": 12.2
+}

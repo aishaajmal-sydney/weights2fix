@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "explanation": "How I found it: each BatchNorm's running_mean should roughly equal the mean of what the conv before it outputs. I estimated that mean from the weights alone. For each conv I took the summed kernel weights times the expected input mean. For layers fed by a BN or BN+ReLU, I approximated the input as a Gaussian per channel with mean beta and spread gamma. Residual blocks, the strip-context modules and the decoder concatenations were chained together the same way. Then I compared these predicted means with the stored running_means. Almost every layer matched closely (correlation about 0.95\u20131.0, with a positive scale). One layer stood out: s2.0.dw (the depthwise 3x3, stride-2 conv in the first stage-2 block) had correlation \u22120.993 and scale \u22120.91. That means its kernel weights had been sign-flipped relative to its BN statistics. This also fit the activations: the BN output right after it had an inflated spread (std 1.72), and its errors carried through the rest of the network. The visible symptom was sky predicted as construction and ground predicted as fence.\n\nFix: I negated the weights of s2.0.dw.0 (version 1). Validation mDS went from 10.62 back to 48.22, exactly the delivered score. mIoU is 51.6, and per-class IoU is back to sensible values, e.g. sky 91.6 and rail-track 90.2. No other layer showed an inconsistency, so this was the only change, and it used 4 of the 50 evaluations.",
+ "edits": [
+  "model.s2[0].dw[0].weight.data.neg_()"
+ ]
+}

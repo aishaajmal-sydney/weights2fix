@@ -1,0 +1,13 @@
+{
+ "version": 6,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "def gk(k,sig):\n    x=torch.arange(k).float()-(k-1)/2\n    g=torch.exp(-x**2/(2*sig**2)); g=g/g.sum()\n    return torch.outer(g,g)\nold=model.head[1]\nk=9; sig=2.0\nnew=nn.Conv2d(16,11,k,1,padding=k//2,bias=True, padding_mode='replicate')\nnew.weight.data=old.weight.data.clone()*gk(k,sig)[None,None]\nnew.bias.data=old.bias.data.clone()\nmodel.head[1]=new\nprint(model.head)",
+  "def gk(k,sig):\n    x=torch.arange(k).float()-(k-1)/2\n    g=torch.exp(-x**2/(2*sig**2)); g=g/g.sum()\n    return torch.outer(g,g)\nw0=model.head[1].weight.data.sum(dim=(2,3))\nk=17; sig=4.0\nnew=nn.Conv2d(16,11,k,1,padding=k//2,bias=True, padding_mode='replicate')\nnew.weight.data=w0[:,:,None,None]*gk(k,sig)[None,None]\nnew.bias.data=model.head[1].bias.data.clone()\nmodel.head[1]=new",
+  "def g1(k,sig):\n    x=torch.arange(k).float()-(k-1)/2\n    g=torch.exp(-x**2/(2*sig**2)); return g/g.sum()\nw0=model.head[1].weight.data.sum(dim=(2,3))\nb0=model.head[1].bias.data.clone()\npw=nn.Conv2d(16,11,1,bias=True); pw.weight.data=w0[:,:,None,None].clone(); pw.bias.data=b0\nk=33; sig=8.0\ng=g1(k,sig)\nbh=nn.Conv2d(11,11,(1,k),padding=(0,k//2),groups=11,bias=False,padding_mode='replicate'); bh.weight.data=g.view(1,1,1,k).repeat(11,1,1,1)\nbv=nn.Conv2d(11,11,(k,1),padding=(k//2,0),groups=11,bias=False,padding_mode='replicate'); bv.weight.data=g.view(1,1,k,1).repeat(11,1,1,1)\nmodel.head[1]=nn.Sequential(pw,bh,bv)\nprint(model.head[1])",
+  "def g1(k,sig):\n    x=torch.arange(k).float()-(k-1)/2\n    g=torch.exp(-x**2/(2*sig**2)); return g/g.sum()\nk=65; sig=16.0\ng=g1(k,sig)\nh=model.head[1]\nbh=nn.Conv2d(11,11,(1,k),padding=(0,k//2),groups=11,bias=False,padding_mode='replicate'); bh.weight.data=g.view(1,1,1,k).repeat(11,1,1,1)\nbv=nn.Conv2d(11,11,(k,1),padding=(k//2,0),groups=11,bias=False,padding_mode='replicate'); bv.weight.data=g.view(1,1,k,1).repeat(11,1,1,1)\nh[1]=bh; h[2]=bv",
+  "b=model.head[1][0].bias.data\nb+=torch.tensor([0,0,-0.5,0,0,0,-0.5,0,0,0,0])",
+  "bn=model.s1[0][1]\nbn.running_var.mul_(0.861**2)"
+ ],
+ "auto": true
+}

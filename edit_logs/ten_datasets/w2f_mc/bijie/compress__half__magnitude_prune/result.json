@@ -1,0 +1,58 @@
+{
+ "method": "baseline:magnitude_prune",
+ "info": {
+  "applied": true,
+  "pruning_ratio": 0.35,
+  "step": 0.05,
+  "gflops_before": 4.474344448,
+  "gflops_after": 1.953751749,
+  "params_m_after": 0.81632,
+  "errors": []
+ },
+ "val_mds": 85.28817281658858,
+ "val_miou": 48.67064242892795,
+ "per_class_iou": {
+  "background": 97.34,
+  "landslide": 0.0
+ },
+ "efficiency": {
+  "params_m": 0.81632,
+  "gflops": 1.953751749
+ },
+ "run_dir": "results/w2f_base/bijie",
+ "task": "compress",
+ "fault": null,
+ "seed": 0,
+ "budget": 50,
+ "healthy_val_mds": 95.08279697029224,
+ "start_val_mds": 95.08279697029224,
+ "start_efficiency": {
+  "params_m": 1.866386,
+  "gflops": 4.474344448
+ },
+ "target_gflops": 2.237,
+ "target_params_m": null,
+ "bits": null,
+ "val_split": "all",
+ "search_images": 100,
+ "probe": "val4",
+ "model_file": "litecrack6.py",
+ "baseline": "magnitude_prune",
+ "shift": null,
+ "data_config": null,
+ "source_val_mds": null,
+ "torch_threads": 48,
+ "val_images": 100,
+ "cache_seconds": 0.1,
+ "seconds_per_evaluation": 22.1,
+ "healthy_val_miou": 84.61055977649187,
+ "start_val_miou": 84.61055977649187,
+ "exp": "results/w2f_base/bijie/experiment.yaml",
+ "dataset": "bijie",
+ "val_limit": 100,
+ "dataset_desc": "landslides in satellite images (Bijie landslide dataset)",
+ "threshold": 0.5,
+ "target_met": true,
+ "recovered": false,
+ "wall_minutes": 1.6
+}

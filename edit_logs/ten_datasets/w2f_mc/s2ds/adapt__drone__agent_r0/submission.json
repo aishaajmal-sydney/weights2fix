@@ -1,0 +1,11 @@
+{
+ "version": 4,
+ "explanation": "(no explicit submission: best evaluated version)",
+ "edits": [
+  "W0=model.s1[0][0].weight.detach().clone()\ndef make2(a, sig, r):\n    n=2*r+1\n    g=torch.tensor([[math.exp(-(i*i+j*j)/(2*sig*sig)) for j in range(-r,r+1)] for i in range(-r,r+1)])\n    g=g/g.sum()\n    d=torch.zeros(n,n); d[r,r]=1\n    S=d+a*(d-g)\n    K=torch.zeros(16,3,n+2,n+2)\n    for i in range(3):\n        for j in range(3):\n            for p in range(n):\n                for q in range(n):\n                    K[:,:,i+p,j+q]+=W0[:,:,i,j]*S[p,q]\n    return K\nr=3\nnew=nn.Conv2d(3,16,2*r+3,2,padding=r+1,bias=False)\nnew.weight.data=make2(0.75,2.0,r)\nmodel.s1[0][0]=new\n# print expected second moments of every BN\nfor n,m in model.named_modules():\n    if isinstance(m,nn.BatchNorm2d):\n        rv=m.running_var; rm=m.running_mean\n        print(n, round(float((rv+rm**2).mean()),4), round(float(rm.mean()),4))",
+  "old=model.head[1]\nk=5\nnew=nn.Conv2d(16,7,k,1,padding=k//2)\nnew.weight.data=old.weight.data.repeat(1,1,k,k)/(k*k)\nnew.bias.data=old.bias.data.clone()\nmodel.head[1]=new",
+  "h=model.head[1]\nw=h.weight.data\nk=w.shape[-1]\nc=w[1].sum(dim=(1,2))  # original crack weights\nw[1].zero_()\nw[1][:,k//2,k//2]=c",
+  "h=model.head[1]\nw=h.weight.data\nk=w.shape[-1]\nc=w[0].sum(dim=(1,2))\nw[0].zero_()\nw[0][:,k//2,k//2]=c"
+ ],
+ "auto": true
+}
