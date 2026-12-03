@@ -101,3 +101,9 @@ python -m weights2fix.search_baseline ...
 
 Computations used the National Computational Infrastructure (NCI), which is supported by the Australian Government.
 
+
+## Data
+The datasets are not redistributed here; download them from their original sources.
+S2DS: Benz, C., Rodehorst, V. (2022). Image-based detection of structural defects using hierarchical multi-scale attention. DAGM GCPR, LNCS 13485, 337-353. Dataset: https://github.com/ben-z-original/s2ds (academic use only, under its terms of use). Networks trained on S2DS are not included; they can be reproduced with the code and the S2DS data.
+
+Supplementary Table S1 (per-case results on the ten further datasets): Supplementary_Table_S1.xlsx
