@@ -52,7 +52,7 @@ export ANTHROPIC_API_KEY=...
 The datasets are **not** redistributed here. Download them from their original sources and set the paths in the
 `configs/data_*.yaml` files:
 
-CRACK500, DeepCrack, S2DS, Corrosion condition states, HBD, CDW, RescueNet, FloodNet, Bijie, LoveDA and RailSem19 (see
+CRACK500, DeepCrack, S2DS ([Benz and Rodehorst, 2022](https://github.com/ben-z-original/s2ds)), Corrosion condition states, HBD, CDW, RescueNet, FloodNet, Bijie, LoveDA and RailSem19 (see
 the paper for references and the splits used).
 
 ## Reproducing the results
