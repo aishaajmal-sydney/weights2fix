@@ -1,0 +1,17 @@
+model:
+  type: custom
+  file: gn_unet_reg.py
+  kwargs:
+    dropblock_p: 0.1
+    dropblock_levels:
+    - 2
+    - 3
+    - 4
+    dropblock_sizes:
+    - 5
+    - 3
+    - 3
+    drop_path: 0.2
+search:
+  epochs: 80
+seed: 42

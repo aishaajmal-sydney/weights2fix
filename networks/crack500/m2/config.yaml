@@ -1,0 +1,15 @@
+model:
+  type: custom
+  file: unetlite6.py
+  kwargs:
+    ch:
+    - 6
+    - 12
+    - 16
+    - 32
+    - 48
+    drop_enc: 0.2
+    drop_head: 0.1
+search:
+  epochs: 80
+seed: 42

@@ -1,0 +1,15 @@
+model:
+  type: custom
+  file: litecrack6.py
+  kwargs:
+    se_stages:
+    - 3
+    ctx4: true
+    drop_path_rate: 0.3
+    dec_drop: 0.2
+  patch_head_classes: 4
+search:
+  epochs: 80
+seed: 1
+note: 'Weights2Fix base model: m4 architecture (single_edge_t03/run_020), new output
+  layer'

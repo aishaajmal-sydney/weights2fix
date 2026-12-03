@@ -20,10 +20,9 @@ to new imaging conditions and **improvement** of healthy networks.
 | `code/crack500/` | Framework code used for the four CRACK500 networks (m1–m4) and the compression network c1 |
 | `code/ten_datasets/` | Framework code used for the ten further datasets (binary and multi-class) |
 | `networks/crack500/` | m1–m4 and c1: architecture file, `config.yaml` and trained weights (`model.pt`) |
-| `networks/ten_datasets/` | The trained base network for each of the ten datasets |
+| `networks/ten_datasets/` | The trained base network for each of the ten datasets (except S2DS, see Data) |
 | `edit_logs/` | For every case: the task setup, the agent's edits and written explanation (`submission.json`), and the validation and test results |
 
-The trained networks are archived on Zenodo: **[DOI to be added]**.
 
 Each `code/*/` folder contains:
 

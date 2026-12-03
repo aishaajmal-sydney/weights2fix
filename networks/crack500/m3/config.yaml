@@ -1,0 +1,23 @@
+model:
+  type: custom
+  file: erfnet_v4.py
+  kwargs:
+    norm_hi: nf
+    norm_lo: gn
+    ctx: strip_pool
+    drop:
+    - 0.03
+    - 0.1
+    zero_gamma: true
+    alpha_init: 0.2
+    fixup: true
+    sp_gain: true
+    in_std: true
+    dils:
+    - 2
+    - 4
+    - 8
+    - 16
+search:
+  epochs: 80
+seed: 42
