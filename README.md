@@ -55,6 +55,8 @@ The datasets are **not** redistributed here. Download them from their original s
 CRACK500, DeepCrack, S2DS ([Benz and Rodehorst, 2022](https://github.com/ben-z-original/s2ds)), Corrosion condition states, HBD, CDW, RescueNet, FloodNet, Bijie, LoveDA and RailSem19 (see
 the paper for references and the splits used).
 
+S2DS is available for academic use only under its terms of use; the network trained on S2DS is therefore not included and can be reproduced with the code and the S2DS data.
+
 ## Reproducing the results
 
 **Rescoring a submitted network** needs no API calls and no GPU. It rebuilds the network from `networks/` and the edit
@@ -99,10 +101,5 @@ python -m weights2fix.search_baseline ...
 ## Acknowledgements
 
 Computations used the National Computational Infrastructure (NCI), which is supported by the Australian Government.
-
-
-## Data
-The datasets are not redistributed here; download them from their original sources.
-S2DS: Benz, C., Rodehorst, V. (2022). Image-based detection of structural defects using hierarchical multi-scale attention. DAGM GCPR, LNCS 13485, 337-353. Dataset: https://github.com/ben-z-original/s2ds (academic use only, under its terms of use). Networks trained on S2DS are not included; they can be reproduced with the code and the S2DS data.
 
 Supplementary Table S1 (per-case results on the ten further datasets): Supplementary_Table_S1.xlsx
