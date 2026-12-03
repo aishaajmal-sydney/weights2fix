@@ -23,6 +23,7 @@ to new imaging conditions and **improvement** of healthy networks.
 | `networks/ten_datasets/` | The trained base network for each of the ten datasets (except S2DS, see Data) |
 | `edit_logs/` | For every case: the task setup, the agent's edits and written explanation (`submission.json`), and the validation and test results |
 
+| `Supplementary_Table_S1.xlsx` | Per-case results on the ten further datasets (Supplementary Table S1 of the paper) |
 
 Each `code/*/` folder contains:
 
@@ -64,10 +65,10 @@ log, then scores it on the test images:
 
 ```bash
 cd code/ten_datasets
-python -m weights2fix.test_eval ../../edit_logs/ten_datasets/<task>/<case>
+python -m weights2fix.test_eval ../../edit_logs/ten_datasets/w2f_mc/<dataset>/<case>
 ```
 
-**Running the agent on a case** uses the API (about US$0.2–5 per case):
+**Running the agent on a case** uses the API (about US$0.10–5.40 per case, US$0.50–3.20 on average per task):
 
 ```bash
 python -m weights2fix.run --task repair --fault sign_flip --seed 0 --run_dir ../../networks/crack500/m4 --out results/my_run
@@ -101,5 +102,3 @@ python -m weights2fix.search_baseline ...
 ## Acknowledgements
 
 Computations used the National Computational Infrastructure (NCI), which is supported by the Australian Government.
-
-Supplementary Table S1 (per-case results on the ten further datasets): Supplementary_Table_S1.xlsx
